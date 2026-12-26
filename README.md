@@ -5,15 +5,27 @@ English | [简体中文](README.zh-CN.md)
 Penumbra is a **semi-jailbreak** for iOS 27.0 – 27.2.1, derived from
 [SemiJB27](https://github.com/mingzi88066/SemiJB27). It combines
 [Terminus](https://github.com/Revealer-team/Terminus) (ANE-based kernel
-read/write) with Cyanide's userland tweak injection, behind a rebuilt one-tap
-UI.
+read/write) with Cyanide's userland tweak injection.
 
-- **One tap**: matches the exact device/build profile, resolves KASLR, brings
-  up the ANE kernel primitive and verifies kernel R/W.
+The layout and entry points are SemiJB27's: the same five tabs (Home, Packages,
+Sources, Log, Settings) and the same tool set. Penumbra changes the name, the
+app icon (light and dark), and the user-visible wording.
+
+- **Manual activation**: open the Home tab and tap **Run Exploit**. It matches
+  the exact device/build profile, resolves KASLR, brings up the ANE kernel
+  primitive and verifies kernel R/W.
 - **After activation**: kernel read/write, userland injection (SpringBoard /
   app tweaks) and the bundled tool set become available.
 - **Semi-jailbreak**: no SPTM/PPL bypass, no bootstrap, no persistence. A
   reboot ends the session; tap again to re-activate.
+
+## Naming
+
+Everything visible in the app says Penumbra. Internal identifiers keep their
+original names so existing data and links keep working: the `cyanide://` and
+`penumbra://` URL schemes, the `Cyanide*` UserDefaults keys, and the class and
+file names (`Cyanide.app`, `CyanideControls.appex`, `Cyanide.xcodeproj`). The
+display name is Penumbra.
 
 ## Supported devices
 
@@ -40,21 +52,28 @@ iOS 27.3 and later are not supported (the ANE parser bug is fixed there).
 
 ## Build
 
-GitHub Actions workflow **Build Penumbra IPA** (`macos-26-intel`) produces an
-unsigned IPA. Local build:
+GitHub Actions workflow **Build Penumbra IPA** runs on the `xcode-27` runner
+(Xcode 27.1) and uploads an unsigned IPA as the `Penumbra-IPA` artifact. Local
+build:
 
 ```sh
 SDK=iphoneos ARCHS=arm64e ./build.sh
 ```
 
-Output: `build/Penumbra-<version>.ipa` (arm64e, unsigned — sign it yourself).
+Output: `build/Penumbra-<version>.ipa` (arm64e, unsigned — sign it yourself),
+with `build/Penumbra.ipa` symlinked to the latest build. The version is fixed
+at `0.0.1` (`MARKETING_VERSION` in `Cyanide.xcodeproj`).
 
 Bundle identifier: `com.sociart.penumbra` (extension:
 `com.sociart.penumbra.controls`).
 
 ## Layout
 
-- `Cyanide/` — the app and tool set (UI: `Cyanide/SemiJB/PenumbraHome.swift`)
+- `Cyanide/` — the app and tool set
+  - `Cyanide/Base.lproj/Main.storyboard` — the five-tab root (`MainTabBarController`)
+  - `Cyanide/installer/` — Home tab, package and source management
+  - `Cyanide/Assets.xcassets/AppIcon.appiconset` — app icon, light and dark
+- `CyanideControls/` — Control Center controls and Shortcuts intents
 - `Cyanide/terminus/` — embedded Terminus: sources, templates, device profiles
 - `Cyanide/kexploit/` — kernel exploit glue and the Terminus bridge
 
