@@ -20,6 +20,7 @@
 #import "AppDelegate.h"   // round 31: cyanide_launch_trace
 #import "VPhoneDebug.h"
 #import "kexploit/kexploit_opa334.h"
+#import "kexploit/terminus_bridge.h"
 #import "kexploit/offsets.h"
 #import "kexploit/krw.h"
 #import "tweaks/sbcustomizer.h"
@@ -3322,10 +3323,16 @@ static BOOL settings_device_is_a18_above(void)
 
 // The tools may run the exploit by themselves only where a run can't reboot
 // the device. On A18/M4 (about a 50/50 panic chance) the user starts it with
-// Run Exploit, which shows the log.
+// Run Exploit, which shows the log. That caution belongs to the legacy chain:
+// on iOS 27 the Terminus ANE backend covers every supported device, so tools
+// may run it directly as on other hardware.
 static BOOL settings_tool_may_run_exploit(BOOL userAsked)
 {
     if (userAsked) return YES;
+    if (terminus_is_supported_ios27()) {
+        log_user("[KRW] No saved kernel access; running the Terminus chain (no tweaks are applied)…\n");
+        return YES;
+    }
     if (settings_device_is_a18_above()) return NO;
     log_user("[KRW] No saved kernel access; running the exploit (no tweaks are applied)…\n");
     return YES;
@@ -7726,8 +7733,9 @@ static void settings_run_exploit_with_log_reason(UIViewController *presenter, NS
         if (completion) completion(YES);
         return;
     }
-    if (!settings_device_is_a18_above()) {
-        // A run that can't reboot this device: no need to ask.
+    if (terminus_is_supported_ios27() || !settings_device_is_a18_above()) {
+        // A run that can't reboot this device (or the iOS 27 Terminus backend):
+        // no need to ask.
         settings_run_exploit_with_log_confirmed(presenter, completion);
         return;
     }
