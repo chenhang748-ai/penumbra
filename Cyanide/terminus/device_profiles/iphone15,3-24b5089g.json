@@ -103,6 +103,8 @@
     "zombproc": "0xfffffff00adfc408",
     "proc_list_next": "0x0",
     "proc_pid": "0x60",
+    "proc_name": "0x56d",
+    "proc_comm": "0x55c",
     "pid_hash_descriptor": "0xfffffff00ae3d4f8",
     "proc_pid_hash_link": "0xa0",
     "kernproc": "0xfffffff007c7b418",
@@ -115,7 +117,9 @@
       "pid_hash_refs": "pid_hash is a 16-byte xnu struct smr_hash at 0xfffffff00ae3d4f8 (smrh_array +0, smrh_count +8): 'adrp 0xae3d000 + 0x4f8' loaded at phash_insert_locked 0xfffffff00a778408, phash_remove_locked 0xfffffff00a77fa60 and 0xfffffff00a784fb4, proc_find_noref_smr 0xfffffff00a78e430 (10 code refs in total)",
       "pid_hash_lookup": "proc_find_noref_smr 0xfffffff00a78e430: order = raw >> 48; ptr = raw | 0x00ff000000000000; mask = ~0ull >> order; bucket = ptr + (mask & smrh_key_hash_u32(pid, 0)) * 8; walk [link] chain, key at [link-0x40] (proc+0x60), obj = link-0xa0; hash constants 0x7feb352d / 0x846ca68b at 0xfffffff00a78e44c (same as phash_insert_locked 0xfffffff00a778428)",
       "proc_pid_hash_link_evidence": "phash_insert_locked 0xfffffff00a778404 add x8, x21, #0xa0 (link = &proc->p_hash); proc_find_noref_smr 0xfffffff00a78e488 sub x8, x8, #0xa0 (obj = link - 0xa0)",
-      "kernproc_evidence": "proc_find_noref_smr 0xfffffff00a78e4b4: cbz pid -> adrp 0x7c7b000 + ldr [x8,#0x418] (kernproc pointer); same global compared against p in proc_iterate 0xfffffff00a791a74 (p_pid reported as 0 for kernproc)"
+      "kernproc_evidence": "proc_find_noref_smr 0xfffffff00a78e4b4: cbz pid -> adrp 0x7c7b000 + ldr [x8,#0x418] (kernproc pointer); same global compared against p in proc_iterate 0xfffffff00a791a74 (p_pid reported as 0 for kernproc)",
+      "proc_name_evidence": "bsd_init process_name(\"kernel_task\", kernproc) at 0xfffffff00a73d998-0xfffffff00a73d9bc: strlcpy([kernproc+0x55c], \"kernel_task\", 0x11) and strlcpy([kernproc+0x56d], \"kernel_task\", 0x21); sizeof(command_t)=17 (p_comm) and sizeof(proc_name_t)=33 (p_name) match process_name() in bsd/kern/bsd_init.c",
+      "ucred_label_note": "proc_get_cred_label chain (proc+0x18 -> proc_ro; proc_ro+0x28 -> ucred; ucred+0x78 -> cr_label; label+0x10 -> sandbox) is the 26.0 table; the 5a249f2 log shows proc+0x18 and proc_ro+0x8 (task) reads landing on valid heap objects, and the ucred read returning 0 with carrier_ms=16 (Terminus zero-read glitch), not a bad offset"
     }
   }
 }

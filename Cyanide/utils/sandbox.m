@@ -30,7 +30,15 @@ int patch_sandbox_ext(void) {
         return -1;
     }
     uint64_t label = proc_get_cred_label(self);
+    if (!label) {
+        printf("[SANDBOX] patch_sandbox_ext: no cred label for proc=%#llx\n", self);
+        return -1;
+    }
     uint64_t sbx = label_get_sandbox(label);
+    if (!sbx) {
+        printf("[SANDBOX] patch_sandbox_ext: no sandbox label (label=%#llx)\n", label);
+        return -1;
+    }
     struct sandbox_label sbx_lbl = {0};
     kreadbuf(sbx, &sbx_lbl, sizeof(struct sandbox_label));
     uint64_t ext_set_kptr = (uint64_t)sbx_lbl.extension_set;
