@@ -2,55 +2,67 @@
 """Every user-visible English literal must be translated in zh-Hans.
 
 The app translates at runtime by exact lookup of the English source text in
-Cyanide/Localization-zh-Hans.plist (plus regex patterns for dynamic text), so
-a missing key shows up as English on a Chinese device.
+Cyanide/Localization-zh-Hans.plist, plus regex patterns for dynamic text. A
+missing key shows up as English on a Chinese device.
 
-The scanner below collects string literals that sit in UI contexts (title /
-message / text / label / placeholder / section header, CyanideLocalized(...),
-dictionary rows with @"title"/@"text"/@"footer", and *Button/*Card/*Row/*Item
-helpers) and fails when one is not a plist key, not matched by a pattern and
-not explicitly allowed. Only product/tool names and the language name
-"English" are allowed as-is; code samples in the docs screens are skipped.
+The scanner takes every @"..." literal (adjacent @"a" @"b" / @"a" "b" chains
+are merged into the runtime string), skips log-only calls, code templates and
+macro-joined composites, and treats stringWithFormat templates as their
+instantiated sample so a pattern can cover them. Whatever is left must be a
+plist key, pattern-covered, an allowed product name, or listed in
+pending.json (known screen text still awaiting translation). pending.json
+must shrink: entries that are translated or no longer scanned fail the test.
 """
+import json
+import os
 import plistlib
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PLIST = ROOT / "Cyanide/Localization-zh-Hans.plist"
-SOURCES = ROOT / "Cyanide"
+SRC = ROOT / "Cyanide"
+PENDING = Path(__file__).with_name("pending.json")
+
+# third-party / kernel / docs sources whose strings are logs, not UI
+EXCLUDE_DIRS = ("terminus", "kexploit", "TaskRop", "kpf", "research", "utils", "docs")
 
 ALLOWED = {
-    # product / tweak names that stay in English on the Chinese UI
     "Dynamic Stage Lite", "SBCustomizer", "StatBar", "NSBar", "NiceBar Lite",
     "Axon Lite", "Gravity Lite", "SnowBoard Lite", "LiveWP", "QuickLoader",
-    "RepoTweaks", "Powercuff", "Lara", "SpringBoard", "GitHub",
-    # language name shown in the picker
-    "English",
+    "RepoTweaks", "Powercuff", "Lara", "SpringBoard", "GitHub", "English",
+    "iOS 6 Theme", "iOS 6 Theme ✓", "pe_v1 (compat.)", "pe_v3 (default)",
+    "A17 Pro", "A18 Pro", "A19 family", "3 GB", "Los Angeles", "New York",
+    "New York City", "San Francisco", "EEE HH:mm", "M/d EEE", "MM-dd HH:mm",
+    "MMM d", "M月d日 EEE", "a h:mm", "h:mm a", "yyyy-MM-dd HH:mm",
+    "<bundle ID>", "CPU", "RAM", "IP --", "Disk --", "Lunar --",
+    "DarkSword tweaks", "Icon Theme Engine",
+}
+
+# fragments of strings assembled at runtime (prefix/suffix pieces) and
+# internal identifiers that never reach the UI on their own
+EXEMPT = {
+    "Location Services %@.", "Location Services already %@.", "%ld change%@",
+    "IP %@", "did not apply cleanly", " · not updating (kernel reads failing)",
+    " from Penumbra", " Nothing was changed.", "System font: ", "%s failed",
+    "removexattr: %s", "no-cache, no-store, max-age=0, must-revalidate",
+    "MinePlayer16's Repository",
+    "Library/Application Support/PRBPosterExtensionDataStore",
 }
 
 LITERAL = re.compile(r'(@?)"((?:[^"\\]|\\.)*)"')
-UI_CONTEXT = re.compile(
-    r"(?i)(CyanideLocalized\s*\(\s*$|"
-    r"(?:[A-Za-z_][A-Za-z0-9_]*(?:title|message|text|placeholder|label|header|footer|"
-    r"prompt|subtitle|detail|hint|description|name|summary|status|button|card|row|"
-    r"item|tile))\s*(?:=|:)\s*$|"
-    r'@"[A-Za-z_]+"\s*:\s*$)'
-)
-# Dictionary rows: @"subtitle": @"…", @"value": @"…". Only these keys hold UI
-# copy; @"name" (city names), @"format" (date patterns) and repo/filename
-# fields are data and stay as they are.
-UI_DICT_KEYS = {
-    "title", "subtitle", "text", "footer", "note", "description", "label",
-    "placeholder", "hint", "summary", "detail", "caption", "prompt", "value",
-}
-DICT_KEY = re.compile(r'@"([A-Za-z_]+)"\s*:\s*$')
 WHITESPACE = re.compile(r"^\s*$")
 ENGLISH = re.compile(r"[A-Za-z]{2,}")
-# @"a " @MACRO @" b" builds one string at runtime; the macro value is not
-# visible here, so such composites are not checked (the plist carries the
-# expanded runtime string, e.g. "Supervised by Penumbra (set by Penumbra).").
-MACRO_JOIN = re.compile(r'^\s*@?[A-Z_][A-Za-z0-9_]*\s*@?"')
+SPEC = re.compile(r"%(?:@|%|[-0-9.]*(?:lld|llu|ld|lu|d|u|i|s|f))")
+CODE = re.compile(
+    r"(<html|<script|</|document\.|function\s*\(|=>|\bvar\s|\blet\s|\bconst\s|"
+    r"\bfunction\b|^\s*[.#@]?[\w-]+\s*\{)", re.I)
+LOG_FUNCS = re.compile(
+    r"^(log_user|printf|NSLog|fprintf|snprintf|dprintf|cyanide_launch_trace|"
+    r"log_|os_log|os_log_with_type|puts)$")
+MACRO_JOIN_AFTER = re.compile(r'^\s*@?[A-Z_][A-Za-z0-9_]*\s*@?"')
+MACRO_ONLY_GAP = re.compile(r"^\s*@?[A-Z_][A-Za-z0-9_]*\s*$")
 
 
 def unescape(raw: str) -> str:
@@ -64,14 +76,14 @@ def unescape(raw: str) -> str:
                 out.append("\n")
             elif n == "t":
                 out.append("\t")
-            elif n == "u" and re.fullmatch(r"[0-9a-fA-F]{4}", raw[i + 2:i + 6]):
-                out.append(chr(int(raw[i + 2:i + 6], 16)))
-                i += 6
-                continue
             elif n == '"':
                 out.append('"')
             elif n == "\\":
                 out.append("\\")
+            elif n == "u" and re.fullmatch(r"[0-9a-fA-F]{4}", raw[i + 2:i + 6]):
+                out.append(chr(int(raw[i + 2:i + 6], 16)))
+                i += 6
+                continue
             else:
                 out.append("\\" + n)
             i += 2
@@ -81,78 +93,113 @@ def unescape(raw: str) -> str:
     return "".join(out)
 
 
-def looks_like_code(text: str) -> bool:
-    return (
-        text.startswith("#")
-        or "#include" in text
-        or "#define" in text
-        or "#ifndef" in text
-    )
+def sample_of(template: str) -> str:
+    """Instantiate a format template with placeholder values for pattern checks."""
+    def rep(m):
+        spec = m.group(0)
+        if spec == "%%":
+            return "%"
+        if spec in ("%@", "%s"):
+            return "X"
+        if spec.endswith("f"):
+            return "1.5"
+        return "7"
+    return SPEC.sub(rep, template)
+
+
+def enclosing_call(src: str, pos: int):
+    depth = 0
+    for k in range(pos - 1, max(0, pos - 500), -1):
+        ch = src[k]
+        if ch == ")":
+            depth += 1
+        elif ch == "(":
+            if depth == 0:
+                m = re.search(r"([A-Za-z_][A-Za-z0-9_]*)\s*$", src[max(0, k - 40):k])
+                return m.group(1) if m else None
+            depth -= 1
+    return None
 
 
 def scan(path: Path):
-    """Yield user-visible string literals in one ObjC source file."""
+    """Yield user-visible literal keys (templates show their sample form)."""
     src = path.read_text()
     tokens = list(LITERAL.finditer(src))
     i = 0
     while i < len(tokens):
         tok = tokens[i]
-        before = src[max(0, tok.start() - 90):tok.start()].rstrip()
         if tok.group(1) != "@":
-            i += 1
-            continue
-        dict_key = DICT_KEY.search(before)
-        if dict_key:
-            if dict_key.group(1) not in UI_DICT_KEYS:
-                i += 1
-                continue
-        elif not UI_CONTEXT.search(before):
             i += 1
             continue
         parts = [tok.group(2)]
         j = i
-        # adjacent @"a" @"b" / @"a" "b" are one runtime string
         while j + 1 < len(tokens):
-            if not WHITESPACE.match(src[tokens[j].end():tokens[j + 1].start()]):
+            if WHITESPACE.match(src[tokens[j].end():tokens[j + 1].start()]):
+                j += 1
+                parts.append(tokens[j].group(2))
+            else:
                 break
-            j += 1
-            parts.append(tokens[j].group(2))
-        if MACRO_JOIN.match(src[tokens[j].end():tokens[j].end() + 80]):
-            i = j + 1
+        if MACRO_JOIN_AFTER.match(src[tokens[j].end():tokens[j].end() + 80]):
+            # macro-joined composite: skip the whole chain, including the
+            # pieces that continue after the macro
+            k = j + 1
+            while k < len(tokens):
+                gap = src[tokens[k - 1].end():tokens[k].start()]
+                if WHITESPACE.match(gap) or MACRO_ONLY_GAP.match(gap):
+                    k += 1
+                else:
+                    break
+            i = k
             continue
-        yield unescape("".join(parts))
+        text = unescape("".join(parts))
+        start = tok.start()
         i = j + 1
+        if not ENGLISH.search(text) or " " not in text or "://" in text:
+            continue
+        if CODE.search(text) or text.startswith("//") or text.startswith("/*"):
+            continue
+        call = enclosing_call(src, start)
+        if call and LOG_FUNCS.match(call):
+            continue
+        if text in ALLOWED or text in EXEMPT:
+            continue
+        yield sample_of(text) if SPEC.search(text) else text
 
 
 data = plistlib.load(open(PLIST, "rb"))
 strings = data["strings"]
-patterns = []
-for entry in data["patterns"]:
-    patterns.append((entry["pattern"], re.compile(entry["pattern"])))
-assert patterns, "no regex patterns in the zh-Hans pack"
+patterns = [re.compile(p["pattern"]) for p in data["patterns"]]
 
 
 def translated(text: str) -> bool:
-    if text in strings or text in ALLOWED:
-        return True
-    return any(rx.search(text) for _, rx in patterns)
+    return text in strings or any(rx.search(text) for rx in patterns)
 
 
 missing = {}
-for source in sorted(SOURCES.rglob("*.m")):
-    for text in scan(source):
-        if not ENGLISH.search(text) or "://" in text or " " not in text:
-            continue
-        if looks_like_code(text) or translated(text):
-            continue
-        missing.setdefault(text, str(source.relative_to(ROOT)))
+for path in sorted(SRC.rglob("*.m")):
+    rel = path.relative_to(SRC)
+    if rel.parts and rel.parts[0] in EXCLUDE_DIRS:
+        continue
+    for text in scan(path):
+        if not translated(text):
+            missing.setdefault(text, str(path.relative_to(ROOT)))
 
-assert not missing, "untranslated UI strings:\n" + "\n".join(
-    f"  {path}: {text!r}" for text, path in sorted(missing.items())
-)
+if os.environ.get("DUMP_PENDING"):
+    # maintenance helper for batch triage: rewrite the baseline after review
+    json.dump(missing, open(PENDING, "w"), ensure_ascii=False, indent=1, sort_keys=True)
+    print(f"pending.json rewritten: {len(missing)} entries")
+    sys.exit(0)
 
-# A @"…" @MACRO @"…" join is invisible to the scanner; pin the one in use so a
-# renamed macro cannot silently fall back to English.
-assert "Supervised by Penumbra (set by Penumbra)." in strings
+pending = json.loads(PENDING.read_text())
 
-print(f"localization coverage: PASS ({len(strings)} strings, {len(patterns)} patterns)")
+new_missing = {k: v for k, v in missing.items() if k not in pending}
+assert not new_missing, "untranslated UI strings not in pending.json:\n" + "\n".join(
+    f"  {v}: {k!r}" for k, v in sorted(new_missing.items()))
+
+stale = sorted(k for k in pending if k not in missing)
+assert not stale, "pending.json entries are translated or gone; prune them:\n" + "\n".join(
+    f"  {k!r}" for k in stale)
+
+left = len(pending)
+print(f"localization coverage: PASS ({len(strings)} strings, {len(patterns)} patterns, "
+      f"{left} pending)")

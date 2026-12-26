@@ -286,6 +286,688 @@
 			<key>template</key>
 			<string>已选中“$1”。使用下方的「立即应用样式」将其写入键盘。</string>
 		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Location\ Services\ on\.$</string>
+			<key>template</key>
+			<string>定位服务已开启。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Location\ Services\ off\.$</string>
+			<key>template</key>
+			<string>定位服务已关闭。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Location\ Services\ already\ on\.$</string>
+			<key>template</key>
+			<string>定位服务本就已开启。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Location\ Services\ already\ off\.$</string>
+			<key>template</key>
+			<string>定位服务本就已关闭。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.+)\ \(([0-9]+)s\)$</string>
+			<key>template</key>
+			<string>$1（$2 秒）</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.+)\ Date\ /\ Time$</string>
+			<key>template</key>
+			<string>$1 日期 / 时间</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.+)\ System\ Item$</string>
+			<key>template</key>
+			<string>$1 系统项目</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.+)\ Text$</string>
+			<key>template</key>
+			<string>$1 文本</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.+)\ Weather$</string>
+			<key>template</key>
+			<string>$1 天气</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.+)\ is\ ready\.\ Toggle\ LiveWP\ on\ and\ tap\ Run\ to\ apply\.$</string>
+			<key>template</key>
+			<string>$1 已就绪。开启 LiveWP 并点击「运行」以应用。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.+)\ needs\ kernel\ access,\ and\ there\ is\ no\ saved\ session\.$</string>
+			<key>template</key>
+			<string>$1 需要内核访问，且没有已保存的会话。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.+)\ was\ imported\ and\ will\ swap\ into\ the\ running\ LiveWP\ session\.$</string>
+			<key>template</key>
+			<string>已导入 $1，将替换当前正在运行的 LiveWP 会话。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.+)\ ·\ ([0-9]+)\ cores$</string>
+			<key>template</key>
+			<string>$1 · $2 核</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.+)\ ·\ ([0-9]+)\ cores\ \(([0-9]+)P\+([0-9]+)E\)$</string>
+			<key>template</key>
+			<string>$1 · $2 核（$3P+$4E）</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.+)\ ·\ ([0-9]+)/10\ digits\ ·\ (.+)$</string>
+			<key>template</key>
+			<string>$1 · $2/10 个数字 · $3</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^([0-9]+)\ active\ ·\ ([0-9]+)\ suspended$</string>
+			<key>template</key>
+			<string>$1 个活动 · $2 个挂起</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^([0-9]+)\ archive\(s\)\ could\ not\ be\ opened\.$</string>
+			<key>template</key>
+			<string>$1 个压缩包无法打开。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^([0-9]+)\ cannot\ be\ matched\ to\ keypad\ files,\ so\ Restore\ Original\ Digits\ can't\ write\ them\ back\.$</string>
+			<key>template</key>
+			<string>$1 个文件无法匹配到键盘文件，因此「恢复原始数字」无法写回。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^([0-9]+)\ could\ not\ be\ copied\ or\ verified\.$</string>
+			<key>template</key>
+			<string>$1 个文件无法复制或校验。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^([0-9]+)\ file\(s\)\ across\ ([0-9]+)\ digit\(s\)\ saved$</string>
+			<key>template</key>
+			<string>已保存 $1 个文件，覆盖 $2 个数字</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^([0-9]+)\ of\ ([0-9]+)$</string>
+			<key>template</key>
+			<string>$1/$2</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^([0-9]+)\ original\(s\)\ deleted\.\ Restore\ Original\ Digits\ has\ nothing\ to\ write\ back\ now\.$</string>
+			<key>template</key>
+			<string>已删除 $1 个原始文件。「恢复原始数字」现已没有可写回的内容。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^([0-9]+)\ saved\ original\(s\)\ could\ not\ be\ read\ and\ are\ not\ in\ this\ archive\.\ Export\ the\ rest\ now,\ then\ retry\ on\ a\ device\ that\ still\ has\ them\.$</string>
+			<key>template</key>
+			<string>$1 个已保存的原始文件无法读取，且不在此压缩包中。请先导出其余的，再到仍有这些文件的设备上重试。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^([0-9]+)\ were\ already\ present\ and\ were\ kept\.$</string>
+			<key>template</key>
+			<string>$1 个已存在并已保留。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Archive\ ([0-9]+)\ —\ (.+)$</string>
+			<key>template</key>
+			<string>压缩包 $1 — $2</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^CPU:\ ([0-9]+(?:\.[0-9]+)?)%\ busy$</string>
+			<key>template</key>
+			<string>CPU：$1% 占用</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Configured\ floor:\ ([0-9]+)\ seconds\.\
+\
+This\ is\ the\ value\ written\ to\ SpringBoard\ \(SBMinimumLockscreenIdleTime\)\.\ It\ takes\ effect\ after\ a\ respring\.$</string>
+			<key>template</key>
+			<string>已配置下限：$1 秒。
+
+这是写入 SpringBoard（SBMinimumLockscreenIdleTime）的值。注销重启后生效。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Could\ not\ open\ the\ selected\ archive\(s\):\
+\
+(.+)$</string>
+			<key>template</key>
+			<string>无法打开所选压缩包：
+
+$1</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Delete\ becomes\ available\ in\ ([0-9]+)s…\
+\
+(.+)$</string>
+			<key>template</key>
+			<string>删除将在 $1 秒后可用…
+
+$2</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Digit\ (.+)\ Saved$</string>
+			<key>template</key>
+			<string>数字 $1 已保存</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Error\ ([0-9]+)\ \(the\ process\ may\ have\ already\ exited\)\.$</string>
+			<key>template</key>
+			<string>错误 $1（进程可能已退出）。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Every\ ([0-9]+)\ second(?:.+)$</string>
+			<key>template</key>
+			<string>每 $1 秒</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Failed\ to\ read\ log:\ (.+)$</string>
+			<key>template</key>
+			<string>读取日志失败：$1</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Finished\ with\ warnings\.\ Did\ not\ apply:\ (.+)\.$</string>
+			<key>template</key>
+			<string>已完成，但有警告。未应用：$1。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Import\ cancelled\ after\ it\ had\ started:\ ([0-9]+)\ original\(s\)\ were\ already\ imported\ and\ were\ kept\.$</string>
+			<key>template</key>
+			<string>导入开始后被取消：已导入 $1 个原始文件并予以保留。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Imported\ ([0-9]+)\ original\(s\)\.$</string>
+			<key>template</key>
+			<string>已导入 $1 个原始文件。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Memory:\ (.+)\ used\ /\ (.+)\ total\ \((.+)\ free\)$</string>
+			<key>template</key>
+			<string>内存：已用 $1 / 共 $2（空闲 $3）</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Not\ supported\ on\ iOS\ (.+)\.\ Supported:\ iOS/iPadOS\ 17\.0\-18\.7\.1,\ 26\.0\-26\.0\.1\ \(DarkSword\),\ or\ 27\.0\-27\.2\.1\ \(Terminus,\ exact\ device/build\ profile\ only\)\.$</string>
+			<key>template</key>
+			<string>不支持 iOS $1。支持范围：iOS/iPadOS 17.0–18.7.1、26.0–26.0.1（DarkSword），或 27.0–27.2.1（Terminus，仅限精确匹配的设备/build profile）。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Nothing\ to\ import:\ all\ ([0-9]+)\ original\(s\)\ are\ already\ present\ on\ this\ device\.$</string>
+			<key>template</key>
+			<string>无可导入内容：全部 $1 个原始文件已存在于此设备。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^PID\ ([0-9]+)\ ·\ app\ switcher$</string>
+			<key>template</key>
+			<string>PID $1 · 应用切换器</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^PID\ ([0-9]+)\ ·\ exiting$</string>
+			<key>template</key>
+			<string>PID $1 · 退出中</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^PID\ ([0-9]+)\ ·\ foreground\ app$</string>
+			<key>template</key>
+			<string>PID $1 · 前台应用</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^PID\ ([0-9]+)\ ·\ suspended$</string>
+			<key>template</key>
+			<string>PID $1 · 已挂起</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^PID\ ([0-9]+)\ ·\ terminating…$</string>
+			<key>template</key>
+			<string>PID $1 · 正在终止…</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Penumbra\ (.+)\ —\ Contact$</string>
+			<key>template</key>
+			<string>Penumbra $1 — 联系方式</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Penumbra\ diagnostic\ log\
+Penumbra\ (.+)\ ·\ iOS\ (.+)\ ·\ (.+)$</string>
+			<key>template</key>
+			<string>Penumbra 诊断日志
+Penumbra $1 · iOS $2 · $3</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Resizing\ ([0-9]+)\ icons\ on\ ([0-9]+)\ pages$</string>
+			<key>template</key>
+			<string>正在调整 $1 个图标（共 $2 页）</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Resizing\ icons:\ page\ ([0-9]+)\ of\ ([0-9]+)\ \(([0-9]+)\ of\ ([0-9]+)\)$</string>
+			<key>template</key>
+			<string>正在调整图标：第 $1/$2 页（$3/$4）</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^SIGTERM\ failed\ \(errno\ ([0-9]+)\ —\ the\ process\ may\ have\ already\ exited\)\.$</string>
+			<key>template</key>
+			<string>SIGTERM 失败（errno $1 — 进程可能已退出）。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^VPhone\ debug\ build\ is\ bypassing\ Penumbra's\ iOS\ version\ gate\ on\ iOS\ (.+)\.$</string>
+			<key>template</key>
+			<string>VPhone 调试版绕过 Penumbra 的 iOS 版本门槛（iOS $1）。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^\[(.+)\]\ Another\ action\ is\ already\ running\.$</string>
+			<key>template</key>
+			<string>[$1] 另一个操作正在运行。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^——\ Penumbra\ (.+)\ ·\ iOS\ (.+)\ ·\ (.+)\ ——$</string>
+			<key>template</key>
+			<string>—— Penumbra $1 · iOS $2 · $3 ——</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^This\ erases\ ([0-9]+)\ saved\ original\(s\)\ covering\ ([0-9]+)\ digit\(s\)\.\ Restore\ Original\ Digits\ will\ not\ be\ able\ to\ put\ the\ stock\ keypad\ art\ back\ afterwards\ —\ use\ Export\ Originals\ first\ if\ you\ want\ to\ keep\ a\ copy\.$</string>
+			<key>template</key>
+			<string>这会删除 $1 个已保存的原始文件（覆盖 $2 个数字）。之后「恢复原始数字」将无法写回系统原始键盘图案 — 如需保留副本，请先使用「导出原始文件」。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Stock\ iOS\ defaults:\ dock\ ([0-9]+),\ columns\ ([0-9]+),\ rows\ ([0-9]+)\.\ The\ optional\ Dock\ app\ move\ runs\ after\ Dock\ expansion\ and\ before\ page\ arrangement;\ the\ Watusi\ WhatsApp\ duplicate\ is\ the\ initial\ selection\.\ Page\ defaults\ are\ ([0-9]+)\ icons\ on\ page\ one\ and\ ([0-9]+)\ on\ later\ pages\.$</string>
+			<key>template</key>
+			<string>系统默认值：程序坞 $1 个、列 $2、行 $3。可选的程序坞应用移动在扩展程序坞之后、页面排列之前执行；初始选中 Watusi WhatsApp 副本。每页默认：第一页 $4 个图标，之后每页 $5 个。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^System\ font:\ (.+)$</string>
+			<key>template</key>
+			<string>系统字体：$1</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.+)\ ·\ not\ updating\ \(kernel\ reads\ failing\)$</string>
+			<key>template</key>
+			<string>$1 · 未更新（内核读取失败）</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.+)\ ·\ read\ as\ root$</string>
+			<key>template</key>
+			<string>$1 · 以 root 读取</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.+)\ \(missing\)$</string>
+			<key>template</key>
+			<string>$1（缺失）</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.+)\ \(PID\ ([0-9]+)\)\ is\ a\ system\ process\.\ Force\-quitting\ it\ may\ respring\ or\ reboot\ the\ device\.$</string>
+			<key>template</key>
+			<string>$1（PID $2）是系统进程。强制退出可能导致注销重启或设备重启。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.+)\ \(PID\ ([0-9]+)\)\ is\ still\ running\ —\ it\ caught\ or\ ignored\ SIGTERM\.\ Use\ Force\ Quit\ instead\.$</string>
+			<key>template</key>
+			<string>$1（PID $2）仍在运行 — 它捕获或忽略了 SIGTERM。请改用强制退出。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.+)\ \(PID\ ([0-9]+)\)\ is\ still\ running\.$</string>
+			<key>template</key>
+			<string>$1（PID $2）仍在运行。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Force\-quit\ (.+)\ \(PID\ ([0-9]+)\)\?$</string>
+			<key>template</key>
+			<string>强制退出 $1（PID $2）？</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.+)\ \(PID\ ([0-9]+)\)\ is\ still\ running$</string>
+			<key>template</key>
+			<string>$1（PID $2）仍在运行</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^\ ([0-9]+)\ file\(s\)\ could\ not\ be\ put\ back\ \(use\ Restore\ to\ retry\)\.$</string>
+			<key>template</key>
+			<string> $1 个文件无法放回（请使用「恢复」重试）。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^,\ ([0-9]+)\ original\(s\)\ saved$</string>
+			<key>template</key>
+			<string>，已保存 $1 个原始文件</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^([0-9]+)\ file\(s\)\ in\ ([0-9]+(?:\.[0-9]+)?)s(.+)\.$</string>
+			<key>template</key>
+			<string>共 $1 个文件，耗时 $2 秒$3。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Passcode\ style\ applied\.\ (.+)$</string>
+			<key>template</key>
+			<string>密码样式已应用。$1</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^([0-9]+)\ file\(s\)\ written,\ ([0-9]+)\ failed\ in\ ([0-9]+(?:\.[0-9]+)?)s(.+)\.(.+)\ Failures:\ (.+)\.$</string>
+			<key>template</key>
+			<string>已写入 $1 个文件，$2 个失败，耗时 $3 秒$4。$5 失败项：$6。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Passcode\ style\ did\ not\ apply\ cleanly\.\ (.+)$</string>
+			<key>template</key>
+			<string>密码样式未干净应用。$1</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.+)\ backup\ unreadable$</string>
+			<key>template</key>
+			<string>$1 备份无法读取</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^([0-9]+)\ file\(s\)\ in\ ([0-9]+(?:\.[0-9]+)?)s\.$</string>
+			<key>template</key>
+			<string>共 $1 个文件，耗时 $2 秒。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Original\ digits\ restored\.\ (.+)$</string>
+			<key>template</key>
+			<string>原始数字已恢复。$1</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^([0-9]+)\ file\(s\)\ restored,\ ([0-9]+)\ failed\ in\ ([0-9]+(?:\.[0-9]+)?)s:\ (.+)\.\ Original\ backups\ are\ retained\.$</string>
+			<key>template</key>
+			<string>已恢复 $1 个文件，$2 个失败，耗时 $3 秒：$4。原始备份已保留。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Originals\ did\ not\ restore\ cleanly\.\ (.+)$</string>
+			<key>template</key>
+			<string>原始文件未干净恢复。$1</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^digit\ (.+)\ has\ no\ art$</string>
+			<key>template</key>
+			<string>数字 $1 没有图案</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^no\ keypad\ file\ for\ digit\ (.+)$</string>
+			<key>template</key>
+			<string>数字 $1 没有对应的键盘文件</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.+)\ can't\ be\ read\.$</string>
+			<key>template</key>
+			<string>无法读取 $1。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^The\ font\ is\ (.+),\ larger\ than\ the\ system's\ (.+):\ it\ has\ to\ fit\.$</string>
+			<key>template</key>
+			<string>该字体为 $1，大于系统的 $2：必须不大于系统字体。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.+)\ is\ '(.+)'(.+)\ right\ now,\ not\ Apple's\ font,\ so\ it\ isn't\ backed\ up\ as\ the\ original\.\ Restart\ the\ device,\ then\ try\ again\.$</string>
+			<key>template</key>
+			<string>$1 当前是「$2」$3，不是 Apple 字体，因此未作为原始文件备份。请重启设备后重试。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^The\ original\ couldn't\ be\ backed\ up\ \((.+)\);\ nothing\ was\ changed\.$</string>
+			<key>template</key>
+			<string>无法备份原始文件（$1）；未做任何更改。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.+)\ can't\ be\ used\ as\ the\ (.+):\ (.+)$</string>
+			<key>template</key>
+			<string>$1 不能用作 $2：$3</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.+)\ replaced\ with\ (.+)(.+)\.\ Respring\ to\ see\ it;\ restart\ or\ Restore\ to\ undo\.$</string>
+			<key>template</key>
+			<string>已将 $1 替换为 $2$3。注销重启后可见；重启或「恢复」可撤销。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^The\ backup\ isn't\ Apple's\ font\ \('(.+)'\)\.\ Restart\ the\ device:\ that\ always\ brings\ the\ original\ back\.$</string>
+			<key>template</key>
+			<string>备份不是 Apple 字体（「$1」）。请重启设备：重启总能恢复原始字体。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.+)\ restored\.\ Respring\ to\ see\ it\.$</string>
+			<key>template</key>
+			<string>$1 已恢复。注销重启后可见。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Response\ is\ larger\ than\ the\ ([0-9]+)\ KB\ limit\.$</string>
+			<key>template</key>
+			<string>响应超过 $1 KB 上限。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Repository\ returned\ HTTP\ ([0-9]+)\.$</string>
+			<key>template</key>
+			<string>软件源返回 HTTP $1。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Tested\ on\ iOS\ (.+)–(.+)$</string>
+			<key>template</key>
+			<string>已在 iOS $1–$2 上测试</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Tested\ on\ iOS\ (.+)\ and\ below$</string>
+			<key>template</key>
+			<string>已在 iOS $1 及以下测试</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Requires\ iOS\ (.+)\ or\ newer$</string>
+			<key>template</key>
+			<string>需要 iOS $1 或更高版本</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Only\ tested\ on\ iOS\ (.+)\ and\ below\.$</string>
+			<key>template</key>
+			<string>仅在 iOS $1 及以下测试过。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Requires\ iOS\ (.+)\ or\ newer\.$</string>
+			<key>template</key>
+			<string>需要 iOS $1 或更高版本。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.+)\ \(([0-9]+)\)$</string>
+			<key>template</key>
+			<string>$1（$2）</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.+):\ not\ a\ valid\ \.tendies\ file\ \((.+)\)$</string>
+			<key>template</key>
+			<string>$1：不是有效的 .tendies 文件（$2）</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.+):\ no\ wallpapers\ inside$</string>
+			<key>template</key>
+			<string>$1：其中没有壁纸</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.+):\ skipped,\ at\ most\ ([0-9]+)\ wallpapers\ per\ install$</string>
+			<key>template</key>
+			<string>$1：已跳过，每次安装最多 $2 张壁纸</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.+):\ copying\ into\ PosterBoard\ failed\ \((.+)\)$</string>
+			<key>template</key>
+			<string>$1：复制到 PosterBoard 失败（$2）</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Adds\ extra\ padding\ and\ per\-icon\ scaling\ on\ top\ of\ the\ stock\ home/dock\ layout\.\
+\
+Running\ on\ iOS\ ([0-9]+):\ the\ upstream\ config\-mutation\ path\ doesn't\ exist\ \(AMUIInfographIconListLayout\ has\ no\ mutable\ configuration\),\ so\ the\ iOS\ 26\ path\ instead\ walks\ the\ live\ SBIconListView/SBIconView\ hierarchy\ and\ adjusts\ frames\ \+\ iconImageInfo\ directly\.\ One\-shot\ at\ Run;\ iOS\ 26\ may\ re\-fit\ on\ a\ subsequent\ layout\ pass\ \(rotation,\ page\ swipe\)\.$</string>
+			<key>template</key>
+			<string>在系统主屏/程序坞布局之上增加额外边距并按图标缩放。
+
+当前运行于 iOS $1：上游的配置修改路径不存在（AMUIInfographIconListLayout 没有可变配置），因此 iOS 26 路径改为遍历实时的 SBIconListView/SBIconView 层级，直接调整 frame 与 iconImageInfo。仅在运行（漏洞利用）时执行一次；iOS 26 可能在后续布局过程中（旋转、翻页）重新适配。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^pid\ ([0-9]+)$</string>
+			<key>template</key>
+			<string>pid $1</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^PID\ ([0-9]+)$</string>
+			<key>template</key>
+			<string>PID $1</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^([0-9]+)\ /\ ([0-9]+)$</string>
+			<key>template</key>
+			<string>$1 / $2</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.*)Run\ the\ exploit\ now\?\ No\ tweaks\ are\ applied,\ and\ the\ log\ is\ shown\ while\ it\ runs\.\ It\ can\ take\ a\ while\.\
+\
+On\ A18\ /\ M4\ a\ run\ can\ reboot\ the\ device\ \(about\ a\ 50/50\ chance\)\.\ If\ it\ does,\ just\ try\ again\.$</string>
+			<key>template</key>
+			<string>$1现在运行漏洞利用吗？不会应用任何微调，运行期间会显示日志。这可能需要一些时间。
+
+在 A18 / M4 上运行可能导致设备重启（约 50/50 概率）。如果重启了，再试一次即可。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^([0-9]+(?:\.[0-9]+)?),\ ([0-9]+(?:\.[0-9]+)?)\ via\ (.*)\ \(([0-9]+)m\ alt,\ ([0-9]+)m\ acc\)$</string>
+			<key>template</key>
+			<string>$1, $2 · 经由 $3（海拔 $4 m，精度 $5 m）</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^The\ font\ has\ no\ (.*)\ table\.$</string>
+			<key>template</key>
+			<string>该字体没有 $1 表。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^scaled\ from\ ([0-9]+)\ to\ ([0-9]+)\ units$</string>
+			<key>template</key>
+			<string>已从 $1 单位缩放到 $2 单位</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^adapted\ to\ all\ ([0-9]+)\ system\ fonts$</string>
+			<key>template</key>
+			<string>已适配全部 $1 个系统字体</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.*)\ \(over\ ([0-9]+)\ bytes\ or\ unreadable\)$</string>
+			<key>template</key>
+			<string>$1（超过 $2 字节或无法读取）</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.*)\ \(duplicate\ (.*)\)$</string>
+			<key>template</key>
+			<string>$1（重复：$2）</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.*)\ \(copy\ failed\)$</string>
+			<key>template</key>
+			<string>$1（复制失败）</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Disk\ (.*)$</string>
+			<key>template</key>
+			<string>磁盘 $1</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Backup\ failed:\ (.*)$</string>
+			<key>template</key>
+			<string>备份失败：$1</string>
+		</dict>
 	</array>
 	<key>strings</key>
 	<dict>
@@ -2423,6 +3105,786 @@ com.apple.mobiletimer.png</string>
 		<string>进行中 — 尚未接入。此阻断项目前处于禁用状态。</string>
 		<key>In progress</key>
 		<string>进行中</string>
+		<key>
+
+Kernel access is not active yet: Penumbra runs the chain first, so this takes noticeably longer.</key>
+		<string>
+
+内核访问尚未激活：Penumbra 会先运行漏洞利用链，因此这一步会明显久一些。</string>
+		<key>
+
+Warning: the saved originals were deleted, so the keypad art on this device cannot be proven to be the stock art. Apply saves whatever is there now as the "original", so Restore brings that back instead of the factory art.</key>
+		<string>
+
+警告：已保存的原始文件已被删除，因此无法证明此设备上的键盘图案是系统原始图案。点击应用会把当前内容保存为「原始文件」，届时「恢复」还原的是当前内容，而非出厂图案。</string>
+		<key>
+Use Restore Real Location to stop it.</key>
+		<string>
+使用「恢复真实位置」可停止模拟。</string>
+		<key> Restart the device before respringing, to be safe.</key>
+		<string> 为稳妥起见，请先重启设备再注销重启。</string>
+		<key> The keypad may be partially themed.</key>
+		<string> 键盘可能只应用了部分主题。</string>
+		<key> The keypad was put back to its previous art.</key>
+		<string> 键盘已恢复为之前的图案。</string>
+		<key>" as the organization, so configuration profiles with supervised-only restrictions can be installed. Only the flag is set: no device management is involved and nothing is restricted by itself. Activate and Deactivate are written right away, take effect without a restart (reopen Settings) and persist across reboots. Deactivate puts the previous values back; a device supervised by a real organization is left alone. Uses saved kernel access; a full exploit run is only offered when there is none.</key>
+		<string>」作为组织名称，以便安装带仅限受监督设备限制的配置描述文件。仅设置该标记：不涉及设备管理，本身也不会限制任何内容。启用与停用会立即写入，无需重启即生效（重新打开「设置」即可看到），并在重启后保留。停用会把之前的值写回；由真实组织监管的设备不会被改动。使用已保存的内核访问；没有时才提示完整运行漏洞利用。</string>
+		<key>15s auto-unlock window finished.</key>
+		<string>15 秒自动解锁窗口已结束。</string>
+		<key>A call into launchd did not complete. Try again.</key>
+		<string>调用 launchd 未完成。请重试。</string>
+		<key>A composite glyph is damaged.</key>
+		<string>复合字形已损坏。</string>
+		<key>A glyph is damaged.</key>
+		<string>字形已损坏。</string>
+		<key>A glyph outline is damaged.</key>
+		<string>字形轮廓已损坏。</string>
+		<key>A glyph runs past the end of the glyph table.</key>
+		<string>字形超出字形表末尾。</string>
+		<key>A kernel call is stuck from an earlier backgrounding, so Force Quit is disabled for this session — nothing was signalled and the process is still running. Restart Penumbra to re-enable Force Quit.</key>
+		<string>此前进入后台时卡住的某次内核调用尚未返回，因此本次会话中「强制退出」已禁用 — 未发送任何信号，进程仍在运行。重启 Penumbra 后可重新启用「强制退出」。</string>
+		<key>A kernel call is stuck from an earlier backgrounding. Restart Penumbra.</key>
+		<string>此前进入后台时卡住的某次内核调用尚未返回。请重启 Penumbra。</string>
+		<key>A page of the font couldn't be mapped writable.</key>
+		<string>无法把字体的某一页映射为可写。</string>
+		<key>A previously widened keypad folder could not be restored; no new style was written.</key>
+		<string>先前放宽权限的键盘文件夹无法恢复；未写入新样式。</string>
+		<key>A previously widened keypad folder could not be restored; originals were not written.</key>
+		<string>先前放宽权限的键盘文件夹无法恢复；未写入原始文件。</string>
+		<key>A18/M4 devices only. This device uses pe_v1 already.</key>
+		<string>仅适用于 A18/M4 设备。此设备已在用 pe_v1。</string>
+		<key>A18/M4 only. pe_v3 is the default: it stages 2 GB, hunts one mapping, stops after a bounded number of unproven reads, and retries on already-proven pages instead of re-hunting — the hunt is where every aperture panic has occurred. pe_v1 is kept as an explicit compatibility/debug option; it now has a bounded search and foreign-read cap. pe_v2 is the legacy fallback.</key>
+		<string>仅限 A18/M4。pe_v3 已是默认选项：它先暂存 2 GB，只搜索一个映射，在有限次未验证读取后停止，并在已验证过的页面上重试，而不是重新搜索 — 此前所有孔径 panic 都发生在搜索阶段。pe_v1 保留为显式的兼容/调试选项，现在同样有搜索与外部读取上限。pe_v2 是旧版后备方案。</string>
+		<key>Already Running</key>
+		<string>正在运行</string>
+		<key>Already off</key>
+		<string>已关闭</string>
+		<key>Already on</key>
+		<string>已开启</string>
+		<key>Another action is running. Try again when it has finished.</key>
+		<string>另一个操作正在运行。请等它完成后再试。</string>
+		<key>Another run is in progress. Try again when it has finished.</key>
+		<string>另一次运行正在进行中。请等它完成后再试。</string>
+		<key>Applies the selected digits to the Lock Screen keypad and verifies every write.
+
+Lock and unlock (or respring) afterwards to see the change.</key>
+		<string>将所选数字应用到锁屏键盘，并逐项校验写入。
+
+之后锁屏再解锁（或注销重启）即可看到变化。</string>
+		<key>Apply Passcode Style?</key>
+		<string>应用密码样式？</string>
+		<key>Asking SpringBoard to restart</key>
+		<string>正在请求 SpringBoard 重启</string>
+		<key>Asking the system to reboot</key>
+		<string>正在请求系统重启</string>
+		<key>Auto-unlock window stopped: cleanup started.</key>
+		<string>自动解锁窗口已停止：开始清理。</string>
+		<key>Automation banners are HIDDEN. Shortcuts notifications are off.</key>
+		<string>自动化横幅已隐藏。快捷指令通知已关闭。</string>
+		<key>Automation banners are SHOWN (stock). Nothing is saved for Shortcuts' notifications.</key>
+		<string>自动化横幅已显示（原始状态）。快捷指令通知没有保存任何设置。</string>
+		<key>Automation banners are SHOWN. Shortcuts notifications are allowed.</key>
+		<string>自动化横幅已显示。快捷指令通知已允许。</string>
+		<key>Automation banners are hidden. iOS saved the setting, so it stays after reboots.</key>
+		<string>自动化横幅已隐藏。iOS 已保存该设置，重启后仍保持。</string>
+		<key>Available storage.</key>
+		<string>可用存储。</string>
+		<key>Battery Temp</key>
+		<string>电池温度</string>
+		<key>Battery sensor temperature.</key>
+		<string>电池传感器温度。</string>
+		<key>Battery temp</key>
+		<string>电池温度</string>
+		<key>Beta CoreLocation simulation. Requires Apple Maps installed and set up — Maps is the RemoteCall host process that drives the simulation.
+
+This is a manual tool, not an installable package. Use Simulate Current Target to start; use Restore Real Location to stop simulation and return CoreLocation to the device's real providers. Each run opens the activity log and marks completion when the request returns.
+
+Not all apps respect the simulated location. Apps that use their own location validation or additional signals may ignore it.
+
+Credits: kolbicz for the RemoteCall/CLSimulationManager GPS spoofer prototype, and ezzuldinSt's LSpoof for picker/route references.
+
+Warning: this can affect more than maps. Location-tied system behavior, including time zone and date/time handling, may behave unexpectedly. Only use this if you know what you're doing.</key>
+		<string>Beta 版 CoreLocation 模拟。需要安装并设置好「地图」 — 地图是驱动模拟的 RemoteCall 宿主进程。
+
+这是手动工具，不是可安装的软件包。使用「模拟当前目标」开始；使用「恢复真实位置」停止模拟并把 CoreLocation 还给设备的真实位置提供方。每次运行都会打开活动日志，并在请求返回时标记完成。
+
+并非所有应用都遵循模拟位置。使用自身位置校验或其他信号的应用可能会忽略它。
+
+致谢：kolbicz 提供 RemoteCall/CLSimulationManager GPS 伪造原型，ezzuldinSt 的 LSpoof 提供选择器/路线参考。
+
+警告：影响不止于地图。与位置绑定的系统行为，包括时区和日期/时间处理，都可能表现异常。仅在了解后果的情况下使用。</string>
+		<key>Blocks or restores the launchd jobs that run over-the-air system updates. Tap Disable OTA Updates to block them or Enable OTA Updates to restore them — like Lock Screen Duration these are manual actions, written immediately with no Run or Apply step, and the state persists across reboots. Read Current Status reports whether the update daemons are currently blocked. Run the chain at least once first so kernel access is active. Edits launchd disabled.plist; a reboot or userspace restart is required for changes to take effect.</key>
+		<string>停用或恢复负责 OTA 系统更新的 launchd 任务。点击「停用 OTA 更新」以阻止更新，或点击「启用 OTA 更新」以恢复 — 与「锁屏时长」一样，这些是手动操作，立即写入，无需运行或应用步骤，且状态在重启后保留。「读取当前状态」可查看更新守护进程当前是否被阻止。请先运行漏洞利用链至少一次，使内核访问处于激活状态。会编辑 launchd 的 disabled.plist；更改需要重启或用户空间重启后生效。</string>
+		<key>Bluetooth, Wi-Fi, Location, Email and Message automations always show "Running your automation", and Shortcuts isn't listed in Settings › Notifications, so it can't be turned off there. Hide Automation Banners turns Shortcuts' notifications off, as that switch would; the automations still run. Like OTA Updates this is a manual action with no Run or Apply step: iOS saves the setting, so it stays after respring and reboot. It also hides Shortcuts' other notifications ("Notify When Run", errors). Show Automation Banners turns them back on. Run the chain at least once first so kernel access is active.</key>
+		<string>蓝牙、Wi-Fi、定位、邮件和信息自动化总会显示「正在运行自动化」，而快捷指令不在 设置 › 通知 中列出，因此无法在那里关闭。「隐藏自动化横幅」会关闭快捷指令的通知，效果等同于该开关；自动化仍会照常运行。与 OTA 更新一样，这是手动操作，无需运行或应用步骤：iOS 会保存该设置，因此注销重启和重启后仍保持。它也会隐藏快捷指令的其他通知（「运行时通知」、错误等）。「显示自动化横幅」可重新开启。请先运行漏洞利用链至少一次，使内核访问处于激活状态。</string>
+		<key>Bottom Center</key>
+		<string>底部居中</string>
+		<key>Bottom Left</key>
+		<string>左下角</string>
+		<key>Bottom Right</key>
+		<string>右下角</string>
+		<key>Bundled Info.plist was not found.</key>
+		<string>未找到内置的 Info.plist。</string>
+		<key>Bundled iOS 6 plist was not found.</key>
+		<string>未找到内置的 iOS 6 plist。</string>
+		<key>CarPlay is taking longer than expected. Check the Log.</key>
+		<string>CarPlay 耗时超出预期。请查看日志。</string>
+		<key>CarPlay isn't connected.</key>
+		<string>CarPlay 未连接。</string>
+		<key>CarPlay works without Siri until the car disconnects.</key>
+		<string>CarPlay 无需 Siri 即可使用，直到车辆断开连接。</string>
+		<key>Changes the watchOS pairing range saved on this iPhone.
+
+Most people should tap Use watchOS Range 99/23/10/6, then Apply Pairing Override. These are pairing protocol generations, not Apple Watch model numbers. 99 raises the watchOS pairing ceiling. 23 keeps the generation-23 setup protocol accepted. 10 and 6 leave the legacy chip and multi-watch floors at their normal values.
+
+Apple Watch Ultra 3 cannot pair on iOS versions below 26 at this time.
+
+Respring or reboot after applying before you try to pair.</key>
+		<string>更改保存在此 iPhone 上的 watchOS 配对范围。
+
+大多数人应点击「使用 watchOS 范围 99/23/10/6」，然后点击「应用配对覆盖」。这些是配对协议世代，不是 Apple Watch 型号编号。99 会提高 watchOS 配对上限。23 保持第 23 代设置协议兼容。10 和 6 保持旧芯片与多表下限为正常值。
+
+目前 Apple Watch Ultra 3 无法在低于 iOS 26 的版本上配对。
+
+应用后请注销重启或重启，再尝试配对。</string>
+		<key>Chinese lunar date.</key>
+		<string>农历日期。</string>
+		<key>Choose a digit image before saving.</key>
+		<string>请先为该数字选择图片再保存。</string>
+		<key>Choose the apps whose cards should go.</key>
+		<string>选择退出时要移除卡片的那些应用。</string>
+		<key>Cleaning Up…</key>
+		<string>正在清理…</string>
+		<key>CoreMaterial couldn't load the recipes.</key>
+		<string>CoreMaterial 无法加载配方。</string>
+		<key>CoreMaterial's recipe cache wasn't found. Check the log.</key>
+		<string>未找到 CoreMaterial 的配方缓存。请查看日志。</string>
+		<key>Could not open the SpringBoard channel. Nothing was changed.</key>
+		<string>无法打开 SpringBoard 通道。未做任何更改。</string>
+		<key>Could not read OTA status — filesystem access was denied.</key>
+		<string>无法读取 OTA 状态 — 文件系统访问被拒绝。</string>
+		<key>Could not read the value — the SpringBoard channel wasn't available.</key>
+		<string>无法读取该值 — SpringBoard 通道不可用。</string>
+		<key>Could not write the plist.</key>
+		<string>无法写入 plist。</string>
+		<key>Current IP</key>
+		<string>当前 IP</string>
+		<key>Current Style: Grid</key>
+		<string>当前样式：网格</string>
+		<key>Current Style: Stock</key>
+		<string>当前样式：系统原始</string>
+		<key>Current Wi-Fi IPv4 address.</key>
+		<string>当前 Wi-Fi 的 IPv4 地址。</string>
+		<key>Current battery percentage.</key>
+		<string>当前电池百分比。</string>
+		<key>Current date.</key>
+		<string>当前日期。</string>
+		<key>Currently free memory.</key>
+		<string>当前空闲内存。</string>
+		<key>Daily Details</key>
+		<string>每日详情</string>
+		<key>Damaged font (a table runs past its end).</key>
+		<string>字体损坏（某个表超出文件末尾）。</string>
+		<key>Damaged font header.</key>
+		<string>字体头部损坏。</string>
+		<key>Damaged font.</key>
+		<string>字体损坏。</string>
+		<key>DarkSword tweaks</key>
+		<string>DarkSword 微调</string>
+		<key>Device heat level.</key>
+		<string>设备散热级别。</string>
+		<key>Disk --</key>
+		<string>磁盘 --</string>
+		<key>Dock: Stock</key>
+		<string>程序坞：系统原始</string>
+		<key>Dock: iPad</key>
+		<string>程序坞：iPad</string>
+		<key>Double Tap to Lock</key>
+		<string>双击锁定</string>
+		<key>Empty font collection.</key>
+		<string>空字体集合。</string>
+		<key>Extends the lock screen's own dim-then-sleep timer (separate from Settings &gt; Auto-Lock) so you get more time to read notifications. Type the exact seconds, then tap Apply — it writes the SpringBoard preference SBMinimumLockscreenIdleTime (a global floor) and offers a respring to apply it. Like OTA Updates it is a manual action; the value persists across respring and reboot. Tap Remove to restore stock. Run the chain at least once first so kernel access is active.</key>
+		<string>延长锁屏自身的「变暗后休眠」计时器（与「设置 &gt; 自动锁定」相互独立），让你有更多时间阅读通知。输入精确秒数后点击「应用」— 它会写入 SpringBoard 偏好 SBMinimumLockscreenIdleTime（全局下限）并提示注销重启以生效。与 OTA 更新一样属于手动操作；该值在注销重启和重启后仍保留。点击「移除」可恢复系统原始值。请先运行漏洞利用链至少一次，使内核访问处于激活状态。</string>
+		<key>FastLockX Lite Always On could not be disabled; respring will stop it.</key>
+		<string>无法停用 FastLockX Lite 的「始终开启」；注销重启会将其停止。</string>
+		<key>FastLockX Lite Always On disabled.</key>
+		<string>FastLockX Lite「始终开启」已停用。</string>
+		<key>FastLockX Lite Always On enabled.</key>
+		<string>FastLockX Lite「始终开启」已启用。</string>
+		<key>FastLockX Lite Always On failed to enable.</key>
+		<string>FastLockX Lite「始终开启」启用失败。</string>
+		<key>FastLockX Lite probe did not find enough primitives.</key>
+		<string>FastLockX Lite 探测未找到足够的原语。</string>
+		<key>FastLockX Lite probe found usable primitives.</key>
+		<string>FastLockX Lite 探测找到可用原语。</string>
+		<key>FastLockX Lite request completed.</key>
+		<string>FastLockX Lite 请求已完成。</string>
+		<key>FastLockX Lite request did not complete.</key>
+		<string>FastLockX Lite 请求未完成。</string>
+		<key>Filesystem sandbox lifted — File Browser ready.</key>
+		<string>文件系统沙盒已解除 — 文件浏览器就绪。</string>
+		<key>Folder Theme</key>
+		<string>文件夹主题</string>
+		<key>Free Disk</key>
+		<string>可用磁盘</string>
+		<key>Free RAM</key>
+		<string>空闲内存</string>
+		<key>Free disk</key>
+		<string>可用磁盘</string>
+		<key>From source repo</key>
+		<string>来自软件源</string>
+		<key>Getting kernel ready</key>
+		<string>正在准备内核</string>
+		<key>Gravity Lite active.</key>
+		<string>Gravity Lite 已激活。</string>
+		<key>Gravity Lite deactivated.</key>
+		<string>Gravity Lite 已停用。</string>
+		<key>Gravity Lite did not start. Check the log.</key>
+		<string>Gravity Lite 未启动。请查看日志。</string>
+		<key>Gravity Lite explosion failed. Check the log.</key>
+		<string>Gravity Lite 爆炸效果失败。请查看日志。</string>
+		<key>Gravity Lite explosion found no active state.</key>
+		<string>Gravity Lite 爆炸效果未找到活动状态。</string>
+		<key>Gravity Lite explosion pulse sent.</key>
+		<string>已发送 Gravity Lite 爆炸脉冲。</string>
+		<key>Gravity Lite restore failed. Check the log.</key>
+		<string>Gravity Lite 恢复失败。请查看日志。</string>
+		<key>Gravity Lite restore found no active state.</key>
+		<string>Gravity Lite 恢复未找到活动状态。</string>
+		<key>Gravity Lite restored the icon layout.</key>
+		<string>Gravity Lite 已恢复图标布局。</string>
+		<key>Hide Home Bar was applied, but SpringBoard needs to restart before the home indicator disappears.</key>
+		<string>「隐藏主屏幕指示条」已应用，但需要 SpringBoard 重启后指示条才会消失。</string>
+		<key>Home Bar restore was queued, but SpringBoard needs to restart before the stock home indicator returns.</key>
+		<string>已排队恢复主屏幕指示条，但需要 SpringBoard 重启后原始指示条才会恢复。</string>
+		<key>Home Layout Extras restore</key>
+		<string>主屏幕布局扩展恢复</string>
+		<key>Home only</key>
+		<string>仅主屏幕</string>
+		<key>Home screen layout</key>
+		<string>主屏幕布局</string>
+		<key>IP --</key>
+		<string>IP --</string>
+		<key>Icon Theme Engine</key>
+		<string>图标主题引擎</string>
+		<key>IconBundles was found, but no bundle-ID PNG icons could be imported.</key>
+		<string>找到了 IconBundles，但无法导入任何以 Bundle ID 命名的 PNG 图标。</string>
+		<key>Imported from DarkSword-Tweaks. These are SpringBoard memory patches: one you turn off stays active until the next respring.</key>
+		<string>导入自 DarkSword-Tweaks。这些是 SpringBoard 内存补丁：关闭某一项后，它会在下次注销重启前继续生效。</string>
+		<key>Invalid path or attribute name.</key>
+		<string>路径或属性名无效。</string>
+		<key>It didn't work. Nothing was changed; the Log has [SILENTAUTO] lines.</key>
+		<string>未生效。未做任何更改；日志中有 [SILENTAUTO] 行。</string>
+		<key>It's the original already.</key>
+		<string>这已经是原始文件。</string>
+		<key>Kernel access is live in Penumbra.</key>
+		<string>Penumbra 的内核访问已激活。</string>
+		<key>Kernel access isn't active.</key>
+		<string>内核访问未激活。</string>
+		<key>Kernel primitives are not active.</key>
+		<string>内核原语未激活。</string>
+		<key>Legacy icon theme engine settings.
+
+Pick a theme before running the icon theme engine.
+
+Compatibility: when Dynamic Stage Lite is enabled, live icon repair is paused to avoid SpringBoard resprings. The selected theme still applies once.
+
+Custom themes can be a folder of PNG files named by bundle ID, such as com.apple.mobilesafari.png, or a binary plist mapping bundle IDs to PNG data. Import copies the theme into Penumbra's Documents/Themes folder. Theme Format Guide includes examples and plist exports.</key>
+		<string>旧版图标主题引擎设置。
+
+请先选择主题再运行图标主题引擎。
+
+兼容性：启用 Dynamic Stage Lite 时，实时图标修复会暂停，以避免 SpringBoard 注销重启。所选主题仍会应用一次。
+
+自定义主题可以是按 Bundle ID 命名 PNG 的文件夹（例如 com.apple.mobilesafari.png），也可以是映射 Bundle ID 到 PNG 数据的二进制 plist。导入会把主题复制到 Penumbra 的 Documents/Themes 文件夹。「主题格式」指南中有示例和 plist 导出文件。</string>
+		<key>Lifting the Siri lock-out</key>
+		<string>正在解除 Siri 限制</string>
+		<key>Live download and upload speed.</key>
+		<string>实时下载与上传速度。</string>
+		<key>Live overlay. When enabled, StatBar keeps a SpringBoard RemoteCall session open. Refresh rate applies when Penumbra is minimized but the screen is still awake; StatBar pauses while the screen is locked or asleep.</key>
+		<string>实时浮层。启用后，StatBar 会保持一个 SpringBoard RemoteCall 会话打开。刷新间隔在 Penumbra 最小化但屏幕仍亮时生效；屏幕锁定或休眠时 StatBar 会暂停。</string>
+		<key>Local file</key>
+		<string>本地文件</string>
+		<key>Location Services did not change. Check the log.</key>
+		<string>定位服务未更改。请查看日志。</string>
+		<key>Location Simulator applied.</key>
+		<string>位置模拟器已应用。</string>
+		<key>Location Simulator failed. Check the log.</key>
+		<string>位置模拟器失败。请查看日志。</string>
+		<key>Location Simulator is unavailable in this build.</key>
+		<string>此版本中的位置模拟器不可用。</string>
+		<key>Location refresh deferred while Apply Tweaks is running.</key>
+		<string>「应用微调」运行期间，位置刷新已推迟。</string>
+		<key>Location refresh deferred while another live tweak is running.</key>
+		<string>另一个实时微调运行期间，位置刷新已推迟。</string>
+		<key>Location refresh failed. Check the log.</key>
+		<string>位置刷新失败。请查看日志。</string>
+		<key>Location refresh failed: kernel primitives were not acquired.</key>
+		<string>位置刷新失败：未能获取内核原语。</string>
+		<key>Location target refreshed.</key>
+		<string>位置目标已刷新。</string>
+		<key>Lock Screen Clock</key>
+		<string>锁屏时钟</string>
+		<key>Lock screen duration cleared. Respring now to apply?</key>
+		<string>已清除锁屏时长。现在注销重启以生效？</string>
+		<key>Lunar --</key>
+		<string>农历 --</string>
+		<key>Lunar Date</key>
+		<string>农历日期</string>
+		<key>Mode: Real location requested</key>
+		<string>模式：已请求真实位置</string>
+		<key>Mode: Target simulation started</key>
+		<string>模式：已开始模拟目标位置</string>
+		<key>Monthly Details</key>
+		<string>每月详情</string>
+		<key>My Style</key>
+		<string>我的样式</string>
+		<key>Network Speed</key>
+		<string>网速</string>
+		<key>Network speed</key>
+		<string>网速</string>
+		<key>Network speed overlay ported from d1y/cyanide-ios. When enabled, NSBar keeps a SpringBoard RemoteCall session open and refreshes roughly once per second.</key>
+		<string>从 d1y/cyanide-ios 移植的网速浮层。启用后，NSBar 会保持一个 SpringBoard RemoteCall 会话打开，并大约每秒刷新一次。</string>
+		<key>No IconBundles directory was found in this folder.</key>
+		<string>此文件夹中未找到 IconBundles 目录。</string>
+		<key>No TelephonyUI keypad cache was found on this device.</key>
+		<string>此设备上未找到 TelephonyUI 键盘缓存。</string>
+		<key>No active session</key>
+		<string>无活动会话</string>
+		<key>No apps selected</key>
+		<string>未选择应用</string>
+		<key>No backup of the original image.</key>
+		<string>没有原始图片的备份。</string>
+		<key>No digits to apply.</key>
+		<string>没有可应用的数字。</string>
+		<key>No floor is set — the lock screen uses stock timing.</key>
+		<string>未设置下限 — 锁屏使用系统原始计时。</string>
+		<key>No keypad digit files were found in the cache.</key>
+		<string>缓存中未找到键盘数字文件。</string>
+		<key>No keypad digit images were found in the selected folder. Name each image after its digit (0-9) or keep the style's original keypad filenames.</key>
+		<string>所选文件夹中未找到键盘数字图片。请按数字（0-9）命名每张图片，或保留样式原有的键盘文件名。</string>
+		<key>No original digit backups were found to restore.</key>
+		<string>未找到可恢复的原始数字备份。</string>
+		<key>No original files were found to delete.</key>
+		<string>未找到可删除的原始文件。</string>
+		<key>No saved kernel access for this boot; the next use needs a full exploit run.</key>
+		<string>本次启动没有已保存的内核访问；下次使用需要完整运行一次漏洞利用。</string>
+		<key>No traffic history yet</key>
+		<string>暂无流量记录</string>
+		<key>No video selected.</key>
+		<string>未选择视频。</string>
+		<key>None of the PNG icons could be used (too large or unreadable).</key>
+		<string>PNG 图标均不可用（过大或无法读取）。</string>
+		<key>None saved yet. Restore needs a saved original to write back.</key>
+		<string>尚未保存任何原始文件。恢复需要已保存的原始文件才能写回。</string>
+		<key>None selected</key>
+		<string>未选择</string>
+		<key>None selected. Import a style below, or tap a key in the preview.</key>
+		<string>未选择。请在下方导入样式，或点击预览中的按键。</string>
+		<key>None selected. Pick a theme before running the icon theme engine.</key>
+		<string>未选择。请先选择主题再运行图标主题引擎。</string>
+		<key>None selected. Pick or import a theme before running SnowBoard Lite.</key>
+		<string>未选择。请先选择或导入主题再运行 SnowBoard Lite。</string>
+		<key>Not a TrueType font.</key>
+		<string>不是 TrueType 字体。</string>
+		<key>Not a font file.</key>
+		<string>不是字体文件。</string>
+		<key>Not supported on this device: Memory Integrity Enforcement (iPhone 17 and newer, M5 iPad Pro) blocks the kernel exploit this relies on.</key>
+		<string>此设备不受支持：内存完整性保护（Memory Integrity Enforcement，iPhone 17 及更新机型、M5 iPad Pro）会阻止此功能所依赖的内核漏洞利用。</string>
+		<key>Nothing Deleted</key>
+		<string>未删除任何内容</string>
+		<key>Nothing active</key>
+		<string>无活动内容</string>
+		<key>Nothing to write.</key>
+		<string>没有可写入的内容。</string>
+		<key>Nothing was installed.</key>
+		<string>未安装任何内容。</string>
+		<key>OTA updates are DISABLED. All update daemons are blocked in launchd.</key>
+		<string>OTA 更新已停用。所有更新守护进程均已在 launchd 中被阻止。</string>
+		<key>OTA updates are ENABLED (stock). The update daemons are not blocked.</key>
+		<string>OTA 更新已启用（原始状态）。更新守护进程未被阻止。</string>
+		<key>OTA updates are PARTIALLY disabled — some update daemons are blocked but not all. Tap “Disable OTA Updates” to finish.</key>
+		<string>OTA 更新仅部分停用 — 部分更新守护进程已被阻止，但并非全部。点击“停用 OTA 更新”以完成。</string>
+		<key>Only icons with matching bundle IDs change. Missing apps keep their stock icon.</key>
+		<string>仅修改 Bundle ID 匹配的图标。未安装的应用保留系统原始图标。</string>
+		<key>Only regular files can be read as root.</key>
+		<string>只有普通文件能以 root 身份读取。</string>
+		<key>Original digits restored.</key>
+		<string>原始数字已恢复。</string>
+		<key>Originals Deleted</key>
+		<string>原始文件已删除</string>
+		<key>Overrides _UIAnimationDragCoefficient in SpringBoard. Type the raw coefficient: 1.00 = stock, 0.50 = 2× faster, 0.25 = 4× faster, minimum 0.01. Imported from kolbicz/DarkSword-Tweaks.</key>
+		<string>覆盖 SpringBoard 中的 _UIAnimationDragCoefficient。直接输入系数：1.00 = 原始，0.50 = 快 2 倍，0.25 = 快 4 倍，最小 0.01。导入自 kolbicz/DarkSword-Tweaks。</string>
+		<key>Passcode style finished.</key>
+		<string>密码样式已完成。</string>
+		<key>Path is not absolute or too long.</key>
+		<string>路径不是绝对路径或过长。</string>
+		<key>Penumbra couldn't ask the system to reboot. It needs kernel access from an earlier Run.</key>
+		<string>Penumbra 无法请求系统重启。这需要此前某次运行（漏洞利用）获得的内核访问。</string>
+		<key>Penumbra is going to the background.</key>
+		<string>Penumbra 即将进入后台。</string>
+		<key>Penumbra is not in the foreground.</key>
+		<string>Penumbra 不在前台。</string>
+		<key>Penumbra left the foreground.</key>
+		<string>Penumbra 已离开前台。</string>
+		<key>Penumbra needs kernel access from an earlier Run. Open Penumbra, tap Run once, then try again.</key>
+		<string>Penumbra 需要此前某次运行（漏洞利用）获得的内核访问。请打开 Penumbra，运行一次漏洞利用后再试。</string>
+		<key>Penumbra was backgrounded or the screen locked mid-force-quit, so nothing was signalled and the process is still running. Reopen Penumbra and try again.</key>
+		<string>强制退出过程中 Penumbra 进入后台或屏幕锁定，因此未发送任何信号，进程仍在运行。请重新打开 Penumbra 后重试。</string>
+		<key>Penumbra was just activated. Try again in a moment.</key>
+		<string>Penumbra 刚刚激活完成。请稍后再试。</string>
+		<key>Penumbra's style folder is unavailable.</key>
+		<string>Penumbra 的样式文件夹不可用。</string>
+		<key>Pick a .ttf, .otf or .ttc font.</key>
+		<string>选择 .ttf、.otf 或 .ttc 字体文件。</string>
+		<key>Plist Theme</key>
+		<string>Plist 主题</string>
+		<key>PosterBoard couldn't be restarted; restart the device to see the new wallpapers</key>
+		<string>PosterBoard 无法重启；请重启设备以看到新壁纸</string>
+		<key>Reading the selected archive(s)…</key>
+		<string>正在读取所选压缩包…</string>
+		<key>Reading the selected files…</key>
+		<string>正在读取所选文件…</string>
+		<key>RemoteCall-only Axon port. It uses a live app-side loop rather than substrate hooks, so it lasts for the active Penumbra SpringBoard session.</key>
+		<string>纯 RemoteCall 的 Axon 移植。它使用应用侧的实时循环而非 Substrate hook，因此只在当前 Penumbra SpringBoard 会话中有效。</string>
+		<key>RemoteCall-only core port of Julio Verne's Gravity. Activate applies UIDynamicAnimator gravity, collision, bounce, friction, optional dock physics, and accelerometer steering to SpringBoard icon snapshots right away; there is no Installer package. It can restore the icon layout or fire a manual explosion pulse while the SpringBoard session is active.
+
+Not included in this core port: Activator/Home-button hooks, drag gestures, automatic shake effects, and preference-daemon notifications.</key>
+		<string>纯 RemoteCall 的 Gravity 核心移植。激活后会立即对 SpringBoard 图标快照应用 UIDynamicAnimator 重力、碰撞、弹跳、摩擦、可选程序坞物理和加速度计转向；没有安装器软件包。在 SpringBoard 会话存活期间，可恢复图标布局或手动触发一次爆炸脉冲。
+
+此核心移植不包含：Activator/主屏幕按钮 hook、拖动手势、自动摇晃效果和偏好设置守护进程通知。</string>
+		<key>Replaces the Lock Screen keypad artwork with a style you import here. Every write is verified, and each keypad original is saved before the first change so Restore Original Digits can put the stock art back. Run the chain at least once first so kernel access is active. Lock and unlock (or respring) to see the change; touch and hold Import Originals to erase the saved originals.</key>
+		<string>用在此导入的样式替换锁屏键盘图案。每次写入都会校验，并在首次修改前保存每个键盘原始文件，以便「恢复原始数字」把系统原始图案写回。请先运行漏洞利用链至少一次，使内核访问处于激活状态。锁屏再解锁（或注销重启）即可看到变化；长按「导入原始文件」可擦除已保存的原始文件。</string>
+		<key>Respring to Hide Home Bar?</key>
+		<string>注销重启以隐藏主屏幕指示条？</string>
+		<key>Respring to Restore Home Bar?</key>
+		<string>注销重启以恢复主屏幕指示条？</string>
+		<key>Restore Original Digits?</key>
+		<string>恢复原始数字？</string>
+		<key>Restore failed. Check the log.</key>
+		<string>恢复失败。请查看日志。</string>
+		<key>Restore request sent. Real location may take a few minutes.</key>
+		<string>恢复请求已发送。恢复真实位置可能需要几分钟。</string>
+		<key>Root access through launchd could not be opened.</key>
+		<string>无法打开通过 launchd 的 root 访问。</string>
+		<key>Running the full exploit</key>
+		<string>正在运行完整漏洞利用</string>
+		<key>Runtime patch. It changes SpringBoard's app switcher style in memory, writes no system files, and a respring restores stock. Unsupported builds may glitch the app switcher or crash SpringBoard.</key>
+		<string>运行时补丁。它在内存中更改 SpringBoard 的应用切换器样式，不写入系统文件，注销重启会恢复系统原始样式。不受支持的版本可能让应用切换器异常或导致 SpringBoard 崩溃。</string>
+		<key>Saved in launchd for this boot; restored without a full exploit run.</key>
+		<string>已保存在 launchd 中供本次启动使用；无需重新完整运行漏洞利用即可恢复。</string>
+		<key>Saved. Restart the device to apply.</key>
+		<string>已保存。重启设备后生效。</string>
+		<key>Select a .js file or install from Sources</key>
+		<string>选择 .js 文件，或从软件源安装</string>
+		<key>Select a .js file to run</key>
+		<string>选择要运行的 .js 文件</string>
+		<key>Shortcuts notifications are back on.</key>
+		<string>快捷指令通知已重新开启。</string>
+		<key>Shows thermal state in Chinese.</key>
+		<string>以中文显示热状态。</string>
+		<key>Shows thermal state in English.</key>
+		<string>以英文显示热状态。</string>
+		<key>SnowBoard/IconBundles importer ported from d1y/cyanide-ios. Folder imports are copied into Penumbra's Documents/SnowBoardLite library and applied through the existing icon replacement pipeline.
+
+The import copies theme assets into Penumbra's local storage so the original theme in Files is not changed.
+
+Compatibility: SnowBoard Lite keeps live icon repair active and reuses the SpringBoard RemoteCall channel between repair ticks. Re-run it after a respring if icons reset.</key>
+		<string>移植自 d1y/cyanide-ios 的 SnowBoard/IconBundles 导入器。文件夹导入会被复制到 Penumbra 的 Documents/SnowBoardLite 库，并通过现有的图标替换流程应用。
+
+导入会把主题资源复制到 Penumbra 的本地存储，因此「文件」中的原主题不会被改动。
+
+兼容性：SnowBoard Lite 会保持实时图标修复处于活动状态，并在修复间隔之间复用 SpringBoard RemoteCall 通道。如果图标重置，请在注销重启后重新运行。</string>
+		<key>SpringBoard restarted during the run — run it again.</key>
+		<string>运行过程中 SpringBoard 重启了 — 请重新运行。</string>
+		<key>SpringBoard's own iPad-style Dock with the App Library button, created in memory for the current SpringBoard session. Writes no system files; it turns on SpringBoard's "App Library in Dock" preference while active and off again when you turn the tweak off. Works together with Disable App Library: the App Library is then only in the Dock.
+
+Ported from hxhlb/cyanide (Banana).</key>
+		<string>SpringBoard 自带的 iPad 风格程序坞（含 App 资源库按钮），在当前 SpringBoard 会话的内存中创建。不写入系统文件；启用期间会打开 SpringBoard 的「App 资源库在程序坞中」偏好，关闭微调时再关闭它。可与「停用 App 资源库」配合：此时 App 资源库只保留在程序坞中。
+
+移植自 hxhlb/cyanide (Banana)。</string>
+		<key>Stopped: Penumbra left the foreground.</key>
+		<string>已停止：Penumbra 离开了前台。</string>
+		<key>Stopping live tweaks</key>
+		<string>正在停止实时微调</string>
+		<key>Strict App Mode disable failed. Check the log.</key>
+		<string>严格应用模式停用失败。请查看日志。</string>
+		<key>Strict App Mode failed. Check the log.</key>
+		<string>严格应用模式失败。请查看日志。</string>
+		<key>Strict mode host sweep finished. Force quit and reopen strict apps before testing.</key>
+		<string>严格模式宿主清理已完成。测试前请强制退出并重新打开严格模式应用。</string>
+		<key>Strict mode simulation stop request sent.</key>
+		<string>已发送严格模式模拟停止请求。</string>
+		<key>Supervision activated. Reopen Settings to see it; restart only if it doesn't show.</key>
+		<string>监管已启用。重新打开「设置」即可看到；如仍未显示再重启。</string>
+		<key>Supervision deactivated. Reopen Settings to see it; restart only if it still shows.</key>
+		<string>监管已停用。重新打开「设置」即可看到；如仍显示再重启。</string>
+		<key>System Font</key>
+		<string>系统字体</string>
+		<key>System font: empty font collection.</key>
+		<string>系统字体：空字体集合。</string>
+		<key>System status item.</key>
+		<string>系统状态项目。</string>
+		<key>Tap Restore Original Digits to write the imported originals back.</key>
+		<string>点击「恢复原始数字」可将导入的原始文件写回。</string>
+		<key>Tap a box to choose what it shows. NiceBar Lite places plain text in the configured status-bar slots around the notch or Dynamic Island, including the bottom center position. Weather is fetched from your current location through Open-Meteo and follows the Celsius toggle.</key>
+		<string>点击方框可选择其显示内容。NiceBar Lite 会在配置好的状态栏位置（刘海或灵动岛周围，包括底部居中位置）放置纯文本。天气通过 Open-Meteo 按当前位置获取，并跟随摄氏度开关。</string>
+		<key>Tap to enter an exact value.</key>
+		<string>点击输入精确值。</string>
+		<key>The Process Viewer</key>
+		<string>进程查看器</string>
+		<key>The attribute could not be removed.</key>
+		<string>无法移除该属性。</string>
+		<key>The backup doesn't match the system's font; restart the device to restore it.</key>
+		<string>备份与系统字体不匹配；请重启设备以恢复。</string>
+		<key>The backup files could not be read.</key>
+		<string>无法读取备份文件。</string>
+		<key>The change was sent, but SpringBoard hasn't confirmed it yet. Tap Read Current Status to check.</key>
+		<string>已发送更改，但 SpringBoard 尚未确认。点击「读取当前状态」查看。</string>
+		<key>The digit image could not be saved.</key>
+		<string>无法保存该数字图片。</string>
+		<key>The digit image is too large. Use an image of at most 8 MB and 4096 × 4096 pixels.</key>
+		<string>数字图片过大。请使用不超过 8 MB、4096 × 4096 像素的图片。</string>
+		<key>The folder contains no PNG icons.</key>
+		<string>该文件夹中没有 PNG 图标。</string>
+		<key>The folder contains too many files to import.</key>
+		<string>该文件夹中文件过多，无法导入。</string>
+		<key>The folder could not be read.</key>
+		<string>无法读取该文件夹。</string>
+		<key>The font couldn't be copied.</key>
+		<string>无法复制字体。</string>
+		<key>The font couldn't be read.</key>
+		<string>无法读取字体。</string>
+		<key>The font file's object wasn't found in Penumbra's memory map.</key>
+		<string>在 Penumbra 的内存映射中未找到该字体文件对象。</string>
+		<key>The font was written, but a new reader doesn't see it. Restart the device to be safe.</key>
+		<string>字体已写入，但新的读取方仍未看到它。为稳妥起见请重启设备。</string>
+		<key>The font's glyph index (loca) is too short.</key>
+		<string>字体的字形索引（loca）过短。</string>
+		<key>The image could not be written.</key>
+		<string>无法写入图片。</string>
+		<key>The kernel session into launchd couldn't be established (the warm-up hijack didn't take), so nothing was signalled. Try again.</key>
+		<string>无法建立进入 launchd 的内核会话（预热劫持未成功），因此未发送任何信号。请重试。</string>
+		<key>The original could not be restored.</key>
+		<string>无法恢复原始文件。</string>
+		<key>The original's backup is missing; restart the device before replacing it again.</key>
+		<string>原始文件的备份缺失；再次替换前请先重启设备。</string>
+		<key>The originals could not be read.</key>
+		<string>无法读取原始文件。</string>
+		<key>The plist contains no usable icon entries.</key>
+		<string>该 plist 中没有可用的图标条目。</string>
+		<key>The process has already exited.</key>
+		<string>进程已退出。</string>
+		<key>The recipes couldn't be written for SpringBoard.</key>
+		<string>无法为 SpringBoard 写入配方。</string>
+		<key>The sandbox could not be lifted. Check the log.</key>
+		<string>无法解除沙盒。请查看日志。</string>
+		<key>The selected folder could not be read.</key>
+		<string>无法读取所选文件夹。</string>
+		<key>The selected folder holds too many images to import. The previous style is unchanged.</key>
+		<string>所选文件夹中的图片过多，无法导入。之前的样式保持不变。</string>
+		<key>The selected folder's images are too large to import. The previous style is unchanged.</key>
+		<string>所选文件夹中的图片过大，无法导入。之前的样式保持不变。</string>
+		<key>The selected item could not be imported.</key>
+		<string>无法导入所选项目。</string>
+		<key>The selected photo could not be read.</key>
+		<string>无法读取所选照片。</string>
+		<key>The selected photo is too wide or too large for keypad art. Crop it closer to the digit and try again.</key>
+		<string>所选照片过宽或过大，无法用作键盘图案。请裁剪到更贴近该数字后重试。</string>
+		<key>The selected style folder is missing.</key>
+		<string>所选样式文件夹不存在。</string>
+		<key>The selected video could not be imported.</key>
+		<string>无法导入所选视频。</string>
+		<key>The selected video could not be opened.</key>
+		<string>无法打开所选视频。</string>
+		<key>The style could not be written, and the previous style could not be fully restored. Import a style again or reset the passcode theme.</key>
+		<string>无法写入该样式，且之前的样式也未能完全恢复。请重新导入样式或重置密码主题。</string>
+		<key>The style could not be written; the previous style is unchanged.</key>
+		<string>无法写入该样式；之前的样式保持不变。</string>
+		<key>The system denied the force-quit signal, and killing it from launchd didn't take either, so it's left running.</key>
+		<string>系统拒绝了强制退出信号，从 launchd 终止也未成功，因此该进程仍在运行。</string>
+		<key>The system font couldn't be mapped.</key>
+		<string>无法映射系统字体。</string>
+		<key>The theme is too large to import.</key>
+		<string>主题过大，无法导入。</string>
+		<key>The theme list could not be saved, so the theme was not imported.</key>
+		<string>无法保存主题列表，因此未导入该主题。</string>
+		<key>There are more originals than a single .zip can describe.</key>
+		<string>原始文件数量超出单个 .zip 可描述的上限。</string>
+		<key>There are no original backups to pack yet.</key>
+		<string>尚无原始备份可打包。</string>
+		<key>Thermal State</key>
+		<string>热状态</string>
+		<key>Thermal State Language</key>
+		<string>热状态语言</string>
+		<key>Thermal state</key>
+		<string>热状态</string>
+		<key>These entries are not installable because they do not work yet. They remain visible so the unfinished settings/source paths are discoverable for anyone who wants to continue them.</key>
+		<string>这些条目尚不可用，因此无法安装。保留显示是为了让想继续完善的人能发现未完成的设置/软件源路径。</string>
+		<key>This Month</key>
+		<string>本月</string>
+		<key>This Week</key>
+		<string>本周</string>
+		<key>This Year</key>
+		<string>今年</string>
+		<key>This file is not downloaded from iCloud.</key>
+		<string>此文件不是从 iCloud 下载的。</string>
+		<key>This font has PostScript (CFF) outlines; only TrueType outlines can be adapted.</key>
+		<string>此字体使用 PostScript（CFF）轮廓；只能适配 TrueType 轮廓。</string>
+		<key>This iOS version has no CarPlay Siri check Penumbra knows.</key>
+		<string>Penumbra 不认识此 iOS 版本的 CarPlay Siri 检查。</string>
+		<key>This iOS version has no CoreMaterial override.</key>
+		<string>此 iOS 版本没有 CoreMaterial 覆盖。</string>
+		<key>This iOS version lacks the notification settings Penumbra uses. Nothing was changed.</key>
+		<string>此 iOS 版本缺少 Penumbra 所用的通知设置。未做任何更改。</string>
+		<key>This theme has too many icons to import.</key>
+		<string>该主题图标过多，无法导入。</string>
+		<key>This theme's icons are larger than 256 MB in total.</key>
+		<string>该主题的图标总计超过 256 MB。</string>
+		<key>Time since the device last booted.</key>
+		<string>设备上次启动至今的时间。</string>
+		<key>Today Traffic</key>
+		<string>今日流量</string>
+		<key>Today traffic</key>
+		<string>今日流量</string>
+		<key>Top Left</key>
+		<string>左上角</string>
+		<key>Top Right</key>
+		<string>右上角</string>
+		<key>Traffic counted today.</key>
+		<string>今日统计的流量。</string>
+		<key>Trying another way</key>
+		<string>正在尝试其他方式</string>
+		<key>Turn Location Services Off</key>
+		<string>关闭定位服务</string>
+		<key>Turn Location Services On</key>
+		<string>打开定位服务</string>
+		<key>Turning off</key>
+		<string>正在关闭</string>
+		<key>Turning on</key>
+		<string>正在开启</string>
+		<key>Underclocks the CPU/GPU via thermalmonitord by simulating thermal pressure. Nominal is the daily-use default. Light, Moderate, and Heavy intentionally underclock the CPU more and can make the device feel laggy, especially on older hardware.</key>
+		<string>通过模拟热压力让 thermalmonitord 降低 CPU/GPU 频率。「正常」是日常使用的默认档位。「轻度」「中度」「重度」会刻意进一步降低 CPU 频率，可能使设备变卡，在旧硬件上尤其明显。</string>
+		<key>Use a binary plist when you want one portable file instead of a folder of PNGs.</key>
+		<string>如果希望用一个便携文件代替 PNG 文件夹，请使用二进制 plist。</string>
+		<key>Use iOS 6 Theme</key>
+		<string>使用 iOS 6 主题</string>
+		<key>Video wallpaper ported from d1y/cyanide-ios. Select an MP4, MOV, or M4V; Penumbra copies it into Documents/LiveWP and plays it in SpringBoard while the RemoteCall session stays alive.</key>
+		<string>视频壁纸移植自 d1y/cyanide-ios。选择 MP4、MOV 或 M4V；Penumbra 会将其复制到 Documents/LiveWP，并在 RemoteCall 会话存活期间于 SpringBoard 中播放。</string>
+		<key>Waiting for CarPlay</key>
+		<string>正在等待 CarPlay</string>
+		<key>Waiting for SpringBoard to lay out the new grid</key>
+		<string>正在等待 SpringBoard 完成新网格布局</string>
+		<key>Watch pairing override failed. Check the log.</key>
+		<string>手表配对覆盖失败。请查看日志。</string>
+		<key>When one of these apps quits, SpringBoard removes its App Switcher card, as if you had swiped it away. Works for any app you pick, as soon as its process ends: when it quits on its own, crashes or is closed by iOS. Apps that are only in the background keep their card. Handy for apps that open another app and quit, which otherwise leave an empty card behind every time.
+
+Set up in SpringBoard's memory by a run: it then works for every launch of the app until the next respring.</key>
+		<string>你选择的任一应用退出时，SpringBoard 会移除它的应用切换器卡片，就像你手动划掉一样。对任何应用都有效：只要其进程结束，无论是自行退出、崩溃还是被 iOS 关闭，卡片都会消失。仅处于后台的应用会保留卡片。适用于打开另一个应用后即退出的应用，否则它每次使用后都会留下一个空卡片。
+
+通过一次运行设置到 SpringBoard 内存中：之后该应用的每次启动都会生效，直到下一次注销重启。</string>
+		<key>Writes the saved originals back over the keypad art and verifies each restore.</key>
+		<string>将已保存的原始文件写回键盘图案，并逐项校验恢复。</string>
+		<key>adapted to the system font</key>
+		<string>已适配系统字体</string>
+		<key>disabled.plist could not be written. Check the log.</key>
+		<string>无法写入 disabled.plist。请查看日志。</string>
+		<key>iOS 6 Theme</key>
+		<string>iOS 6 主题</string>
+		<key>iOS 6 Theme ✓</key>
+		<string>iOS 6 主题 ✓</string>
+		<key>kerning dropped</key>
+		<string>已丢弃字距调整</string>
+		<key>kexploit_opa334 runs once per app lifetime. Keep Alive applies only while Penumbra is minimized; an App Switcher kill still terminates the process.</key>
+		<string>kexploit_opa334 每次应用生命周期只运行一次。「保持存活」只在 Penumbra 最小化时生效；从应用切换器划掉仍会终止进程。</string>
+		<key>keypad folder mode not restored</key>
+		<string>键盘文件夹权限未恢复</string>
+		<key>launchd could not allocate a buffer.</key>
+		<string>launchd 无法分配缓冲区。</string>
+		<key>launchd returned an invalid read size.</key>
+		<string>launchd 返回了无效的读取大小。</string>
+		<key>none yet</key>
+		<string>暂无</string>
+		<key>not a readable archive</key>
+		<string>不是可读的压缩包</string>
+		<key>pe_v1 (compat.)</key>
+		<string>pe_v1（兼容）</string>
+		<key>pe_v3 (default)</key>
+		<string>pe_v3（默认）</string>
+		<key>see the log</key>
+		<string>查看日志</string>
+		<key>turning off DarkSword tweaks</key>
+		<string>正在关闭 DarkSword 微调</string>
+		<key>unreadable file</key>
+		<string>无法读取的文件</string>
+		<key>☀️ Clear</key>
+		<string>☀️ 晴</string>
+		<key>☁️ Cloudy</key>
+		<string>☁️ 多云</string>
+		<key>⛅️ Partly cloudy</key>
+		<string>⛅️ 局部多云</string>
+		<key>⛈️ Storm hail</key>
+		<string>⛈️ 雷暴冰雹</string>
+		<key>⛈️ Thunderstorm</key>
+		<string>⛈️ 雷暴</string>
+		<key>❄️ Cool</key>
+		<string>❄️ 凉</string>
+		<key>❄️ Snow</key>
+		<string>❄️ 雪</string>
+		<key>🌡️ Warm</key>
+		<string>🌡️ 温</string>
+		<key>🌡️ Weather</key>
+		<string>🌡️ 天气</string>
+		<key>🌤️ Mostly clear</key>
+		<string>🌤️ 大部晴朗</string>
+		<key>🌦️ Drizzle</key>
+		<string>🌦️ 毛毛雨</string>
+		<key>🌦️ Rain showers</key>
+		<string>🌦️ 阵雨</string>
+		<key>🌧️ Freezing drizzle</key>
+		<string>🌧️ 冻毛毛雨</string>
+		<key>🌧️ Freezing rain</key>
+		<string>🌧️ 冻雨</string>
+		<key>🌧️ Rain</key>
+		<string>🌧️ 雨</string>
+		<key>🌨️ Snow showers</key>
+		<string>🌨️ 阵雪</string>
+		<key>🌫️ Fog</key>
+		<string>🌫️ 雾</string>
+		<key>🔥 Hot</key>
+		<string>🔥 热</string>
+		<key>🚨 Critical</key>
+		<string>🚨 极热</string>
+		<key>Download failed.</key>
+		<string>下载失败。</string>
+		<key>Repo sources are turned off.</key>
+		<string>软件源已关闭。</string>
+		<key>Repository URL must be HTTPS.</key>
+		<string>软件源 URL 必须为 HTTPS。</string>
+		<key>Repository URL is invalid.</key>
+		<string>软件源 URL 无效。</string>
+		<key>Repository did not return JSON.</key>
+		<string>软件源未返回 JSON。</string>
+		<key>Repository JSON is empty or too large.</key>
+		<string>软件源 JSON 为空或过大。</string>
+		<key>Invalid JSON.</key>
+		<string>无效的 JSON。</string>
+		<key>Source was removed during refresh.</key>
+		<string>刷新期间该软件源已被移除。</string>
+		<key>The source now lists no tweaks; kept the previous list.</key>
+		<string>该软件源现在未列出任何微调；已保留之前的列表。</string>
+		<key>Refreshed, but one or more scripts failed to download.</key>
+		<string>已刷新，但有一个或多个脚本下载失败。</string>
+		<key>This repo tweak is not supported on this iOS version.</key>
+		<string>此软件源微调不支持当前 iOS 版本。</string>
+		<key>No repository sources are configured.</key>
+		<string>未配置任何软件源。</string>
+		<key>All configured sources failed to refresh.</key>
+		<string>所有已配置的软件源均刷新失败。</string>
+		<key>Marks the device as supervised, with "Penumbra" as the organization, so configuration profiles with supervised-only restrictions can be installed. Only the flag is set: no device management is involved and nothing is restricted by itself. Activate and Deactivate are written right away, take effect without a restart (reopen Settings) and persist across reboots. Deactivate puts the previous values back; a device supervised by a real organization is left alone. Uses saved kernel access; a full exploit run is only offered when there is none.</key>
+		<string>将设备标记为受监管，组织名称为「Penumbra」，以便安装带仅限受监管设备限制的配置描述文件。仅设置该标记：不涉及设备管理，本身也不会限制任何内容。启用与停用会立即写入，无需重启即生效（重新打开「设置」即可看到），并在重启后保留。停用会把之前的值写回；由真实组织监管的设备不会被改动。使用已保存的内核访问；没有时才提示完整运行漏洞利用。</string>
+		<key>Adds extra padding and per-icon scaling on top of the stock home/dock layout. Defaults are zero padding and 100% scale (no change). Toggle Enable on and hit Run to apply; values aren't persisted across respring.</key>
+		<string>在系统主屏/程序坞布局之上增加额外边距并按图标缩放。默认值为零边距、100% 缩放（无变化）。打开「启用」并点击「运行」以应用；这些值在注销重启后不保留。</string>
 	</dict>
 </dict>
 </plist>
