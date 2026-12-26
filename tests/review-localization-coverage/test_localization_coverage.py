@@ -49,12 +49,20 @@ EXEMPT = {
     "removexattr: %s", "no-cache, no-store, max-age=0, must-revalidate",
     "MinePlayer16's Repository",
     "Library/Application Support/PRBPosterExtensionDataStore",
+    # credits lines, printf format, NSPredicate, C code fragments, date format
+    "%0*lx  ", "pathExtension = 'log' AND lastPathComponent BEGINSWITH 'chain-'",
+    "zeroxjf / Kolbicz", "zeroxjf, kolbicz, ezzuldinSt",
+    "Artem Kasper / zeroxjf", "YangJiiii (@duongduong0908) / zeroxjf",
+    "ruter / neonmodder123 / leonardob8777-bit / FleetingDreamso",
+    "C4ndyF1sh / jailbreakdotparty / zeroxjf", "yyyy-MM-dd HH.mm.ss",
+    " CPU", " RAM",
+    ");\n    if (!typesBuf) return false;\n\n    uint64_t added = r_dlsym_call(R_TIMEOUT, ",
 }
 
 LITERAL = re.compile(r'(@?)"((?:[^"\\]|\\.)*)"')
 WHITESPACE = re.compile(r"^\s*$")
 ENGLISH = re.compile(r"[A-Za-z]{2,}")
-SPEC = re.compile(r"%(?:@|%|[-0-9.]*(?:lld|llu|ld|lu|d|u|i|s|f))")
+SPEC = re.compile(r"%(?:@|%|[-0-9.*]*(?:lld|llu|llx|ld|lu|lx|d|u|i|s|f|g|x|X|o|c|p))")
 CODE = re.compile(
     r"(<html|<script|</|document\.|function\s*\(|=>|\bvar\s|\blet\s|\bconst\s|"
     r"\bfunction\b|^\s*[.#@]?[\w-]+\s*\{)", re.I)
@@ -99,9 +107,9 @@ def sample_of(template: str) -> str:
         spec = m.group(0)
         if spec == "%%":
             return "%"
-        if spec in ("%@", "%s"):
+        if spec in ("%@", "%s", "%c"):
             return "X"
-        if spec.endswith("f"):
+        if spec.endswith(("f", "g")):
             return "1.5"
         return "7"
     return SPEC.sub(rep, template)
