@@ -39,6 +39,10 @@ UI_CONTEXT = re.compile(
 )
 WHITESPACE = re.compile(r"^\s*$")
 ENGLISH = re.compile(r"[A-Za-z]{2,}")
+# @"a " @MACRO @" b" builds one string at runtime; the macro value is not
+# visible here, so such composites are not checked (the plist carries the
+# expanded runtime string, e.g. "Supervised by Penumbra (set by Penumbra).").
+MACRO_JOIN = re.compile(r'^\s*@?[A-Z_][A-Za-z0-9_]*\s*@?"')
 
 
 def unescape(raw: str) -> str:
@@ -93,6 +97,9 @@ def scan(path: Path):
                 break
             j += 1
             parts.append(tokens[j].group(2))
+        if MACRO_JOIN.match(src[tokens[j].end():tokens[j].end() + 80]):
+            i = j + 1
+            continue
         yield unescape("".join(parts))
         i = j + 1
 
@@ -123,5 +130,9 @@ for source in sorted(SOURCES.rglob("*.m")):
 assert not missing, "untranslated UI strings:\n" + "\n".join(
     f"  {path}: {text!r}" for text, path in sorted(missing.items())
 )
+
+# A @"…" @MACRO @"…" join is invisible to the scanner; pin the one in use so a
+# renamed macro cannot silently fall back to English.
+assert "Supervised by Penumbra (set by Penumbra)." in strings
 
 print(f"localization coverage: PASS ({len(strings)} strings, {len(patterns)} patterns)")

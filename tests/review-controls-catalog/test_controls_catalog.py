@@ -26,10 +26,20 @@ PATTERNS = [
     re.compile(r"finish\(false, " + STR + r"\)"),
     re.compile(r"LocalizedStringKey\s*=\s*\w+\s*\?\s*" + STR + r"\s*:\s*" + STR),
     re.compile(r"CyanideLocationRequestFailure\(message: " + STR + r"\)"),
+    # app-side AppIntents (LocationServicesShortcut.swift)
+    re.compile(r"TypeDisplayRepresentation\s*=\s*" + STR),
+    re.compile(r'^\s*\.\w+: ' + STR + r",\s*$", re.M),
+    re.compile(r"shortTitle: " + STR),
+]
+
+# The extension's own Swift files plus the app-side AppIntents file, which is
+# compiled into the app target and looks up the same catalog at runtime.
+SWIFT_SOURCES = sorted((ROOT / "CyanideControls").glob("*.swift")) + [
+    ROOT / "Cyanide/LocationServicesShortcut.swift",
 ]
 
 found = set()
-for path in sorted((ROOT / "CyanideControls").glob("*.swift")):
+for path in SWIFT_SOURCES:
     text = path.read_text()
     for pattern in PATTERNS:
         for match in pattern.finditer(text):
