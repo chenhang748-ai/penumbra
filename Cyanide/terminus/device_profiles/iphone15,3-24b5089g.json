@@ -103,12 +103,19 @@
     "zombproc": "0xfffffff00adfc408",
     "proc_list_next": "0x0",
     "proc_pid": "0x60",
+    "pid_hash_descriptor": "0xfffffff00ae3d4f8",
+    "proc_pid_hash_link": "0xa0",
+    "kernproc": "0xfffffff007c7b418",
     "source": "kernelcache.iphone15,3-24B5089g.im4p (IM4P krnl KernelManagement_host-514.40.8, lzfse bvx2 -> 67321856 bytes raw fileset, sha256 4dd51858695392cf0fcacdb14d9237260bb47cae2b3135770f9603c23a6ca8a3)",
     "evidence": {
       "allproc_refs": "adrp 0xadfc000 + 0x400 (allproc) / +0x408 (zombproc) referenced by proc_iterate at 0xfffffff00a7919b4 and 0xfffffff00a791ac0; proc_add LIST_INSERT_HEAD at 0xfffffff00a78ea58 also references 0xfffffff00adfc400",
       "fields_observed": "proc_iterate reads p_pid at proc+0x60 (ldr w8,[x25,#0x60]) and p_list.le_next at proc+0x0 (ldr x25,[x25,#0]); p_stat byte read at +0xe08 and flag word at +0x454 in the same function",
       "not_derived": "RemoteCall thread/task offsets (thread.t_tro, thread.ctid, thread.ast, thread.mach_exc_info, task.task_exc_guard, ipc_space table, etc.) were NOT derived for 24B5089g yet; offsets.m's 26.0 table does not match the 24A446 profiles, so do not copy them blindly",
-      "allproc_list_offsets": "proc_add (0xfffffff00a78ea58-0xfffffff00a78ea90) writes new->p_list.le_next at [x21,#0x0] and new->le_prev at [x21,#0x8], and sets allproc.lh_first; proc_iterate writes [x25,#0x60] into the pidlist via str w8,[x10,x9,lsl#2] (pidlist_add_pid), so p_pid=0x60 and le_next=0x0 are confirmed twice"
+      "allproc_list_offsets": "proc_add (0xfffffff00a78ea58-0xfffffff00a78ea90) writes new->p_list.le_next at [x21,#0x0] and new->le_prev at [x21,#0x8], and sets allproc.lh_first; proc_iterate writes [x25,#0x60] into the pidlist via str w8,[x10,x9,lsl#2] (pidlist_add_pid), so p_pid=0x60 and le_next=0x0 are confirmed twice",
+      "pid_hash_refs": "pid_hash is a 16-byte xnu struct smr_hash at 0xfffffff00ae3d4f8 (smrh_array +0, smrh_count +8): 'adrp 0xae3d000 + 0x4f8' loaded at phash_insert_locked 0xfffffff00a778408, phash_remove_locked 0xfffffff00a77fa60 and 0xfffffff00a784fb4, proc_find_noref_smr 0xfffffff00a78e430 (10 code refs in total)",
+      "pid_hash_lookup": "proc_find_noref_smr 0xfffffff00a78e430: order = raw >> 48; ptr = raw | 0x00ff000000000000; mask = ~0ull >> order; bucket = ptr + (mask & smrh_key_hash_u32(pid, 0)) * 8; walk [link] chain, key at [link-0x40] (proc+0x60), obj = link-0xa0; hash constants 0x7feb352d / 0x846ca68b at 0xfffffff00a78e44c (same as phash_insert_locked 0xfffffff00a778428)",
+      "proc_pid_hash_link_evidence": "phash_insert_locked 0xfffffff00a778404 add x8, x21, #0xa0 (link = &proc->p_hash); proc_find_noref_smr 0xfffffff00a78e488 sub x8, x8, #0xa0 (obj = link - 0xa0)",
+      "kernproc_evidence": "proc_find_noref_smr 0xfffffff00a78e4b4: cbz pid -> adrp 0x7c7b000 + ldr [x8,#0x418] (kernproc pointer); same global compared against p in proc_iterate 0xfffffff00a791a74 (p_pid reported as 0 for kernproc)"
     }
   }
 }
