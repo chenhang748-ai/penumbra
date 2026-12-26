@@ -4952,7 +4952,14 @@ static int init_remote_call_internal(const char* process, bool useMigFilterBypas
         remote_call_note_init_failure(RemoteCallInitFailureProcessMissing, 0);
         return -1;
     }
-    uint32_t targetPid = kread32(procAddr + off_proc_p_pid);
+    // Terminus reads occasionally fail (zeros returned, op-error latched);
+    // the pid read is used for logging/validation only, so retry a zero
+    // instead of treating the process as pid 0 (live 02:01:40).
+    uint32_t targetPid = 0;
+    for (int pidTry = 0; pidTry < 3 && targetPid == 0; pidTry++) {
+        targetPid = kread32(procAddr + off_proc_p_pid);
+        if (targetPid == 0 && pidTry < 2) usleep(20000);
+    }
     printf("[RemoteCall] Found %s in kernel (pid=%u) — preparing EXC_GUARD thread hijack.\n", process, targetPid);
     RC_DEBUG("[%s:%d] process: %s, pid: %u\n", __FUNCTION__, __LINE__, process, targetPid);
     g_RC_taskAddr = proc_task(procAddr);

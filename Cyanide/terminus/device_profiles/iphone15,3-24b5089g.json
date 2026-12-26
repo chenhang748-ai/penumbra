@@ -130,7 +130,9 @@
       "label_sandbox_evidence": "l_perpolicy[1] (kpf hardcodes 0x10; offsets.m 26.0 table 0x10; sandbox_research.h puts sandbox_label.extension_set at +0x10)",
       "sandbox_ext_layout": "sandbox+0x10 extension set; 9 class buckets (djb2 % 9); class node +0x08 ext list; extension +0x40 path ptr, +0x48 path length; type byte 0x36 in FilzaJailed27 (27.x) vs 0x34 in sandbox_research.h (26.x) — kutils accepts either",
       "ucred_layout_evidence": "kernelcache type encoding '^{ucred=^{ucred_rw}^vQ{posix_cred=IIISS[16I]IIIi}^{label}{au_session=...}}' -> cr_label at 0x78 (0x00 ucred_rw, 0x08 void*, 0x10 Q, 0x18 posix_cred 0x60 bytes, 0x78 label) — matches the 94-vote scan",
-      "proc_task_layout_evidence": "kernelcache type encodings '^{proc=...}' and '^{task=...}': proc p_list 0x0, p_pptr 0x10, p_proc_ro 0x18, p_pid 0x60, p_stat 0x64, p_flag 0x454, p_comm 0x55c, p_name 0x56d (size 0x760); task map 0x28, threads(queue_entry) 0x50, itk_space 0x310 (size 0x6a0) — all match the 26.0 offsets table and the bsd_init/disassembly evidence"
-    }
+      "proc_task_layout_evidence": "kernelcache type encodings '^{proc=...}' and '^{task=...}': proc p_list 0x0, p_pptr 0x10, p_proc_ro 0x18, p_pid 0x60, p_stat 0x64, p_flag 0x454, p_comm 0x55c, p_name 0x56d (size 0x760); task map 0x28, threads(queue_entry) 0x50, itk_space 0x310 (size 0x6a0) — all match the 26.0 offsets table and the bsd_init/disassembly evidence",
+      "task_exc_guard_evidence": "task type encoding (^{task=...}, 1712 chars, kernelcache 0x49913) parsed: +0x600 Q dispatchqueue_offset, +0x608 ^v hv_task_target, +0x610 CCCC secluded-mem bytes, +0x614 I task_exc_guard, +0x618 Q mach_header_vm_address, +0x620 queue_head io_user_clients — exactly xnu main task.h field order; matches the observed 0x614 on 24B156 too. Live 02:01:03 read of task+0x5fc gave 0xffffffe0 (it is inside [2^{coalition}] at 0x5d0), so the 26.0 value 0x5d4 is wrong for 27.2"
+    },
+    "task_exc_guard": "0x614"
   }
 }
