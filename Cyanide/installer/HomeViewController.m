@@ -19,8 +19,6 @@ static const CGFloat kMargin = 20.0;
 @interface HomeViewController ()
 @property (nonatomic, strong) UIScrollView *scrollView;
 @property (nonatomic, strong) UIStackView *stack;
-@property (nonatomic, weak) UIView *heroView;
-@property (nonatomic, weak) CAGradientLayer *heroGrad;
 @property (nonatomic, weak) UIView *kernelAccessRow;
 @end
 
@@ -52,7 +50,7 @@ static const CGFloat kMargin = 20.0;
         [self.scrollView.leadingAnchor  constraintEqualToAnchor:self.view.leadingAnchor],
         [self.scrollView.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor],
         [self.scrollView.bottomAnchor   constraintEqualToAnchor:self.view.bottomAnchor],
-        [self.stack.topAnchor      constraintEqualToAnchor:self.scrollView.contentLayoutGuide.topAnchor constant:4.0],
+        [self.stack.topAnchor      constraintEqualToAnchor:self.scrollView.contentLayoutGuide.topAnchor constant:12.0],
         [self.stack.leadingAnchor  constraintEqualToAnchor:self.scrollView.contentLayoutGuide.leadingAnchor constant:kMargin],
         [self.stack.trailingAnchor constraintEqualToAnchor:self.scrollView.contentLayoutGuide.trailingAnchor constant:-kMargin],
         [self.stack.bottomAnchor   constraintEqualToAnchor:self.scrollView.contentLayoutGuide.bottomAnchor constant:-32.0],
@@ -86,7 +84,6 @@ static const CGFloat kMargin = 20.0;
 - (void)buildContent
 {
     for (UIView *v in self.stack.arrangedSubviews) [v removeFromSuperview];
-    [self.stack addArrangedSubview:[self buildHero]];
     [self.stack addArrangedSubview:[self buildQuickActions]];
     [self.stack addArrangedSubview:[self buildTools]];
     [self.stack addArrangedSubview:[self buildWhatsNew]];
@@ -105,11 +102,6 @@ static const CGFloat kMargin = 20.0;
 {
     [super viewWillAppear:animated];
     [self updateKernelAccessRow];
-    // Force the pending layout so the hero card already has its final bounds
-    // when this appearance's first frame is composited. The gradient layer is
-    // not resized here: layoutIfNeeded runs viewDidLayoutSubviews:, which owns
-    // that (and every later pass).
-    [self.view layoutIfNeeded];
 }
 
 - (void)viewDidAppear:(BOOL)animated
@@ -193,85 +185,6 @@ static const CGFloat kMargin = 20.0;
                  "the next fresh chain run.\n");
     }]];
     [self presentViewController:ac animated:YES completion:nil];
-}
-
-#pragma mark - Hero
-
-- (UIView *)buildHero
-{
-    UIView *hero = [[UIView alloc] init];
-    hero.layer.cornerRadius = 20.0;
-    hero.layer.cornerCurve = kCACornerCurveContinuous;
-    hero.clipsToBounds = YES;
-
-    CAGradientLayer *grad = [CAGradientLayer layer];
-    grad.colors = @[
-        (id)[UIColor colorWithRed:0.0 green:0.72 blue:0.84 alpha:1.0].CGColor,
-        (id)[UIColor colorWithRed:0.0 green:0.50 blue:0.90 alpha:1.0].CGColor,
-    ];
-    grad.startPoint = CGPointMake(0.0, 0.0);
-    grad.endPoint = CGPointMake(1.0, 1.0);
-    [hero.layer insertSublayer:grad atIndex:0];
-
-    UIImageView *icon = [[UIImageView alloc] init];
-    icon.translatesAutoresizingMaskIntoConstraints = NO;
-    UIImage *appIcon = [UIImage imageNamed:@"AppIcon60x60"];
-    if (!appIcon) {
-        NSString *f = [[[NSBundle mainBundle] infoDictionary][@"CFBundleIcons"][@"CFBundlePrimaryIcon"][@"CFBundleIconFiles"] lastObject];
-        appIcon = f ? [UIImage imageNamed:f] : nil;
-    }
-    icon.image = appIcon;
-    icon.layer.cornerRadius = 14.0;
-    icon.layer.cornerCurve = kCACornerCurveContinuous;
-    icon.clipsToBounds = YES;
-    icon.contentMode = UIViewContentModeScaleAspectFit;
-    icon.layer.borderWidth = 1.5;
-    icon.layer.borderColor = [UIColor colorWithWhite:1.0 alpha:0.25].CGColor;
-    [hero addSubview:icon];
-
-    NSString *ver = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleShortVersionString"] ?: @"";
-
-    UILabel *tagline = [[UILabel alloc] init];
-    tagline.translatesAutoresizingMaskIntoConstraints = NO;
-    tagline.text = @"SpringBoard tweaks for stock iOS";
-    tagline.font = [UIFont systemFontOfSize:17.0 weight:UIFontWeightBold];
-    tagline.textColor = UIColor.whiteColor;
-    tagline.textAlignment = NSTextAlignmentCenter;
-    [hero addSubview:tagline];
-
-    UILabel *sub = [[UILabel alloc] init];
-    sub.translatesAutoresizingMaskIntoConstraints = NO;
-    sub.text = [NSString stringWithFormat:@"No jailbreak required · v%@", ver];
-    sub.font = [UIFont systemFontOfSize:13.0 weight:UIFontWeightMedium];
-    sub.textColor = [UIColor colorWithWhite:1.0 alpha:0.65];
-    sub.textAlignment = NSTextAlignmentCenter;
-    [hero addSubview:sub];
-
-    [NSLayoutConstraint activateConstraints:@[
-        [icon.centerXAnchor  constraintEqualToAnchor:hero.centerXAnchor],
-        [icon.topAnchor      constraintEqualToAnchor:hero.topAnchor constant:20.0],
-        [icon.widthAnchor    constraintEqualToConstant:48.0],
-        [icon.heightAnchor   constraintEqualToConstant:48.0],
-
-        [tagline.centerXAnchor  constraintEqualToAnchor:hero.centerXAnchor],
-        [tagline.topAnchor      constraintEqualToAnchor:icon.bottomAnchor constant:10.0],
-
-        [sub.centerXAnchor  constraintEqualToAnchor:hero.centerXAnchor],
-        [sub.topAnchor      constraintEqualToAnchor:tagline.bottomAnchor constant:4.0],
-        [sub.bottomAnchor   constraintEqualToAnchor:hero.bottomAnchor constant:-18.0],
-    ]];
-
-    self.heroGrad = grad;
-    self.heroView = hero;
-    return hero;
-}
-
-- (void)viewDidLayoutSubviews
-{
-    [super viewDidLayoutSubviews];
-    if (self.heroGrad && self.heroView) {
-        self.heroGrad.frame = self.heroView.bounds;
-    }
 }
 
 #pragma mark - Quick Actions
