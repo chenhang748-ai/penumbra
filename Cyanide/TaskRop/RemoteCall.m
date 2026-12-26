@@ -4423,6 +4423,10 @@ static _Atomic uint64_t g_rc_init_watchdog_gen = 0;
 #define RC_INIT_WATCH_WEDGED  3ULL
 static _Atomic uint64_t g_rc_init_watch_word = 0;
 static _Atomic bool g_rc_init_wedged = false;
+// Generation of the watchdog armed by the in-flight init_remote_call_internal
+// (0 = not armed). The watchdog is armed only after the target proc, its task
+// and our own task resolved — see rc_init_watchdog_arm().
+static _Atomic uint64_t g_rc_init_current_watch_gen = 0;
 // Review F-01: the watchdog is a fresh pthread with no pushed RemoteCallState,
 // so the g_RC_* macros there resolved to g_RC_defaultState — it drained
 // SpringBoard's ports / restored SpringBoard's flags while a wedged
@@ -4657,6 +4661,40 @@ static void *rc_init_watchdog_main(void *arg) {
     return NULL;
 }
 
+// Arm the last-rites watchdog for THIS init. Called from
+// init_remote_call_internal once the target proc, its task and our own task
+// have resolved (Review P2): on Terminus every kread costs 2.5-4 s, and the
+// SpringBoard p_name walk alone took ~60 s (live 01:23/01:29), so a monitor
+// started before that would count plain lookups against the wedge window and
+// fire a false "wedged" before any target thread is armed. The window now
+// covers exactly the arming / trap phase, which is what can wedge.
+static uint64_t rc_init_watchdog_arm(void) {
+    uint64_t wdGen = atomic_fetch_add_explicit(&g_rc_init_watchdog_gen, 1,
+                                               memory_order_acq_rel) + 1;
+    // R-08: arm this init's decision word before the watchdog can exist.
+    atomic_store_explicit(&g_rc_init_watch_word,
+                          (wdGen << 2) | RC_INIT_WATCH_RUNNING,
+                          memory_order_release);
+    // F-01: hand the watchdog THIS init's state (the session object's _state
+    // is pushed only on this thread), not just the generation.
+    RcInitWatchdogArg *wdArg = malloc(sizeof(*wdArg));
+    pthread_t wdThread;
+    if (wdArg) {
+        wdArg->gen = wdGen;
+        wdArg->st = remote_call_current_state();
+    }
+    if (wdArg && pthread_create(&wdThread, NULL, rc_init_watchdog_main, wdArg) == 0) {
+        pthread_detach(wdThread);
+    } else {
+        free(wdArg);
+        printf("[RemoteCall] INIT WATCHDOG: pthread_create failed — init runs "
+               "WITHOUT the external abort net\n");
+    }
+    atomic_store_explicit(&g_rc_init_current_watch_gen, wdGen,
+                          memory_order_release);
+    return wdGen;
+}
+
 // Review F-25: process-incarnation generation. remote_objc caches remote
 // pointers (selectors/classes, retained NSInvocations, a scratch buffer, a
 // ring of retained return values) across sessions to the same process — that
@@ -4775,40 +4813,29 @@ int init_remote_call(const char* process, bool useMigFilterBypass) {
     atomic_fetch_sub_explicit(&g_rc_init_contenders, 1, memory_order_acq_rel);
     if (contenders > 0)
         printf("[RC] INIT SINGLE-FLIGHT: previous init finished — proceeding\n");
-    // Arm the last-rites watchdog AFTER winning the mutex (single-flight means
-    // at most one monitor exists; contenders blocked on the mutex above do not
-    // spawn one). Retired by bumping the generation the moment init returns.
-    uint64_t wdGen = atomic_fetch_add_explicit(&g_rc_init_watchdog_gen, 1,
-                                               memory_order_acq_rel) + 1;
-    // R-08: arm this init's decision word before the watchdog can exist.
-    atomic_store_explicit(&g_rc_init_watch_word, (wdGen << 2) | RC_INIT_WATCH_RUNNING,
-                          memory_order_release);
-    // F-01: hand the watchdog THIS init's state (the session object's _state
-    // is pushed only on this thread), not just the generation.
-    RcInitWatchdogArg *wdArg = malloc(sizeof(*wdArg));
-    pthread_t wdThread;
-    if (wdArg) {
-        wdArg->gen = wdGen;
-        wdArg->st = remote_call_current_state();
-    }
-    if (wdArg && pthread_create(&wdThread, NULL, rc_init_watchdog_main, wdArg) == 0) {
-        pthread_detach(wdThread);
-    } else {
-        free(wdArg);
-        printf("[RemoteCall] INIT WATCHDOG: pthread_create failed — init runs "
-               "WITHOUT the external abort net\n");
-    }
+    // The last-rites watchdog is armed later, by init_remote_call_internal
+    // (rc_init_watchdog_arm), once the target proc, its task and our own task
+    // resolved: on Terminus those lookups alone take minutes, and they cannot
+    // wedge a target thread. The monitor therefore only covers the arming /
+    // trap phase.
     g_RC_processGeneration = 0;
     int rc = init_remote_call_internal(process, useMigFilterBypass);
+    uint64_t wdGen = atomic_load_explicit(&g_rc_init_current_watch_gen,
+                                          memory_order_acquire);
+    atomic_store_explicit(&g_rc_init_current_watch_gen, 0, memory_order_release);
     // R-08: claim completion with the same CAS the watchdog races. Win: the
     // watchdog backs off. Lose: the watchdog already declared this init
     // wedged and owns the abort (stop latch, drain, guard restore) — do not
-    // publish a session into its teardown; report failure instead.
-    uint64_t initExpected = (wdGen << 2) | RC_INIT_WATCH_RUNNING;
-    bool watchdogOwnsAbort = !atomic_compare_exchange_strong_explicit(
-        &g_rc_init_watch_word, &initExpected,
-        (wdGen << 2) | RC_INIT_WATCH_DONE,
-        memory_order_acq_rel, memory_order_acquire);
+    // publish a session into its teardown; report failure instead. No
+    // watchdog was armed (init failed before arming): nothing to claim.
+    bool watchdogOwnsAbort = false;
+    if (wdGen != 0) {
+        uint64_t initExpected = (wdGen << 2) | RC_INIT_WATCH_RUNNING;
+        watchdogOwnsAbort = !atomic_compare_exchange_strong_explicit(
+            &g_rc_init_watch_word, &initExpected,
+            (wdGen << 2) | RC_INIT_WATCH_DONE,
+            memory_order_acq_rel, memory_order_acquire);
+    }
     if (watchdogOwnsAbort) {
         printf("[RemoteCall] INIT WATCHDOG: init returned (rc=%d) after the "
                "watchdog declared it wedged — the watchdog's abort stands; "
@@ -4945,6 +4972,12 @@ static int init_remote_call_internal(const char* process, bool useMigFilterBypas
     }
     RC_DEBUG("[%s:%d] targetTask=%#llx selfTask=%#llx\n",
              __FUNCTION__, __LINE__, g_RC_taskAddr, selfTask);
+
+    // Review P2: arm the last-rites watchdog only now — proc_find_by_name,
+    // proc_task and task_self are done (on Terminus that is 1-3 minutes of
+    // ANE reads and cannot wedge a target thread). Everything from here to the
+    // first trap is the window the monitor is for.
+    rc_init_watchdog_arm();
 
     mach_port_t firstExceptionPort = create_exception_port();
     mach_port_t secondExceptionPort = create_exception_port();
@@ -5311,8 +5344,9 @@ static int init_remote_call_internal(const char* process, bool useMigFilterBypas
         // Round 30: hard overall init budget — abort mid-walk with the same
         // symmetric cleanup as a stop request.
         if (clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW) - initStartNs > kInitHardBudgetNs) {
-            printf("[RC] init: HARD BUDGET (8 s) exceeded mid-walk (%d armed, %d "
+            printf("[RC] init: HARD BUDGET (%llu s) exceeded mid-walk (%d armed, %d "
                    "candidate(s)) — un-arming and aborting hijack\n",
+                   (unsigned long long)(kInitHardBudgetNs / 1000000000ULL),
                    successThreadCount, validThreadCount);
             for (NSNumber *thread in g_RC_threadList) {
                 clear_guard_exception(thread.unsignedLongLongValue);
@@ -5622,8 +5656,9 @@ static int init_remote_call_internal(const char* process, bool useMigFilterBypas
         }
         // Round 30: hard budget hit during the trap-wait — same cleanup.
         if (clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW) - initStartNs > kInitHardBudgetNs) {
-            printf("[RC] init: HARD BUDGET (8 s) exceeded during trap-wait at "
+            printf("[RC] init: HARD BUDGET (%llu s) exceeded during trap-wait at "
                    "%d/%d ms — un-arming %lu thread(s) and aborting hijack\n",
+                   (unsigned long long)(kInitHardBudgetNs / 1000000000ULL),
                    totalWaitedMS, firstExceptionTimeoutMS,
                    (unsigned long)g_RC_threadList.count);
             for (NSNumber *thread in g_RC_threadList) {
@@ -5762,8 +5797,9 @@ static int init_remote_call_internal(const char* process, bool useMigFilterBypas
     // Round 30: hard budget right after the first trap — the sign/dispatch
     // phase ahead runs exception-port ops that must not start past the budget.
     if (clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW) - initStartNs > kInitHardBudgetNs) {
-        printf("[RC] init: HARD BUDGET (8 s) exceeded right after first trap — "
-               "restoring trapped thread, aborting hijack\n");
+        printf("[RC] init: HARD BUDGET (%llu s) exceeded right after first trap — "
+               "restoring trapped thread, aborting hijack\n",
+               (unsigned long long)(kInitHardBudgetNs / 1000000000ULL));
         rc_restore_trapped_thread_for_abort(firstExceptionPort, 1, &exc, process);
         remote_call_note_init_failure(RemoteCallInitFailureOther, targetPid);
         abandon_remote_call();
