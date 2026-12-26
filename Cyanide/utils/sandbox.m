@@ -15,6 +15,7 @@
 #import "../kexploit/kutils.h"
 #import "../kexploit/vnode.h"
 #import "../kexploit/offsets.h"
+#import "../kexploit/terminus_bridge.h"
 #import "../research/sandbox_research.h"
 #import "../kexploit/kexploit_opa334.h"
 
@@ -24,6 +25,14 @@
 // This is almost same behavior with sandbox_extension_consume with r/w on root
 // Confirmed works on iPhone 14 Pro/17.2.1, iPhone SE3/26.0
 int patch_sandbox_ext(void) {
+    // iOS 27 (Terminus): the signed-token escape is the supported path here
+    // (one zeroed qword, no class-node rewrite; see sandbox_terminus_escape).
+    // Cached tokens for this boot cost no kernel work at all.
+    if (terminus_is_supported_ios27()) {
+        if (sandbox_terminus_consume_cached()) return 0;
+        if (sandbox_terminus_escape() == 0) return 0;
+        printf("[SANDBOX] Terminus: token escape failed; falling back to the legacy patch\n");
+    }
     uint64_t self = proc_self();
     if (!self) {
         printf("[SANDBOX] patch_sandbox_ext skipped: proc_self unavailable (no kernel proc anchor)\n");

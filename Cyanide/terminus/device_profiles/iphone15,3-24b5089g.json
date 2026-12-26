@@ -105,6 +105,10 @@
     "proc_pid": "0x60",
     "proc_name": "0x56d",
     "proc_comm": "0x55c",
+    "proc_ro": "0x18",
+    "proc_ro_ucred": "0x28",
+    "ucred_cr_label": "0x78",
+    "label_sandbox": "0x10",
     "pid_hash_descriptor": "0xfffffff00ae3d4f8",
     "proc_pid_hash_link": "0xa0",
     "kernproc": "0xfffffff007c7b418",
@@ -119,7 +123,12 @@
       "proc_pid_hash_link_evidence": "phash_insert_locked 0xfffffff00a778404 add x8, x21, #0xa0 (link = &proc->p_hash); proc_find_noref_smr 0xfffffff00a78e488 sub x8, x8, #0xa0 (obj = link - 0xa0)",
       "kernproc_evidence": "proc_find_noref_smr 0xfffffff00a78e4b4: cbz pid -> adrp 0x7c7b000 + ldr [x8,#0x418] (kernproc pointer); same global compared against p in proc_iterate 0xfffffff00a791a74 (p_pid reported as 0 for kernproc)",
       "proc_name_evidence": "bsd_init process_name(\"kernel_task\", kernproc) at 0xfffffff00a73d998-0xfffffff00a73d9bc: strlcpy([kernproc+0x55c], \"kernel_task\", 0x11) and strlcpy([kernproc+0x56d], \"kernel_task\", 0x21); sizeof(command_t)=17 (p_comm) and sizeof(proc_name_t)=33 (p_name) match process_name() in bsd/kern/bsd_init.c",
-      "ucred_label_note": "proc_get_cred_label chain (proc+0x18 -> proc_ro; proc_ro+0x28 -> ucred; ucred+0x78 -> cr_label; label+0x10 -> sandbox) is the 26.0 table; the 5a249f2 log shows proc+0x18 and proc_ro+0x8 (task) reads landing on valid heap objects, and the ucred read returning 0 with carrier_ms=16 (Terminus zero-read glitch), not a bad offset"
+      "ucred_label_note": "proc_get_cred_label chain (proc+0x18 -> proc_ro; proc_ro+0x28 -> ucred; ucred+0x78 -> cr_label; label+0x10 -> sandbox) is the 26.0 table; the 5a249f2 log shows proc+0x18 and proc_ro+0x8 (task) reads landing on valid heap objects, and the ucred read returning 0 with carrier_ms=16 (Terminus zero-read glitch), not a bad offset",
+      "proc_ro_evidence": "bsd_init sets kernproc->p_proc_ro right before process_name: 0xfffffff00a73d994 str x0,[x25,#0x18] (x25 = kernproc)",
+      "proc_ro_ucred_evidence": "xnu bsd/sys/proc_ro.h layout: pr_proc 0x0, pr_task 0x8, p_uniqueid 0x10, p_idversion 0x18, p_orig_ppid 0x1c, p_orig_ppidversion 0x20, p_csflags 0x24, p_ucred 0x28, syscall_filter_mask 0x30. kpf accessor-vote scan on this kernelcache: procROOffset 0x18 (7 votes); the proc_ro->field accessors read 0x28 (2 votes) and 0x30 (3 votes) — 0x30 is syscall_filter_mask per the layout",
+      "ucred_cr_label_evidence": "kpf-style vote scan on the 24B5089g kernelcache: 94 votes for 0x78 (pattern ldr x16,[xN,#simm9]! followed by movk x17,#0x8b90,lsl#48 = the sandbox kext's authenticator)",
+      "label_sandbox_evidence": "l_perpolicy[1] (kpf hardcodes 0x10; offsets.m 26.0 table 0x10; sandbox_research.h puts sandbox_label.extension_set at +0x10)",
+      "sandbox_ext_layout": "sandbox+0x10 extension set; 9 class buckets (djb2 % 9); class node +0x08 ext list; extension +0x40 path ptr, +0x48 path length; type byte 0x36 in FilzaJailed27 (27.x) vs 0x34 in sandbox_research.h (26.x) — kutils accepts either"
     }
   }
 }

@@ -7587,6 +7587,12 @@ void settings_unlock_filesystem_async(BOOL allowFullExploit,
         if (completion) dispatch_async(dispatch_get_main_queue(), ^{ completion(ok, message); });
     };
     if (settings_filesystem_access_available()) { finish(YES, nil); return; }
+    // iOS 27: tokens issued earlier this boot reopen the sandbox with no
+    // kernel work (see sandbox_terminus_escape in kutils.m).
+    if (terminus_is_supported_ios27() && sandbox_terminus_consume_cached()) {
+        finish(YES, nil);
+        return;
+    }
     if (!settings_device_supported()) { finish(NO, settings_unsupported_message()); return; }
     dispatch_async(dispatch_get_global_queue(0, 0), ^{
         if (!settings_try_claim_actions_lock("File Browser",
@@ -7610,16 +7616,26 @@ void settings_unlock_filesystem_async(BOOL allowFullExploit,
                 message = @"Kernel access could not be acquired. Run the chain, then try again.";
                 return;
             }
-            @synchronized (settings_rc_lock()) {
-                if (!settings_ensure_springboard_remote_call_locked()) {
-                    message = @"SpringBoard could not be reached.";
-                    return;
-                }
-                int sbx = escape_sbx_demo2_in_session();
-                g_springboard_sandbox_escaped = (sbx == 0);
-                if (!settings_has_persistent_springboard_remote_call_user() && g_springboard_rc_ready) {
-                    settings_destroy_springboard_remote_call_locked_internal_ex("file browser unlock",
-                                                                               YES, YES);
+            int sbx = -1;
+            if (terminus_is_supported_ios27()) {
+                // File access without SpringBoard: zero the path length of
+                // one of our own sandbox extensions, then sign the tokens.
+                log_user("[FILES] Terminus: issuing sandbox tokens in-process…\n");
+                sbx = sandbox_terminus_escape();
+                if (sbx == 0) g_springboard_sandbox_escaped = 1;
+            }
+            if (sbx != 0) {
+                @synchronized (settings_rc_lock()) {
+                    if (!settings_ensure_springboard_remote_call_locked()) {
+                        message = @"SpringBoard could not be reached.";
+                        return;
+                    }
+                    sbx = escape_sbx_demo2_in_session();
+                    g_springboard_sandbox_escaped = (sbx == 0);
+                    if (!settings_has_persistent_springboard_remote_call_user() && g_springboard_rc_ready) {
+                        settings_destroy_springboard_remote_call_locked_internal_ex("file browser unlock",
+                                                                                   YES, YES);
+                    }
                 }
             }
             ok = settings_filesystem_access_available();
