@@ -107,8 +107,6 @@
 		<string>24 小时制</string>
 		<key>3-App Limit</key>
 		<string>三应用限制</string>
-		<key>@_kolbicz</key>
-		<string>@_kolbicz</string>
 		<key>A18 bounded search</key>
 		<string>A18 有界搜索</string>
 		<key>A18 exploit path</key>
@@ -197,6 +195,8 @@
 		<string>自动重试次数上限</string>
 		<key>Auto-retry failed chain runs</key>
 		<string>自动重试失败的链运行</string>
+		<key>Author</key>
+		<string>作者</string>
 		<key>Axon Lite</key>
 		<string>Axon Lite</string>
 		<key>Back</key>
@@ -825,6 +825,8 @@
 		<string>设置</string>
 		<key>Set Exact Coordinates…</key>
 		<string>设置精确坐标…</string>
+		<key>Set up Mail in iOS Settings to send feedback. View Log in Settings to copy the latest diagnostic log.</key>
+		<string>请在 iOS 设置中配置邮件以发送反馈。可在设置中查看日志并复制最新诊断日志。</string>
 		<key>Settings</key>
 		<string>设置</string>
 		<key>Setup Protocol Floor</key>
@@ -959,8 +961,6 @@
 		<string>调整应用速度</string>
 		<key>Tweaks</key>
 		<string>微调</string>
-		<key>Twitter</key>
-		<string>Twitter</string>
 		<key>Unfinished Saves</key>
 		<string>未完成的保存</string>
 		<key>Unknown Source</key>

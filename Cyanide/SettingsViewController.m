@@ -10692,13 +10692,13 @@ void settings_rerun_last_actions(void)
 // can reference the same values by name (see the note there).
 
 typedef NS_ENUM(NSInteger, RootSection) {
-    RootSectionChangelog = 0,
+    RootSectionAbout = 0,
+    RootSectionChangelog,
     RootSectionActions,
     RootSectionTweakBundles,
     RootSectionInDev,
     RootSectionSystemBundles,
     RootSectionLara,              // tools ported from lara by rooootdev
-    RootSectionAbout,
     RootSectionWarning,
     RootSectionCount,
 };
@@ -16109,9 +16109,9 @@ UIViewController *settings_make_daemons_viewer(void)
 
     switch (row) {
         case 0:
-            cell.imageView.image = [SettingsViewController iconBadgeWithSymbol:@"at" color:UIColor.systemBlueColor size:29.0];
-            cell.textLabel.text = @"Twitter";
-            cell.detailTextLabel.text = @"@_kolbicz";
+            cell.imageView.image = [SettingsViewController iconBadgeWithSymbol:@"person.fill" color:UIColor.systemIndigoColor size:29.0];
+            cell.textLabel.text = @"Author";
+            cell.detailTextLabel.text = @"soci-art";
             break;
         case 1:
             cell.imageView.image = [SettingsViewController iconBadgeWithSymbol:@"book.closed.fill" color:UIColor.systemPurpleColor size:29.0];
@@ -17939,9 +17939,9 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
 
 #pragma mark - Links
 
-- (void)openTwitter
+- (void)openAuthor
 {
-    NSURL *url = [NSURL URLWithString:@"https://twitter.com/_kolbicz"];
+    NSURL *url = [NSURL URLWithString:@"https://github.com/soci-art"];
     if (url) [[UIApplication sharedApplication] openURL:url options:@{} completionHandler:nil];
 }
 
@@ -18149,7 +18149,7 @@ void cyanide_present_contact(UIViewController *host)
 
     UIAlertController *ac = [UIAlertController
         alertControllerWithTitle:@"Mail Not Available"
-                         message:@"Set up Mail in iOS Settings to send feedback, or DM @_kolbicz on Twitter. View Log in Settings to copy the latest diagnostic log."
+                         message:@"Set up Mail in iOS Settings to send feedback. View Log in Settings to copy the latest diagnostic log."
                   preferredStyle:UIAlertControllerStyleAlert];
     [ac addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
     [host presentViewController:ac animated:YES completion:nil];
@@ -19960,7 +19960,7 @@ void cyanide_present_contact(UIViewController *host)
             }
             case RootSectionAbout: {
                 switch (indexPath.row) {
-                    case 0: [self openTwitter]; break;
+                    case 0: [self openAuthor]; break;
                     case 1: {
                         DocsViewController *docs = [[DocsViewController alloc] initWithStyle:UITableViewStyleInsetGrouped];
                         [self.navigationController pushViewController:docs animated:YES];
