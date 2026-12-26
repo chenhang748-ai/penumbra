@@ -82,6 +82,210 @@
 			<key>template</key>
 			<string>待处理：$1 项</string>
 		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^What's New in v(.+)$</string>
+			<key>template</key>
+			<string>新版本 v$1 的新功能</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Installed, unsupported here · (.+) · (.+)$</string>
+			<key>template</key>
+			<string>已安装，但此设备不支持 · $1 · $2</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Installed, unsupported here · (.+)$</string>
+			<key>template</key>
+			<string>已安装，但此设备不支持 · $1</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.+) · Running · PID (.+) · shared by (.+) jobs$</string>
+			<key>template</key>
+			<string>$1 · 运行中 · PID $2 · 由 $3 个任务共享</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.+) · Running · PID (.+) · still running although disabled$</string>
+			<key>template</key>
+			<string>$1 · 运行中 · PID $2 · 已停用但仍未停止</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.+) · Running · PID (.+) · stops after restart$</string>
+			<key>template</key>
+			<string>$1 · 运行中 · PID $2 · 重启后停止</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.+) · Running · PID (.+)$</string>
+			<key>template</key>
+			<string>$1 · 运行中 · PID $2</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.+) · Not running · shared by (.+) jobs$</string>
+			<key>template</key>
+			<string>$1 · 未运行 · 由 $2 个任务共享</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.+) · Active$</string>
+			<key>template</key>
+			<string>$1 · 活动</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.+) \(PID ([0-9]+)\) is a system process\. Force-quitting it may respring or reboot the device\.$</string>
+			<key>template</key>
+			<string>$1（PID $2）是系统进程。强制退出可能导致注销重启或设备重启。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.+) \(PID ([0-9]+)\) is still running — it caught or ignored SIGTERM\. Use Force Quit instead\.$</string>
+			<key>template</key>
+			<string>$1（PID $2）仍在运行 — 它捕获或忽略了 SIGTERM。请改用强制退出。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.+) \(PID ([0-9]+)\) is still running\.$</string>
+			<key>template</key>
+			<string>$1（PID $2）仍在运行。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Force-quit (.+) \(PID ([0-9]+)\)\?$</string>
+			<key>template</key>
+			<string>强制退出 $1（PID $2）？</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Apps \(([0-9]+)\)$</string>
+			<key>template</key>
+			<string>应用（$1）</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Built-in Apps \(([0-9]+)\)$</string>
+			<key>template</key>
+			<string>内置应用（$1）</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Crash Logs \(([0-9]+)\)$</string>
+			<key>template</key>
+			<string>崩溃日志（$1）</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^([0-9]+) crash log files? · CrashReporter$</string>
+			<key>template</key>
+			<string>崩溃日志文件 $1 个 · CrashReporter</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^([0-9]+) Apps$</string>
+			<key>template</key>
+			<string>应用：$1 个</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^([0-9]+) daemons? will be disabled$</string>
+			<key>template</key>
+			<string>将停用 $1 个守护进程</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^([0-9]+) will be enabled$</string>
+			<key>template</key>
+			<string>将启用 $1 个</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^([0-9]+) unsaved changes? — tap Save to apply$</string>
+			<key>template</key>
+			<string>未保存的更改 $1 项 — 点「保存」以应用</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^([0-9]+) pending changes$</string>
+			<key>template</key>
+			<string>待处理更改：$1 项</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Confirm ([0-9]+) Changes$</string>
+			<key>template</key>
+			<string>确认 $1 项更改</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^([0-9]+) apps? selected\.$</string>
+			<key>template</key>
+			<string>已选择 $1 个应用。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^([0-9]+) running$</string>
+			<key>template</key>
+			<string>运行中：$1 个</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^([0-9]+) of ([0-9]+) disabled$</string>
+			<key>template</key>
+			<string>已停用 $1/$2</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Lock screen will stay awake for ([0-9]+) seconds\. Respring now to apply\?$</string>
+			<key>template</key>
+			<string>锁屏将保持亮屏 $1 秒。现在注销重启以应用？</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Decrypt (.+)\?$</string>
+			<key>template</key>
+			<string>解密 $1？</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Show (.+) in File Browser$</string>
+			<key>template</key>
+			<string>在文件浏览器中显示 $1</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Customize (.+)$</string>
+			<key>template</key>
+			<string>自定义 $1</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Remove “(.+)”\?$</string>
+			<key>template</key>
+			<string>移除“$1”？</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^Remove ([0-9]+) Wallpapers?\?$</string>
+			<key>template</key>
+			<string>移除 $1 张壁纸？</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^\"(.+)\" is now selected\. Toggle SnowBoard Lite on and tap Run to apply\.$</string>
+			<key>template</key>
+			<string>已选中“$1”。开启 SnowBoard Lite 并点击「运行」以应用。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^\"(.+)\" is now selected\. Use Apply Style Now below to write it to the keypad\.$</string>
+			<key>template</key>
+			<string>已选中“$1”。使用下方的「立即应用样式」将其写入键盘。</string>
+		</dict>
 	</array>
 	<key>strings</key>
 	<dict>
@@ -1007,6 +1211,1146 @@
 		<string>watchOS 配对限制</string>
 		<key>watchOS limit</key>
 		<string>watchOS 限制</string>
+		<key>A SpringBoard/launchd injection deadlocked and the init watchdog aborted it cleanly. Penumbra is safe — but the stuck system-process thread cannot be recovered, so the device will very likely reboot on its own within ~2 minutes.
+
+Save anything open and restart the iPhone proactively; a controlled reboot beats the watchdog's. Then relaunch Penumbra (no new injection channels can open in this session).</key>
+		<string>SpringBoard/launchd 注入发生死锁，初始化看门狗已将其干净地中止。Penumbra 本身安全 — 但卡住的系统进程线程无法恢复，设备很可能在约 2 分钟内自行重启。
+
+请保存好当前内容并主动重启 iPhone；主动重启优于看门狗强杀。重启后重新打开 Penumbra（本次会话中无法再开启新的注入通道）。</string>
+		<key>A link asked Penumbra to change Location Services. Links are off, so nothing was changed. Use the Control Center toggle or the Shortcuts action instead, or turn on Settings → Launch Options → Location Services links.</key>
+		<string>有链接请求 Penumbra 更改定位服务。此类链接已关闭，因此未做任何更改。请改用控制中心开关或快捷指令动作，或在 设置 → 启动选项 → 定位服务链接 中开启。</string>
+		<key>A link asked Penumbra to respring or reboot. These links are off, so nothing happened. Use the Control Center buttons or the Shortcuts actions instead, or turn on Settings → Launch Options → Respring and reboot links.</key>
+		<string>有链接请求 Penumbra 注销重启或重启设备。此类链接已关闭，因此未做任何操作。请改用控制中心按钮或快捷指令动作，或在 设置 → 启动选项 → 注销重启与重启链接 中开启。</string>
+		<key>A minimal tweak</key>
+		<string>最简微调示例</string>
+		<key>A newer refresh of this source replaced this one.</key>
+		<string>此软件源更新的刷新结果已取代了这次刷新。</string>
+		<key>Activate Anyway</key>
+		<string>仍然激活</string>
+		<key>Activate Tweak</key>
+		<string>激活微调</string>
+		<key>Adds this phone's product type to the local NanoRegistry compatibility-index MobileAsset and saves a .cyanide.bak backup beside the original file.</key>
+		<string>将此 iPhone 的产品类型写入本地的 NanoRegistry 兼容索引 MobileAsset，并在原文件旁保存 .cyanide.bak 备份。</string>
+		<key>Already Active</key>
+		<string>已激活</string>
+		<key>Applies the look set in Settings → Lara → SpringBoard Tools (dock, folders, Control Center, notifications, app switcher) together with the other tweaks, so it comes back with Apply Tweaks after a respring.</key>
+		<string>把在 设置 → Lara → SpringBoard 工具（程序坞、文件夹、控制中心、通知、应用切换器）中设定的外观与其他微调一起应用，注销重启后随「应用微调」一起恢复。</string>
+		<key>Applies this look in every Apply Tweaks run too, e.g. after a respring.</key>
+		<string>每次「应用微调」运行时也会应用此外观，例如注销重启之后。</string>
+		<key>Apply Pairing Override?</key>
+		<string>应用配对覆盖？</string>
+		<key>Apply the style to write it over the keypad art.</key>
+		<string>应用样式，将其写入键盘图案。</string>
+		<key>Apply with Tweaks</key>
+		<string>随微调一起应用</string>
+		<key>Are you sure you want to respring? SpringBoard will restart.</key>
+		<string>确定要注销重启吗？SpringBoard 将重新启动。</string>
+		<key>Arm Kernel Access</key>
+		<string>准备内核访问</string>
+		<key>Arming kernel access…</key>
+		<string>正在准备内核访问…</string>
+		<key>Auto-Close Apps</key>
+		<string>自动关闭应用</string>
+		<key>Auto-Close Switcher Cards</key>
+		<string>自动关闭切换器卡片</string>
+		<key>Automation Banners</key>
+		<string>自动化横幅</string>
+		<key>Battery temperature + free RAM overlay</key>
+		<string>电池温度与空闲内存浮层</string>
+		<key>Browse Sources</key>
+		<string>浏览软件源</string>
+		<key>Build Your Own JS Tweak</key>
+		<string>构建你自己的 JS 微调</string>
+		<key>Bundle ID → PNG Data</key>
+		<string>应用包 ID → PNG 数据</string>
+		<key>CPU: —</key>
+		<string>CPU：—</string>
+		<key>Cache Cleaner cannot tell which apps are active without kernel access. Run the chain once, then try again.</key>
+		<string>没有内核访问时，缓存清理无法判断哪些应用正在运行。请先运行一次漏洞利用链后重试。</string>
+		<key>Calculating… this can take a moment</key>
+		<string>正在计算…可能需要一点时间</string>
+		<key>Call Recording Disclosure</key>
+		<string>通话录音提示音</string>
+		<key>Call Recording Sound</key>
+		<string>通话录音声音</string>
+		<key>Can't Change Icon</key>
+		<string>无法更换图标</string>
+		<key>CarPlay didn't change. Check the Log.</key>
+		<string>CarPlay 未更改。请查看日志。</string>
+		<key>Change Video</key>
+		<string>更换视频</string>
+		<key>Changes are locked. Unlock them in the File Browser to edit.</key>
+		<string>更改已锁定。请在文件浏览器中解锁后再编辑。</string>
+		<key>Choose Apps…</key>
+		<string>选择应用…</string>
+		<key>Choose Dock App…</key>
+		<string>选择程序坞应用…</string>
+		<key>Choose Image…</key>
+		<string>选择图片…</string>
+		<key>Choose Video</key>
+		<string>选择视频</string>
+		<key>Choose an MP4, MOV, or M4V video.</key>
+		<string>选择 MP4、MOV 或 M4V 视频。</string>
+		<key>Choose the weather display language.</key>
+		<string>选择天气显示语言。</string>
+		<key>Clear Loaded Tweak</key>
+		<string>清除已加载微调</string>
+		<key>Configure First</key>
+		<string>先配置</string>
+		<key>Confirm 1 Change</key>
+		<string>确认 1 项更改</string>
+		<key>Controlled panic on injection wedge</key>
+		<string>注入卡死时可控崩溃</string>
+		<key>Copied to clipboard</key>
+		<string>已复制到剪贴板</string>
+		<key>CoreLocation static point simulation</key>
+		<string>CoreLocation 静态位置模拟</string>
+		<key>Could Not Pack Originals</key>
+		<string>无法打包原始文件</string>
+		<key>Could not read the supervision state — filesystem access was denied.</key>
+		<string>无法读取监督状态 — 文件系统访问被拒绝。</string>
+		<key>Could not write the setting. Run the chain first, then try again.</key>
+		<string>无法写入该设置。请先运行漏洞利用链后重试。</string>
+		<key>Couldn't Change Permissions</key>
+		<string>无法更改权限</string>
+		<key>Couldn't Delete</key>
+		<string>无法删除</string>
+		<key>Couldn't Duplicate</key>
+		<string>无法复制</string>
+		<key>Couldn't Force Quit</key>
+		<string>无法强制退出</string>
+		<key>Couldn't Quit</key>
+		<string>无法退出</string>
+		<key>Couldn't Rename</key>
+		<string>无法重命名</string>
+		<key>Couldn't Revert</key>
+		<string>无法还原</string>
+		<key>Couldn't Share</key>
+		<string>无法分享</string>
+		<key>Crash Logs</key>
+		<string>崩溃日志</string>
+		<key>Custom Lock Screen passcode artwork</key>
+		<string>自定义锁屏密码键盘图</string>
+		<key>Custom SpringBoard animation speed multiplier</key>
+		<string>自定义 SpringBoard 动画速度倍率</string>
+		<key>Custom Text</key>
+		<string>自定义文本</string>
+		<key>Custom dock, grid, app placement, and page counts</key>
+		<string>自定义程序坞、网格、应用布局与页面数量</string>
+		<key>Customize Before Activating?</key>
+		<string>激活前先自定义？</string>
+		<key>Cuts the backlight fade duration to zero so the display switches on or off instantly on lock and unlock.</key>
+		<string>将背光淡入淡出时长降为零，使锁屏和解锁时屏幕立即点亮或熄灭。</string>
+		<key>Date + time</key>
+		<string>日期 + 时间</string>
+		<key>Date / Time</key>
+		<string>日期 / 时间</string>
+		<key>Deactivates every package and clears pending changes. Already-applied patches stay until respring or reboot. Per-tweak settings are not affected.</key>
+		<string>停用所有软件包并清除待处理的更改。已应用的补丁会保留到注销重启或重启。各项微调的设置不受影响。</string>
+		<key>Decrypted IPAs</key>
+		<string>已解密 IPA</string>
+		<key>Default Configuration</key>
+		<string>默认配置</string>
+		<key>Default — refreshed v2 mark.</key>
+		<string>默认 — 全新 v2 图标。</string>
+		<key>Delete All Originals</key>
+		<string>删除全部原始文件</string>
+		<key>Delete All Originals?</key>
+		<string>删除全部原始文件？</string>
+		<key>Delete, rename, create, import and edit will write directly to the file system as user mobile. Removing or editing the wrong file can break apps or settings, or leave the device unable to start up (stuck on the Apple logo, needing a full restore with the newest iOS). There is no undo.
+
+Stays on until you lock it again or Penumbra restarts.</key>
+		<string>删除、重命名、新建、导入和编辑会直接以 mobile 用户身份写入文件系统。删除或编辑错误的文件可能导致应用或设置损坏，甚至使设备无法启动（卡在 Apple 标志，需要恢复最新 iOS）。此操作无法撤销。
+
+在再次锁屏或 Penumbra 重启前会保持开启。</string>
+		<key>Didn't terminate</key>
+		<string>未能终止</string>
+		<key>Digit Not Saved</key>
+		<string>数字未保存</string>
+		<key>Disable App Library</key>
+		<string>停用 App 资源库</string>
+		<key>Disable Icon Fly-In</key>
+		<string>停用图标飞入动画</string>
+		<key>Disabling Daemons Can Brick Your Device</key>
+		<string>停用守护进程可能导致设备无法开机</string>
+		<key>Displays real-time download and upload speed in a compact SpringBoard status-bar overlay. Pick its corner or center position in Settings.
+
+Ported from d1y/cyanide-ios.</key>
+		<string>在紧凑的 SpringBoard 状态栏浮层中实时显示下载与上传速度。可在设置中选择显示在角落或居中。
+
+移植自 d1y/cyanide-ios。</string>
+		<key>Dock App</key>
+		<string>程序坞应用</string>
+		<key>Done. All requested changes finished.</key>
+		<string>已完成。所有请求的更改已结束。</string>
+		<key>Done. No pending runtime changes to apply.</key>
+		<string>已完成。没有待应用的运行时更改。</string>
+		<key>Double-Tap to Lock</key>
+		<string>双击锁定</string>
+		<key>Double-tap an empty area of the Home Screen or Lock Screen background to lock the device. Version 1.1 excludes icons and the passcode screen, fixing accidental locks while opening apps or entering a passcode.</key>
+		<string>双击主屏幕或锁屏背景空白处即可锁定设备。1.1 版排除了图标与密码输入界面，修复了打开应用或输入密码时的误锁。</string>
+		<key>Enable Debug Overlay</key>
+		<string>启用调试浮层</string>
+		<key>Enable Upside Down</key>
+		<string>启用倒置显示</string>
+		<key>Enable or disable over-the-air system updates</key>
+		<string>启用或停用 OTA 系统更新</string>
+		<key>Enabled. Double-tap the status bar.</key>
+		<string>已启用。双击状态栏即可。</string>
+		<key>Enabled. Turn the device upside down.</key>
+		<string>已启用。将设备倒置即可。</string>
+		<key>Enter a plain number, then try again.</key>
+		<string>请输入纯数字后重试。</string>
+		<key>Enter decimal degrees, or paste a pair like 40.7128, -74.0060 or 北纬39.9042，东经116.4074.</key>
+		<string>输入十进制度数，或粘贴成对坐标，例如 40.7128, -74.0060 或 北纬39.9042，东经116.4074。</string>
+		<key>Exact Coordinates</key>
+		<string>精确坐标</string>
+		<key>Exact coordinates</key>
+		<string>精确坐标</string>
+		<key>Executes custom .js code</key>
+		<string>执行自定义 .js 代码</string>
+		<key>Export Failed</key>
+		<string>导出失败</string>
+		<key>Exports Penumbra's bundled Info.plist for reference.</key>
+		<string>导出 Penumbra 自带的 Info.plist 供参考。</string>
+		<key>Exports a small binary plist template with example bundle IDs.</key>
+		<string>导出带示例应用包 ID 的小型二进制 plist 模板。</string>
+		<key>Exports the iOS 6 Theme plist. Icons by zagnut531/iOS-6-Icons.</key>
+		<string>导出 iOS 6 主题 plist。图标作者：zagnut531/iOS-6-Icons。</string>
+		<key>Extra home/dock padding and per-icon scaling</key>
+		<string>额外的主屏/程序坞边距与逐图标缩放</string>
+		<key>Face ID retry + unlock controls</key>
+		<string>Face ID 重试与解锁控制</string>
+		<key>Failed to download latest script.</key>
+		<string>下载最新脚本失败。</string>
+		<key>Failed: could not open the SpringBoard control session. Please try installing tweaks again.</key>
+		<string>失败：无法打开 SpringBoard 控制会话。请重试安装微调。</string>
+		<key>Failed: kernel primitives were not acquired. Please try running chain again.</key>
+		<string>失败：未能获取内核原语。请重新运行漏洞利用链。</string>
+		<key>Failed: kernel primitives were not acquired. Run the chain, then try again.</key>
+		<string>失败：未能获取内核原语。请先运行漏洞利用链后重试。</string>
+		<key>FastLockX Lite request failed. Check the log for details.</key>
+		<string>FastLockX Lite 请求失败。详情请查看日志。</string>
+		<key>Finishing kill — keep Penumbra open for a second.</key>
+		<string>正在完成结束进程 — 请保持 Penumbra 打开片刻。</string>
+		<key>Getting access to the app list…</key>
+		<string>正在获取应用列表…</string>
+		<key>Gravity Lite blocked: Apply Tweaks is still running.</key>
+		<string>Gravity Lite 被阻止：应用微调仍在运行。</string>
+		<key>Gravity Lite did not start cleanly.</key>
+		<string>Gravity Lite 未能正常启动。</string>
+		<key>Gravity Lite failed: kernel primitives were not acquired. Please try running chain again.</key>
+		<string>Gravity Lite 失败：未能获取内核原语。请重新运行漏洞利用链。</string>
+		<key>Grid-style app switcher</key>
+		<string>网格样式应用切换器</string>
+		<key>Group Notification Center requests by app</key>
+		<string>按应用分组通知中心请求</string>
+		<key>Groups visible Notification Center requests by app in a SpringBoard overlay and filters duplicates while Penumbra keeps the RemoteCall session alive.
+
+No extra configuration.</key>
+		<string>在 SpringBoard 浮层中按应用分组显示可见的通知中心请求，并在 Penumbra 保持 RemoteCall 会话期间过滤重复项。
+
+无需额外配置。</string>
+		<key>Hide "Running your automation"</key>
+		<string>隐藏“正在运行自动化”提示</string>
+		<key>Hide Automation Banners</key>
+		<string>隐藏自动化横幅</string>
+		<key>Hide Home Bar</key>
+		<string>隐藏主屏幕指示条</string>
+		<key>Hide Home Bar edits the system home-indicator asset and needs a respring after it applies. Remove the other pending changes, run Hide Home Bar by itself, then apply other tweaks after the respring.</key>
+		<string>「隐藏主屏幕指示条」会修改系统的 home indicator 资源，应用后需要注销重启。请先移除其他待处理的更改，单独运行「隐藏主屏幕指示条」，注销重启后再应用其它微调。</string>
+		<key>Hide Home Bar must run alone</key>
+		<string>隐藏主屏幕指示条必须单独运行</string>
+		<key>Hide New App Dots</key>
+		<string>隐藏新应用圆点</string>
+		<key>Hide the bottom home indicator</key>
+		<string>隐藏底部的主屏幕指示条</string>
+		<key>Home Bar</key>
+		<string>主屏幕指示条</string>
+		<key>Host a JSON feed on GitHub Pages or any HTTPS server</key>
+		<string>在 GitHub Pages 或任意 HTTPS 服务器上托管 JSON 源</string>
+		<key>How often should the process list refresh itself?</key>
+		<string>进程列表多久自动刷新一次？</string>
+		<key>How tweaks work</key>
+		<string>微调工作原理</string>
+		<key>I Understand, Silence</key>
+		<string>我已知晓，静音</string>
+		<key>IN DEV</key>
+		<string>开发中</string>
+		<key>IN DEVELOPMENT</key>
+		<string>开发中</string>
+		<key>Import Font…</key>
+		<string>导入字体…</string>
+		<key>Import Originals</key>
+		<string>导入原始文件</string>
+		<key>Import Passcode Style</key>
+		<string>导入密码样式</string>
+		<key>Import Theme Archive</key>
+		<string>导入主题压缩包</string>
+		<key>Import Theme Folder</key>
+		<string>导入主题文件夹</string>
+		<key>Import a .passthm / ZIP style below, or tap a key in the preview to pick that digit's photo, then apply again.</key>
+		<string>在下方导入 .passthm / ZIP 样式，或点击预览中的按键为该数字选择图片，然后重新应用。</string>
+		<key>Import cancelled. Nothing was imported.</key>
+		<string>导入已取消。未导入任何内容。</string>
+		<key>Imported Style</key>
+		<string>已导入样式</string>
+		<key>Imported Theme</key>
+		<string>已导入主题</string>
+		<key>Importing Originals</key>
+		<string>正在导入原始文件</string>
+		<key>Injection wedged — restart the iPhone soon</key>
+		<string>注入卡死 — 请尽快重启 iPhone</string>
+		<key>Instant lock/unlock backlight</key>
+		<string>锁屏/解锁背光即时切换</string>
+		<key>Invalid Bundle ID</key>
+		<string>无效的 Bundle ID</string>
+		<key>Invalid Coordinates</key>
+		<string>无效的坐标</string>
+		<key>Invalid Number</key>
+		<string>无效的数字</string>
+		<key>Invalid script URL.</key>
+		<string>无效的脚本 URL。</string>
+		<key>It didn't work on this device. Check the log.</key>
+		<string>在该设备上未生效。请查看日志。</string>
+		<key>It edits the system home-indicator asset and then needs a respring. Confirm only Hide Home Bar, respring, then queue your other tweaks.</key>
+		<string>该操作会修改系统 home indicator 资源，之后需要注销重启。请只确认「隐藏主屏幕指示条」，注销重启后再将其他微调加入队列。</string>
+		<key>JavaScript tweak from a source</key>
+		<string>来自软件源的 JavaScript 微调</string>
+		<key>JavaScript tweak from a source.</key>
+		<string>来自软件源的 JavaScript 微调。</string>
+		<key>Keep the lock screen awake longer</key>
+		<string>延长锁屏亮屏时间</string>
+		<key>Kernel Access Needed</key>
+		<string>需要内核访问</string>
+		<key>Kernel access could not be acquired. Check the log.</key>
+		<string>无法获取内核访问。请查看日志。</string>
+		<key>Kernel access needed</key>
+		<string>需要内核访问</string>
+		<key>Kernel primitives not acquired. Run the chain, then try again.</key>
+		<string>未能获取内核原语。请先运行漏洞利用链后重试。</string>
+		<key>Latitude or lat, lon</key>
+		<string>纬度，或纬度, 经度</string>
+		<key>Lift CarPlay Lock-out</key>
+		<string>解除 CarPlay 锁定</string>
+		<key>Lifting the filesystem sandbox through SpringBoard… (one time per app launch)</key>
+		<string>正在通过 SpringBoard 解除文件系统沙盒…（每次启动应用只需一次）</string>
+		<key>Loading apps…</key>
+		<string>正在加载应用…</string>
+		<key>Loc denied</key>
+		<string>定位被拒</string>
+		<key>Local SnowBoard-style icon themes</key>
+		<string>本地 SnowBoard 风格图标主题</string>
+		<key>Location Services did not change. Opening the Settings app once and trying again lets Penumbra use it as a fallback.</key>
+		<string>定位服务未更改。打开一次「设置」应用后重试，Penumbra 便可将其作为后备方式。</string>
+		<key>Location Services may not have changed: the request's result was lost. Check the switch, then try again if needed.</key>
+		<string>定位服务可能未更改：请求结果丢失。请检查开关，必要时重试。</string>
+		<key>Location Simulator blocked: Apply Tweaks is still running.</key>
+		<string>位置模拟器被阻止：应用微调仍在运行。</string>
+		<key>Location Simulator failed: kernel primitives were not acquired. Please try running chain again.</key>
+		<string>位置模拟器失败：未能获取内核原语。请重新运行漏洞利用链。</string>
+		<key>Lock with a wallpaper double-tap</key>
+		<string>双击壁纸锁定</string>
+		<key>Locked App Previews</key>
+		<string>锁定应用预览</string>
+		<key>Looking for apps…</key>
+		<string>正在查找应用…</string>
+		<key>Lunar date</key>
+		<string>农历日期</string>
+		<key>Mail Not Available</key>
+		<string>邮件不可用</string>
+		<key>Major Cities</key>
+		<string>主要城市</string>
+		<key>Makes a decrypted IPA of this app for your own use (e.g. tweak injection and sideloading). It can take a while for large apps; keep Penumbra open.
+
+Optional: set a custom bundle ID to install it alongside the original. You must re-sign the IPA for that ID.</key>
+		<string>为此应用生成仅供自己使用的解密 IPA（例如用于微调注入和侧载）。大型应用可能需要一些时间；请保持 Penumbra 打开。
+
+可选：设置自定义应用包 ID 以便与原版并存安装。使用该 ID 安装前需要重新签名 IPA。</string>
+		<key>Memory: —</key>
+		<string>内存：—</string>
+		<key>NSBar Position</key>
+		<string>NSBar 位置</string>
+		<key>Navigate into your theme folder so you can see IconBundles inside, then tap Open.
+
+If tapping Open does nothing, your signing tool may need "Match provisioning identifier" enabled, or you can use Import Theme Archive instead.</key>
+		<string>进入主题所在文件夹，能看到其中的 IconBundles 后点击「打开」。
+
+如果点击「打开」没有反应，你的签名工具可能需要开启「Match provisioning identifier」，或者改用「导入主题压缩包」。</string>
+		<key>Navigate into your theme folder so you can see the PNG files inside, then tap Open in the top-right corner to import the folder.</key>
+		<string>进入主题所在文件夹，能看到其中的 PNG 文件后，点击右上角「打开」以导入该文件夹。</string>
+		<key>Network speed overlay in the status bar</key>
+		<string>状态栏网速浮层</string>
+		<key>NiceBar-style status labels</key>
+		<string>NiceBar 风格状态栏标签</string>
+		<key>No Kernel Access</key>
+		<string>无内核访问</string>
+		<key>No Log Yet</key>
+		<string>暂无日志</string>
+		<key>No Style Selected</key>
+		<string>未选择样式</string>
+		<key>No access to /private/var (the sandbox could not be lifted).</key>
+		<string>无法访问 /private/var（无法解除沙盒）。</string>
+		<key>No blue dot next to new or updated apps</key>
+		<string>新应用或已更新应用旁不显示圆点</string>
+		<key>No kernel access. Run the exploit from Home, or open this screen again.</key>
+		<string>无内核访问。请在首页运行漏洞利用，或重新打开此页面。</string>
+		<key>No log yet. Run a chain at least once.</key>
+		<string>暂无日志。请先运行一次漏洞利用链。</string>
+		<key>No originals are saved on this device. Styles applied by another app are not covered by Penumbra's originals.</key>
+		<string>此设备上没有保存原始文件。其他应用应用过的样式不在 Penumbra 保存的原始文件范围内。</string>
+		<key>No pending changes
+Queue packages from the Packages tab</key>
+		<string>没有待处理的更改
+可在「软件包」标签页加入队列</string>
+		<key>No saved kernel access — this needs a full exploit run first.</key>
+		<string>没有已保存的内核访问 — 需要先完整运行一次漏洞利用。</string>
+		<key>No saved originals are on this device.</key>
+		<string>此设备上没有保存的原始文件。</string>
+		<key>No saved originals were found in the selection. On the device that still has the originals, tap Export Originals, then import the .zip it saves here.</key>
+		<string>所选内容中未找到保存的原始文件。请在仍保留原始文件的设备上点击「导出原始文件」，再在此处导入它保存的 .zip。</string>
+		<key>No tweak loaded</key>
+		<string>未加载微调</string>
+		<key>None yet</key>
+		<string>暂无</string>
+		<key>Not Changed</key>
+		<string>未更改</string>
+		<key>Not a folder.</key>
+		<string>不是文件夹。</string>
+		<key>Not an image (or too large to show).</key>
+		<string>不是图片（或文件过大无法显示）。</string>
+		<key>Not supervised (stock).</key>
+		<string>未受监督（原始状态）。</string>
+		<key>Nothing To Restore</key>
+		<string>无内容可还原</string>
+		<key>Nothing in this app is encrypted, or it couldn't be read.</key>
+		<string>此应用没有加密内容，或无法读取。</string>
+		<key>Nothing to Delete</key>
+		<string>无可删除内容</string>
+		<key>Nothing to Export</key>
+		<string>无可导出内容</string>
+		<key>Nothing to reload.</key>
+		<string>无可重新加载内容。</string>
+		<key>Notification previews for Face ID-locked apps</key>
+		<string>用 Face ID 锁定的应用的通知预览</string>
+		<key>Only for downloading Apple Intelligence models. It can break Face ID. If you switch back and want to keep Apple Intelligence, don't open Apple Intelligence &amp; Siri in Settings again.</key>
+		<string>仅用于下载 Apple Intelligence 模型。可能导致 Face ID 失效。如果切回后还想保留 Apple Intelligence，请不要再打开设置中的「Apple 智能与 Siri」。</string>
+		<key>Only install scripts from sources you trust.</key>
+		<string>仅安装来自你信任的软件源的脚本。</string>
+		<key>Open Controls</key>
+		<string>打开控制项</string>
+		<key>Open Theme Settings</key>
+		<string>打开主题设置</string>
+		<key>Original release artwork.</key>
+		<string>初版原始图标。</string>
+		<key>PNG Files</key>
+		<string>PNG 文件</string>
+		<key>Pair a newer watch or revive an older one</key>
+		<string>配对新款手表或恢复旧款手表</string>
+		<key>Passcode Style Imported</key>
+		<string>已导入密码样式</string>
+		<key>Paste an HTTPS RepoTweaks JSON URL.</key>
+		<string>粘贴 HTTPS 的 RepoTweaks JSON 链接。</string>
+		<key>Pending override apply</key>
+		<string>待应用覆盖</string>
+		<key>Pending override remove</key>
+		<string>待移除覆盖</string>
+		<key>Pending respring restore</key>
+		<string>待恢复（注销重启后生效）</string>
+		<key>Pending sound restore</key>
+		<string>待恢复声音</string>
+		<key>Pending sound silence</key>
+		<string>待静音</string>
+		<key>Penumbra couldn't ask the system to reboot. It needs kernel access from an earlier Run; run Penumbra, then try again, or restart the device yourself. Details are in the log.</key>
+		<string>Penumbra 无法请求系统重启。这需要此前某次 Run 获得的内核访问；请运行 Penumbra 后重试，或自行重启设备。详情见日志。</string>
+		<key>Penumbra is a limited tweak environment. Session tweaks reset on reboot, while a few packages intentionally modify local system files and may persist until restored. Backups are best-effort only. Use these tools only where you have permission, understand the legal and service-rule impact, and accept the risk. Live tweaks like StatBar and Axon Lite stop if you force-quit Penumbra. A progress log opens while changes apply; tap Hide to dismiss.</key>
+		<string>Penumbra 是受限的微调环境。会话级微调在重启后重置，而少数软件包会刻意修改本地系统文件，可能保留到恢复为止。备份仅为尽力而为。请仅在你有权限、理解法律与服务条款影响并接受风险的情况下使用这些工具。强制退出 Penumbra 后 StatBar、Axon Lite 等实时微调会停止。应用更改时会打开进度日志，点「隐藏」可关闭。</string>
+		<key>Penumbra is pinned at version 0.0.1. Upstream updates are synced by the project, so there is nothing to check here.</key>
+		<string>Penumbra 固定在 0.0.1 版本。上游更新由本项目同步，因此此处无需检查。</string>
+		<key>Penumbra now defaults to the Fastest apply speed, which cuts the wait between remote calls. Switch to Fastest? You can change this any time in Settings → Launch Options.</key>
+		<string>Penumbra 现在默认使用「最快」应用速度，可缩短每次远程调用之间的等待。要切换到「最快」吗？你可随时在 设置 → 启动选项 中更改。</string>
+		<key>Penumbra opens SpringBoard to reach other apps' folders. This takes a few seconds the first time after Penumbra starts.</key>
+		<string>Penumbra 会打开 SpringBoard 来访问其他应用的文件夹。Penumbra 启动后首次需要几秒钟。</string>
+		<key>Penumbra saves a keypad original the first time a style writes over it. Nothing has been saved yet — apply a style first, then export before reinstalling Penumbra.</key>
+		<string>样式首次覆盖键盘图案时，Penumbra 会保存原始文件。目前还没有保存任何原始文件 — 请先应用一个样式，在重装 Penumbra 之前导出。</string>
+		<key>Penumbra was busy — try again in a moment.</key>
+		<string>Penumbra 正忙 — 请稍后再试。</string>
+		<key>Permission denied. Turn on Root Access (read-only) in the ⋯ menu to read it as root.</key>
+		<string>权限被拒绝。请在 ⋯ 菜单中开启「Root 访问（只读）」后再以 root 身份读取。</string>
+		<key>Pick a .passthm style or a ZIP of keypad digit art — a .passthm is the same archive under another extension. An export of the saved originals works too. The art is copied into Penumbra's library; the file you pick stays untouched.</key>
+		<string>选择 .passthm 样式或键盘数字图案的 ZIP — .passthm 只是后缀不同的同一压缩包。也可使用已保存原始文件的导出文件。图案会被复制到 Penumbra 的库中；你选的文件本身不会被改动。</string>
+		<key>Pick a ZIP or DEB file that contains an IconBundles directory. Penumbra extracts and imports a local copy.</key>
+		<string>选择包含 IconBundles 目录的 ZIP 或 DEB 文件。Penumbra 会解压并导入本地副本。</string>
+		<key>Plays a selected MP4/MOV/M4V video behind SpringBoard's home and lock screen windows while Penumbra keeps the RemoteCall session alive.
+
+Ported from d1y/cyanide-ios.</key>
+		<string>在 SpringBoard 的主屏幕与锁屏窗口后面播放选定的 MP4/MOV/M4V 视频，同时 Penumbra 保持 RemoteCall 会话存活。
+
+移植自 d1y/cyanide-ios。</string>
+		<key>Porting from Theos / Substrate</key>
+		<string>从 Theos / Substrate 移植</string>
+		<key>PosterBoard's data folder wasn't found.</key>
+		<string>未找到 PosterBoard 数据文件夹。</string>
+		<key>Powercuff Level</key>
+		<string>Powercuff 级别</string>
+		<key>Powercuff now defaults to Nominal.
+
+Light, Moderate, and Heavy intentionally underclock the CPU. That means lag or slower app launches can happen, especially on older devices. The lag means Powercuff is working, but those levels may be too slow for comfortable day-to-day use.
+
+Use Nominal for daily use, then raise it only when you want stronger throttling.</key>
+		<string>Powercuff 现在默认使用「正常」档。
+
+「轻度」「中度」「重度」会刻意降低 CPU 频率，因此可能出现卡顿或应用启动变慢，尤其是在旧设备上。卡顿说明 Powercuff 正在工作，但这些档位日常使用可能过慢。
+
+日常使用建议选「正常」，需要更强降频时再调高。</string>
+		<key>Process Viewer, File Browser, Daemon Manager, Cache Cleaner and System Info can use it now.</key>
+		<string>进程查看器、文件浏览器、守护进程管理器、缓存清理和系统信息现在可以使用它了。</string>
+		<key>Puts back the MobileGestalt cache as it was before Penumbra first changed it. Every tweak on this page is undone.</key>
+		<string>将 MobileGestalt 缓存恢复为 Penumbra 首次修改它之前的状态。本页所有微调都会撤销。</string>
+		<key>Queued — Run Apply Tweaks</key>
+		<string>已排队 — 请运行「应用微调」</string>
+		<key>Re-apply tweaks</key>
+		<string>重新应用微调</string>
+		<key>Re-run Tweak</key>
+		<string>重新运行微调</string>
+		<key>Reading CrashReporter folders.</key>
+		<string>正在读取 CrashReporter 文件夹。</string>
+		<key>Reading disabled daemons…</key>
+		<string>正在读取已停用的守护进程…</string>
+		<key>Reading each app's name and icon.</key>
+		<string>正在读取每个应用的名称和图标。</string>
+		<key>Reboot Didn't Happen</key>
+		<string>未执行重启</string>
+		<key>Remove Pairing Override</key>
+		<string>移除配对覆盖</string>
+		<key>Remove Pairing Override?</key>
+		<string>移除配对覆盖？</string>
+		<key>Remove an app's switcher card when it quits</key>
+		<string>应用退出时移除其切换器卡片</string>
+		<key>Remove from Cache Cleaner</key>
+		<string>从缓存清理中移除</string>
+		<key>Remove the App Library page</key>
+		<string>移除 App 资源库页面</string>
+		<key>Removes the App Library page that sits past your last home-screen page. Swiping past the last page becomes a no-op.
+
+Works on iOS 17 and later.</key>
+		<string>移除主屏幕最后一页之后的 App 资源库页面。滑过最后一页将不再产生任何效果。
+
+支持 iOS 17 及以上。</string>
+		<key>Removes the blue dot iOS shows next to the names of newly installed and recently updated apps, and keeps new ones from appearing until the next respring.</key>
+		<string>移除 iOS 在新安装和最近更新应用名称旁显示的蓝点，并在下一次注销重启前不再让新圆点出现。</string>
+		<key>Removes the fade-in animation when waking the display. The screen pops on at full brightness immediately.</key>
+		<string>移除唤醒屏幕时的淡入动画。屏幕会以全亮度立即点亮。</string>
+		<key>Removes the saved Watch Pairing Override without touching the rest of your watch data. Respring or reboot afterwards.</key>
+		<string>移除已保存的「手表配对覆盖」，不影响其他手表数据。之后请注销重启或重启。</string>
+		<key>Removes the wallpaper from the gallery and restarts PosterBoard. If it is your current Lock Screen, choose another one first. Apple's wallpapers aren't touched.</key>
+		<string>从图库中移除该壁纸并重启 PosterBoard。如果它是当前的锁屏壁纸，请先选另一张。Apple 自带的壁纸不会被改动。</string>
+		<key>Removing the marks…</key>
+		<string>正在移除标记…</string>
+		<key>Repo Source</key>
+		<string>软件源</string>
+		<key>Repo tweak entry is not an object.</key>
+		<string>软件源中的微调条目不是对象。</string>
+		<key>Repo tweak is missing id, name, or scriptURL.</key>
+		<string>软件源微调缺少 id、name 或 scriptURL。</string>
+		<key>Repo tweak scriptURL must be HTTPS.</key>
+		<string>软件源微调的 scriptURL 必须为 HTTPS。</string>
+		<key>Repository JSON must include a tweaks array.</key>
+		<string>仓库 JSON 必须包含 tweaks 数组。</string>
+		<key>Repository JSON root must be an object.</key>
+		<string>仓库 JSON 根节点必须为对象。</string>
+		<key>Repository has no valid HTTPS-backed tweaks.</key>
+		<string>仓库中没有有效的 HTTPS 微调。</string>
+		<key>Respring / Reboot Link</key>
+		<string>注销重启 / 重启链接</string>
+		<key>Restart Penumbra</key>
+		<string>重启 Penumbra</string>
+		<key>Restore Home Bar</key>
+		<string>恢复主屏幕指示条</string>
+		<key>Restore Original Sounds</key>
+		<string>恢复原始声音</string>
+		<key>Restoring kernel access…</key>
+		<string>正在恢复内核访问…</string>
+		<key>Run Exploit?</key>
+		<string>运行漏洞利用？</string>
+		<key>Run Hide Home Bar Alone</key>
+		<string>单独运行「隐藏主屏幕指示条」</string>
+		<key>Run Tweak</key>
+		<string>运行微调</string>
+		<key>Run a chain once, then come back to share the latest diagnostic log.</key>
+		<string>请先运行一次漏洞利用链，再回来分享最新诊断日志。</string>
+		<key>Run failed. Check the log for details.</key>
+		<string>运行失败。详情请查看日志。</string>
+		<key>Running — stay here until complete.</key>
+		<string>正在运行 — 请留在此页直到完成。</string>
+		<key>Runs alone; respring required</key>
+		<string>需单独运行；需要注销重启</string>
+		<key>Saved. Respring to apply.</key>
+		<string>已保存。注销重启后生效。</string>
+		<key>Saves these watchOS pairing settings on this iPhone. Respring or reboot afterwards before trying to pair.</key>
+		<string>将这些 watchOS 配对设置保存在此 iPhone 上。之后请注销重启或重启，再尝试配对。</string>
+		<key>Search apps</key>
+		<string>搜索应用</string>
+		<key>See all releases on GitHub</key>
+		<string>在 GitHub 查看所有版本发布</string>
+		<key>Seed Compatibility Index?</key>
+		<string>写入兼容索引？</string>
+		<key>Select .js File</key>
+		<string>选择 .js 文件</string>
+		<key>Select a Theme</key>
+		<string>选择主题</string>
+		<key>Set &amp; Simulate</key>
+		<string>设置并模拟</string>
+		<key>Set Target</key>
+		<string>设置目标</string>
+		<key>Set Up a Tweak Repository</key>
+		<string>搭建微调仓库</string>
+		<key>Share App Info.plist</key>
+		<string>分享应用 Info.plist</string>
+		<key>Share Sample Theme Plist</key>
+		<string>分享示例主题 Plist</string>
+		<key>Share iOS 6 Theme Plist</key>
+		<string>分享 iOS 6 主题 Plist</string>
+		<key>Show Advanced Daemons?</key>
+		<string>显示高级守护进程？</string>
+		<key>Show Automation Banners</key>
+		<string>显示自动化横幅</string>
+		<key>Show Caches in File Browser</key>
+		<string>在文件浏览器中显示缓存</string>
+		<key>Show Less</key>
+		<string>收起</string>
+		<key>Show tmp in File Browser</key>
+		<string>在文件浏览器中显示 tmp</string>
+		<key>Silence Disclosure Sounds</key>
+		<string>静音提示音</string>
+		<key>Silence disclosure start/stop sounds</key>
+		<string>静音录音开始/结束提示音</string>
+		<key>Skip the icon spring animation</key>
+		<string>跳过图标弹性动画</string>
+		<key>Skips the spring animation that plays when home screen icons appear after unlock or app switch. Icons just appear in their final position.</key>
+		<string>跳过解锁或切换应用后主屏幕图标出现的弹性动画。图标会直接出现在最终位置。</string>
+		<key>Snap on instantly when waking</key>
+		<string>唤醒时立即点亮</string>
+		<key>SnowBoard Theme Imported</key>
+		<string>已导入 SnowBoard 主题</string>
+		<key>Some Originals Were Skipped</key>
+		<string>部分原始文件被跳过</string>
+		<key>Some wallpapers couldn't be removed. See the [TENDIES] lines in the log.</key>
+		<string>部分壁纸无法移除。请查看日志中的 [TENDIES] 行。</string>
+		<key>Sort Apps By</key>
+		<string>应用排序方式</string>
+		<key>SpringBoard didn't change it, and the Preferences fallback would need the SpringBoard channel closed while live tweaks use it. Stop them and try again.</key>
+		<string>SpringBoard 未更改该设置，而备用 Preferences 方式需要关闭 SpringBoard 通道，但当前有实时微调在使用它。请先停止这些微调后重试。</string>
+		<key>SpringBoard not reachable; cannot send FastLockX Lite request.</key>
+		<string>无法连接 SpringBoard，无法发送 FastLockX Lite 请求。</string>
+		<key>Stops live SpringBoard sessions and closes local KRW state. The next Run will try recovery first.</key>
+		<string>停止实时 SpringBoard 会话并关闭本地 KRW 状态。下一次 Run 会先尝试恢复。</string>
+		<key>Strict App Mode blocked: Apply Tweaks is still running.</key>
+		<string>严格应用模式被阻止：应用微调仍在运行。</string>
+		<key>Strict App Mode failed: kernel primitives were not acquired. Please try running chain again.</key>
+		<string>严格应用模式失败：未能获取内核原语。请重新运行漏洞利用链。</string>
+		<key>Supervised by </key>
+		<string>受监督组织：</string>
+		<key>Supervised by an organization, not by Penumbra. Penumbra leaves it alone.</key>
+		<string>由其他组织监督，而非 Penumbra。Penumbra 不会改动它。</string>
+		<key>Supervision could not be changed. Check the log.</key>
+		<string>无法更改监督状态。请查看日志。</string>
+		<key>System Item</key>
+		<string>系统项目</string>
+		<key>Tap to calculate</key>
+		<string>点击开始计算</string>
+		<key>Tap to restore kernel r/w (no tweaks re-applied).</key>
+		<string>点击恢复内核读写（不会重新应用微调）。</string>
+		<key>That item is not a photo. Choose an image for the keypad digit.</key>
+		<string>该项目不是图片。请为该键盘数字选择一张图片。</string>
+		<key>The MobileGestalt cache is rewritten. The file as it is now is backed up first, and Restore Original puts the untouched cache back.</key>
+		<string>将重写 MobileGestalt 缓存。会先备份当前文件，「恢复原始」可还原未受改动的缓存。</string>
+		<key>The battery information could not be read. Check the log.</key>
+		<string>无法读取电池信息。请查看日志。</string>
+		<key>The device artwork iOS uses for the screen corners, the Dynamic Island and gestures. Respring to see it.</key>
+		<string>iOS 用于屏幕圆角、灵动岛和手势的设备外观素材。注销重启后可见。</string>
+		<key>The device restarts. Live tweaks stop first; Run Penumbra again after the restart.</key>
+		<string>设备将重启。实时微调会先停止；重启后请再次运行 Penumbra。</string>
+		<key>The file could not be read.</key>
+		<string>无法读取该文件。</string>
+		<key>The file is reloaded as it is on disk.</key>
+		<string>文件将按磁盘上的内容重新加载。</string>
+		<key>The file was changed or replaced since you opened it. Overwrite it with your version, or Revert to load the current one?</key>
+		<string>自你打开以来，该文件已被修改或替换。要用你的版本覆盖，还是还原以加载当前文件？</string>
+		<key>The file was replaced while it was being opened. Nothing was changed; reload and try again.</key>
+		<string>文件在打开过程中被替换。未做任何更改；请重新加载后重试。</string>
+		<key>The live log is empty. Use Penumbra once, then come back to share it.</key>
+		<string>实时日志为空。使用一次 Penumbra 后再回来分享。</string>
+		<key>The loaded plist has no shareable snapshot.</key>
+		<string>已加载的 plist 没有可分享的快照。</string>
+		<key>The model name shown in Settings → General → About.</key>
+		<string>设置 → 通用 → 关于本机中显示的机型名称。</string>
+		<key>The new file is too large for a durable recovery preimage.</key>
+		<string>新文件过大，无法生成持久恢复镜像。</string>
+		<key>The plist is larger than 10 MB.</key>
+		<string>plist 大于 10 MB。</string>
+		<key>The process identity couldn't be verified (it may have exited), so nothing was signalled.</key>
+		<string>无法验证进程身份（它可能已退出），因此未发送任何信号。</string>
+		<key>The remote_objc API</key>
+		<string>remote_objc API</string>
+		<key>The selected item could not be accessed. Try picking from a different location or file provider.</key>
+		<string>无法访问所选项目。请尝试从其他位置或文件提供方选择。</string>
+		<key>Theme Format</key>
+		<string>主题格式</string>
+		<key>Theme Imported</key>
+		<string>已导入主题</string>
+		<key>These services are used by other parts of iOS. Disabling them is more likely to break things or, in the worst case, stop the device from starting. A restore would then install the newest iOS, which Penumbra most likely doesn't support.</key>
+		<string>这些服务被 iOS 的其他部分使用。停用它们更容易导致功能损坏，最坏情况下设备将无法启动。届时只能恢复系统，并会安装最新 iOS，而 Penumbra 很可能不支持。</string>
+		<key>This app is moved into a newly available Dock slot when SBCustomizer is applied.</key>
+		<string>应用「SBCustomizer」时，此应用会被移入新腾出的程序坞位置。</string>
+		<key>This can take a few seconds.</key>
+		<string>这可能需要几秒钟。</string>
+		<key>This folder does not exist.</key>
+		<string>此文件夹不存在。</string>
+		<key>This iOS build doesn't expose alternate icon switching.</key>
+		<string>此 iOS 版本不提供备选图标切换。</string>
+		<key>This version adds pe_v3, a newer exploit method for A18 / M4 devices. It probably causes fewer reboots: it stops early instead of reading memory that is likely to panic the device, and retries cleanly instead.
+
+Switch to pe_v3? You can change this any time in Settings → Launch Options → A18 exploit path.</key>
+		<string>此版本为 A18 / M4 设备新增了 pe_v3 漏洞利用方式。它可能减少重启：不再读取可能触发内核崩溃的内存，而是提前退出并干净地重试。
+
+要切换到 pe_v3 吗？你可随时在 设置 → 启动选项 → A18 漏洞利用路径 中更改。</string>
+		<key>Timed out downloading latest script.</key>
+		<string>下载最新脚本超时。</string>
+		<key>Turn On</key>
+		<string>打开</string>
+		<key>Turning off system daemons changes how iOS starts, at every boot. The services listed here are widely disabled without problems, but that isn't guaranteed for every iOS version and device.
+
+If iOS can't finish starting, Penumbra can't undo the change. Only a restore fixes it: it erases the device unless you have a backup, and it installs the newest iOS, which Penumbra most likely doesn't support.
+
+Back up first, change one thing at a time and restart to check it before the next.</key>
+		<string>停用系统守护进程会改变 iOS 每次启动的方式。此处列出的服务通常可安全停用，但并非对所有 iOS 版本和设备都保证。
+
+如果 iOS 无法完成启动，Penumbra 无法撤销该更改。只有恢复系统才能修复：除非有备份，否则会抹掉设备，并安装最新 iOS，而 Penumbra 很可能不支持。
+
+请先备份，每次只改一项并重启确认后再进行下一项。</string>
+		<key>Two floating app windows, iPad-style</key>
+		<string>两个浮动应用窗口，iPad 风格</string>
+		<key>Underclock the CPU/GPU thermal pressure</key>
+		<string>通过热压力降低 CPU/GPU 频率</string>
+		<key>Use CarPlay while Siri is turned off</key>
+		<string>在 Siri 关闭时使用 CarPlay</string>
+		<key>Use Celsius</key>
+		<string>使用摄氏度</string>
+		<key>Use Nominal</key>
+		<string>使用正常档</string>
+		<key>Use a reverse-DNS identifier such as com.example.app.</key>
+		<string>使用反向域名格式的标识符，例如 com.example.app。</string>
+		<key>Use decimal degrees. Latitude must be between -90 and 90. Longitude must be between -180 and 180. Chinese labels like 北纬/南纬/东经/西经 and full-width punctuation are supported.</key>
+		<string>请使用十进制度数。纬度需在 -90 到 90 之间，经度需在 -180 到 180 之间。支持 北纬/南纬/东经/西经 等中文标注及全角标点。</string>
+		<key>Video Selected</key>
+		<string>已选择视频</string>
+		<key>Video wallpaper for Home and Lock Screen</key>
+		<string>主屏幕与锁屏视频壁纸</string>
+		<key>Wallpapers Installed</key>
+		<string>已安装壁纸</string>
+		<key>Watch Pairing Override</key>
+		<string>手表配对覆盖</string>
+		<key>Watch pairing override was written. Respring before pairing so the system reloads it — until then the old values are still cached and may overwrite it.</key>
+		<string>手表配对覆盖已写入。请在配对前注销重启，以便系统重新加载 — 否则旧值仍在缓存中，可能将其覆盖。</string>
+		<key>Weather --</key>
+		<string>天气 --</string>
+		<key>When one of these apps quits, its App Switcher card is removed.</key>
+		<string>这些应用之一退出时，其应用切换器卡片会被移除。</string>
+		<key>Wiring into Settings</key>
+		<string>接入设置</string>
+		<key>Write scripts, declare parameters, use the RemoteCall API</key>
+		<string>编写脚本、声明参数、使用 RemoteCall API</string>
+		<key>Your dock, folder and Control Center look</key>
+		<string>程序坞、文件夹与控制中心外观</string>
+		<key>Zero Backlight Fade</key>
+		<string>背光淡入淡出归零</string>
+		<key>Zero Wake Animation</key>
+		<string>唤醒动画归零</string>
+		<key>iPad-style Dock with App Library</key>
+		<string>iPad 风格程序坞（含 App 资源库）</string>
+		<key>in use</key>
+		<string>使用中</string>
+		<key>not a dictionary</key>
+		<string>不是字典</string>
+		<key>not applied</key>
+		<string>未应用</string>
+		<key>public kreadbuf failed</key>
+		<string>公共 kreadbuf 失败</string>
+		<key>public kwritebuf failed</key>
+		<string>公共 kwritebuf 失败</string>
+		<key>unknown (needs kernel access)</key>
+		<string>未知（需要内核访问）</string>
+		<key>📦 Open Sources Tab</key>
+		<string>📦 打开软件源标签页</string>
+		<key>Adds configurable text labels around the status bar. Slots can show custom text, date/time formats, and system values such as battery, memory, network speed, uptime, IP address, disk space, thermal state, and traffic counters.
+
+Ported from d1y/cyanide-ios.</key>
+		<string>在状态栏周围添加可配置的文字标签。各位置可显示自定义文字、日期/时间格式，以及电量、内存、网速、运行时间、IP 地址、磁盘空间、热状态和流量统计等系统数值。
+
+移植自 d1y/cyanide-ios。</string>
+		<key>Adds extra padding around the home grid and the dock, and scales icons up or down. Stacks on top of SBCustomizer.
+
+Dial in left/right/top/bottom padding for the home screen, horizontal padding for the dock, and home/dock icon scale in the Settings tab. Defaults match stock (zero padding, 100% scale).
+
+Applied at Run; not persisted across respring.
+
+iOS 18: mutates the SBIconController layout configuration directly (upstream kolbicz path).
+iOS 26: walks the live SBIconListView/SBIconView hierarchy and adjusts frames + iconImageInfo per icon (the iOS 26 layout class is read-only). One-shot at Run on iOS 26 — rotation/page swipe may force iOS 26's auto-layout to re-fit, so re-Run if that happens.</key>
+		<string>为主屏幕网格和程序坞增加额外边距，并可放大或缩小图标。叠加在 SBCustomizer 之上。
+
+可在「设置」标签页中调整主屏幕的左/右/上/下边距、程序坞的水平边距，以及主屏/程序坞图标缩放。默认与系统一致（无边距、100% 缩放）。
+
+在 Run 时应用；注销重启后不保留。
+
+iOS 18：直接修改 SBIconController 布局配置（上游 kolbicz 路径）。
+iOS 26：遍历实时的 SBIconListView/SBIconView 层级，逐个调整 frame 与 iconImageInfo（iOS 26 的布局类为只读）。在 iOS 26 上仅在 Run 时执行一次 — 旋转屏幕或翻页可能触发 iOS 26 自动布局重新适配，如遇此情况请重新 Run。</string>
+		<key>Applies a runtime SpringBoard method patch that makes the app switcher use grid/deck style.
+
+This does not write system files. A respring restores the stock app switcher. If you respring after Hide Home Bar, run App Switcher Grid again because respring resets this live SpringBoard patch.
+
+Ported from d1y/cyanide-ios.</key>
+		<string>应用一项运行时 SpringBoard 方法补丁，让应用切换器使用网格/牌堆样式。
+
+不写入系统文件。注销重启会恢复系统原始的应用切换器。若你在「隐藏主屏幕指示条」之后注销重启，请重新运行应用切换器网格，因为注销重启会重置这项实时 SpringBoard 补丁。
+
+移植自 d1y/cyanide-ios。</string>
+		<key>Apps locked with "Require Face ID" (iOS 18) show their notifications without content, whatever the preview setting says. This lets the normal preview setting apply to them again: Always, When Unlocked or Never, per app or globally. Opening a locked app still asks for Face ID.
+
+The restored setting is saved by iOS and stays after a respring. Turning this off hides the previews of locked apps again. iOS 18 and later.</key>
+		<string>用「需要 Face ID」锁定的应用（iOS 18）无论预览设置为哪项，都只显示不含内容的通知。此功能可让常规预览设置重新对它们生效：始终、解锁时或从不，可按应用或全局设置。打开已锁定的应用仍会要求 Face ID。
+
+恢复后的设置由 iOS 保存，注销重启后仍保留。关闭此功能后，已锁定应用的预览会再次被隐藏。需要 iOS 18 及以上。</string>
+		<key>Bluetooth, Wi-Fi, Location, Email and Message automations always show a "Running your automation" banner, and iOS doesn't list Shortcuts in Settings › Notifications, so it can't be turned off there. This turns Shortcuts' notifications off, as that switch would. The automations still run.
+
+This is a manual tool, not a queued package. Open Controls, then tap Hide Automation Banners; the change is made immediately, with no Run or Apply step. iOS saves it like any notification setting, so it stays after a respring and a reboot. Show Automation Banners turns the notifications back on, and Read Current Status reports which is set.
+
+It also hides Shortcuts' other notifications ("Notify When Run", errors). Run the chain at least once first so kernel access is active.</key>
+		<string>蓝牙、Wi-Fi、定位、邮件和信息自动化总会显示「正在运行自动化」横幅，而 iOS 不在 设置 › 通知 中列出快捷指令，因此无法在那里关闭。此功能会关闭快捷指令的通知，效果等同于该开关。自动化仍会照常运行。
+
+这是手动工具，不是排队软件包。打开「控制项」，点击「隐藏自动化横幅」；更改立即生效，无需 Run 或 Apply。iOS 会像保存其他通知设置一样保存它，因此注销重启和重启后仍保留。点击「显示自动化横幅」可重新开启通知，「读取当前状态」可查看当前设置。
+
+它也会隐藏快捷指令的其他通知（「运行时通知」、错误等）。请先运行漏洞利用链至少一次，使内核访问处于激活状态。</string>
+		<key>Cache Cleaner removes the contents of each app's Library/Caches and tmp folders, plus optional CrashReporter logs. Documents, settings, logins and other app data are not touched. Active apps are checked again before each folder. Detection is best-effort; close apps before cleaning.
+
+What can happen:
+• Apps load slower at first and use data to rebuild their caches.
+• Some apps keep offline content (music, podcasts, maps, game data) in their cache. It has to be downloaded again — check large caches before cleaning.
+• Rarely, an app asks you to sign in again or loses an unsent draft.
+• An app waiting in the background may crash once when you return to it.
+
+Reported sizes are logical file sizes; actual recovered storage can differ. Apps refill their caches as you use them.</key>
+		<string>缓存清理会移除每个应用的 Library/Caches 和 tmp 文件夹内容，以及可选的 CrashReporter 日志。文稿、设置、登录信息和其他应用数据不会被触碰。清理每个文件夹前都会再次确认应用是否处于活动状态。检测为尽力而为；清理前请关闭应用。
+
+可能出现的情况：
+• 应用首次加载会变慢，并消耗流量重建缓存。
+• 部分应用把离线内容（音乐、播客、地图、游戏数据）保存在缓存中。这些内容需要重新下载 — 清理前请检查较大的缓存。
+• 少数情况下，应用会要求重新登录，或丢失未发送的草稿。
+• 后台等待的应用在返回时可能崩溃一次。
+
+显示的体积为逻辑文件大小；实际释放的存储可能不同。应用会在使用中重新填充缓存。</string>
+		<key>Changes the watchOS pairing range saved on this iPhone.
+
+Most people should use watchOS Range 99/23/10/6 in Settings, then apply the override. These are pairing protocol generations, not Apple Watch model numbers. 99 raises the watchOS pairing ceiling. 23 keeps the generation-23 setup protocol accepted. 10 and 6 leave the legacy chip and multi-watch floors at their normal values.
+
+Apple Watch Ultra 3 cannot pair on iOS versions below 26 at this time.
+
+System-file warning: this modifies the local NanoRegistry compatibility-index MobileAsset and saves a .cyanide.bak backup beside the original file. Pairing-asset edits can fail, partially apply, require a respring or reboot to settle, or leave pairing state inconsistent. You apply or remove this override at your own risk.
+
+Respring or reboot after installing or removing the override before trying to pair.</key>
+		<string>更改保存在此 iPhone 上的 watchOS 配对范围。
+
+大多数人应先在「设置」中选择 watchOS 范围 99/23/10/6，然后应用覆盖。这些是配对协议世代，不是 Apple Watch 型号编号。99 会提高 watchOS 配对上限。23 保持第 23 代设置协议兼容。10 和 6 保持旧芯片与多表下限为正常值。
+
+目前 Apple Watch Ultra 3 无法在低于 iOS 26 的版本上配对。
+
+系统文件警告：此操作会修改本地的 NanoRegistry 兼容索引 MobileAsset，并在原文件旁保存 .cyanide.bak 备份。配对资源修改可能失败、部分生效、需要注销重启或重启才能稳定，或导致配对状态不一致。应用或移除本覆盖的风险由你自行承担。
+
+安装或移除覆盖后，请先注销重启或重启，再尝试配对。</string>
+		<key>Customizes the dock icon count and the home screen icon grid (columns and rows). It can move a selected app into a newly available Dock slot, optionally hide icon labels, and apply separate icon capacities to the first and remaining Home Screen pages.
+
+The Watusi WhatsApp duplicate is selected by default for the optional Dock move; enter another app's bundle identifier in Settings to change it.</key>
+		<string>自定义程序坞图标数量和主屏幕图标网格（列数与行数）。可将选定的应用移入新腾出的程序坞位置，可选择隐藏图标名称，还可为第一页与其余主屏幕页分别设置图标容量。
+
+可选的程序坞移动默认选中 Watusi WhatsApp 副本；可在「设置」中输入其他应用的 Bundle ID 以更改。</string>
+		<key>Disables or enables the launchd jobs responsible for over-the-air system updates by editing disabled.plist. State persists across reboots.
+
+System-file warning: this edits /private/var/db/com.apple.xpc.launchd/disabled.plist. Incorrect or partial writes can affect launchd job state across boot. You disable or re-enable OTA updates at your own risk.
+
+This is a manual tool, not a queued package. Open Controls, then tap Disable OTA Updates to block them or Enable OTA Updates to restore them; the change is written immediately, with no Run or Apply step. Read Current Status reports whether the update daemons are currently blocked.
+
+Run the chain at least once first so kernel access is active — Read Current Status will not start it on its own.
+
+Version 1.2 moves the controls into Settings; 1.1 added Read Current Status.</key>
+		<string>通过编辑 disabled.plist 停用或启用负责 OTA 系统更新的 launchd 任务。状态在重启后仍保留。
+
+系统文件警告：这会编辑 /private/var/db/com.apple.xpc.launchd/disabled.plist。错误或部分写入可能影响 launchd 任务在重启后的状态。停用或重新启用 OTA 更新的风险由你自行承担。
+
+这是手动工具，不是排队软件包。打开「控制项」，点击「停用 OTA 更新」以阻止更新，或点击「启用 OTA 更新」以恢复；更改立即写入，无需 Run 或 Apply。点击「读取当前状态」可查看是否已阻止更新守护进程。
+
+请先运行漏洞利用链至少一次，使内核访问处于激活状态 —「读取当前状态」不会自行启动它。
+
+1.2 版将控制项移入设置；1.1 版新增「读取当前状态」。</string>
+		<key>Drives thermalmonitord with synthetic thermal pressure to underclock the CPU and GPU. Useful for cooling-sensitive workloads or extending runtime under load. Effects persist until reboot.
+
+Nominal is the daily-use default. Light, Moderate, and Heavy intentionally underclock the CPU more, so lag and slower app launches mean it is working as intended. Those levels can be too slow for comfortable day-to-day use, especially on older devices.
+
+Pick a level in the Settings tab.</key>
+		<string>以合成热压力驱动 thermalmonitord 来降低 CPU 和 GPU 频率。适用于对温度敏感的工作负载，或在高负载下延长续航。效果持续到重启。
+
+「正常」是日常使用的默认档位。「轻度」「中度」「重度」会刻意进一步降低 CPU 频率，因此出现卡顿或应用启动变慢说明其按预期工作。这些档位日常使用可能过慢，在旧设备上尤其明显。
+
+请在「设置」标签页中选择档位。</string>
+		<key>Extends the lock screen's own dim-then-sleep timer — the short countdown that turns the screen off while you read notifications, separate from Settings &gt; Auto-Lock.
+
+This is a manual tool, not a queued package. Open Controls, set the number of seconds, then tap Apply Lock Screen Duration. It writes the SpringBoard preference SBMinimumLockscreenIdleTime (a global floor applied to every lock-screen idle state, including after Face ID) and offers a respring to apply it. The value persists across respring and reboot. Use Remove to restore stock timing, or Read Current Value to see what is configured.
+
+Mechanism: -[SBIdleTimerDescriptorFactory sanitizeDescriptorForLockscreenDefaults:] floors every lock-screen interval with max(interval, minimumLockscreenIdleTime). Face ID gaze (Attention Aware) can keep the screen on even longer.
+
+Run the chain at least once first so kernel access is active. Takes effect on the next respring.</key>
+		<string>延长锁屏自身的「变暗后休眠」计时器 — 即你查看通知时屏幕熄灭的那段短暂倒计时，与「设置 &gt; 自动锁定」相互独立。
+
+这是手动工具，不是排队软件包。打开「控制项」，设置秒数，然后点击「应用锁屏时长」。它会写入 SpringBoard 偏好 SBMinimumLockscreenIdleTime（作为全局下限应用于每个锁屏空闲状态，包括 Face ID 之后），并提示注销重启以生效。该值在注销重启和重启后仍保留。点击「移除」可恢复原始计时，「读取当前值」可查看当前设置。
+
+机制：-[SBIdleTimerDescriptorFactory sanitizeDescriptorForLockscreenDefaults:] 以 max(interval, minimumLockscreenIdleTime) 为每个锁屏间隔取下限。Face ID 注视（注视感知）会进一步延长亮屏。
+
+请先运行漏洞利用链至少一次，使内核访问处于激活状态。下次注销重启后生效。</string>
+		<key>Imports SnowBoard/IconBundles themes into a local library and applies the selected theme through Penumbra's icon replacement pipeline. Supports the bundled iOS 6 theme and local folder imports.
+
+SnowBoard Lite is the main icon-theme entry point in Penumbra.
+
+Ported from d1y/cyanide-ios.</key>
+		<string>将 SnowBoard/IconBundles 主题导入本地库，并通过 Penumbra 的图标替换流程应用所选主题。支持随附的 iOS 6 主题与本地文件夹导入。
+
+SnowBoard Lite 是 Penumbra 中图标主题的主要入口。
+
+移植自 d1y/cyanide-ios。</string>
+		<key>Installs an overlay window in SpringBoard that shows live battery temperature and free RAM next to the system status bar. Refresh timing is adjustable so you can trade live updates for battery life.
+
+Configure units, visible metrics, and refresh speed in the Settings tab.</key>
+		<string>在 SpringBoard 中安装一个浮层窗口，在系统状态栏旁实时显示电池温度与空闲内存。刷新间隔可调，以便在实时性与续航间取舍。
+
+可在「设置」标签页中配置单位、显示指标与刷新速度。</string>
+		<key>Overrides _UIAnimationDragCoefficient in SpringBoard to make all UIKit spring animations faster or slower.
+
+Set the coefficient in the Drag Coefficient settings panel. 50% = 0.50× (2× faster), 25% = 0.25× (4× faster), 100% = stock.
+
+Imported from kolbicz/DarkSword-Tweaks.</key>
+		<string>覆盖 SpringBoard 中的 _UIAnimationDragCoefficient，使所有 UIKit 弹簧动画变快或变慢。
+
+在「拖动系数」设置面板中设置系数。50% = 0.50×（快 2 倍），25% = 0.25×（快 4 倍），100% = 系统原始值。
+
+导入自 kolbicz/DarkSword-Tweaks。</string>
+		<key>RemoteCall-only port of the usable FastLockX primitives recovered from the iOS 15 tweak by Artem Kasper.
+
+Credits: original FastLockX by Artem Kasper; Penumbra FastLockX Lite port by zeroxjf.
+
+It can pulse SpringBoard's biometric retry path, ask the iOS 26 biometric coordinator to start a Mesa/Face ID unlock, and send the original Lock Screen unlock request as a fallback. Installing it through Apply Tweaks keeps those retry/unlock requests armed with SpringBoard timers so pickup-to-unlock can work after Penumbra closes. The pulse loop pauses again after unlock.
+
+Use Disable, Clean Up, or a respring to stop the timers.</key>
+		<string>纯 RemoteCall 移植的可用 FastLockX 原语，来源于 Artem Kasper 的 iOS 15 微调。
+
+致谢：原始 FastLockX 由 Artem Kasper 编写；Penumbra 的 FastLockX Lite 移植由 zeroxjf 完成。
+
+它可以触发 SpringBoard 的生物识别重试路径，请求 iOS 26 生物识别协调器发起 Mesa/Face ID 解锁，并在兜底时发送原始的锁屏解锁请求。通过「应用微调」安装后，这些重试/解锁请求会由 SpringBoard 定时器保持，使 Penumbra 关闭后拿起解锁仍可生效。解锁后脉冲循环会再次暂停。
+
+使用「停用」「清理」或注销重启可停止这些定时器。</string>
+		<key>Replaces the CallServices StartDisclosureWithTone and StopDisclosure audio files with Penumbra's bundled silent payloads.
+
+Credits: YangJiiii (@duongduong0908) for the EnsWilde and Disable Call Recording BookRestore reference tools. @Little_34306 is credited by the original projects for the Disable Call Recording concept. Penumbra port, KRW-backed implementation, and generated replacement silent audio assets by zeroxjf.
+
+System-file warning: this modifies files under /var/mobile/Library/CallServices/Greetings/default. Penumbra backs up the first originals into its app container, but system file replacement can fail, partially apply, or require a respring/reboot to settle.
+
+Legal note: call-recording disclosure sounds may exist to satisfy consent, notification, or privacy-law requirements in some places. You are responsible for understanding and following the laws that apply to you.
+
+This port does not use the old Books/BookRestore/sparserestore path. Penumbra runs KRW, unlocks local /private/var write access, then writes directly to the CallServices files.
+
+Use Restore Original Sounds to write Penumbra's backups back when present. You apply or restore this tweak at your own risk.</key>
+		<string>用 Penumbra 随附的静音资源替换 CallServices 的 StartDisclosureWithTone 与 StopDisclosure 音频文件。
+
+致谢：YangJiiii (@duongduong0908) 提供了 EnsWilde 与 Disable Call Recording BookRestore 参考工具；@Little_34306 在原项目中被归为 Disable Call Recording 概念的贡献者。Penumbra 移植、基于 KRW 的实现以及生成的替换静音音频资源由 zeroxjf 完成。
+
+系统文件警告：此操作会修改 /var/mobile/Library/CallServices/Greetings/default 下的文件。Penumbra 会把最初的原始文件备份到应用容器中，但系统文件替换仍可能失败、部分生效，或需要注销重启/重启才能稳定。
+
+法律提示：在某些地区，通话录音提示音可能是为了满足告知、同意或隐私法律要求而存在。你有责任了解并遵守适用于你的法律。
+
+此移植不使用旧的 Books/BookRestore/sparserestore 路径。Penumbra 运行 KRW，解锁本地 /private/var 写权限，然后直接写入 CallServices 文件。
+
+点击「恢复原始声音」可在备份存在时写回 Penumbra 的备份。应用或恢复本微调的风险由你自行承担。</string>
+		<key>Run two apps as floating, resizable windows on top of SpringBoard.
+
+Based on Dynamic Stage by tomt000 — the original Stage Manager-for-iPhone tweak. Dynamic Stage Lite is an independent, RemoteCall-only re-implementation of the split-view + scene-hosting design; no original tweak code or assets are reused. Go check out tomt000's full version on Havoc.
+
+How to use:
+• Tap the dot in the bottom-right corner of the screen to open the picker.
+• Tap two apps to launch them side-by-side.
+• Drag the top bar to move; drag any corner to resize.
+• X in the top-left of a window closes it.
+• Gear in the picker tray jumps back to Penumbra settings.
+
+First Run is slow. The picker has to enumerate every installed app over RemoteCall and build a tile per app — expect 1-2 minutes on a fresh install. Re-Runs reuse the cache and are fast.
+
+Rough edges:
+• Touch routing into hosted apps isn't wired — windows are for viewing/switching, not scrolling or typing.
+• Auto-close on full-screen launch is not yet hooked up; close manually with the X.
+• Gestures may stutter while the App Library is still filling in.</key>
+		<string>在 SpringBoard 之上以可调整大小的浮动窗口同时运行两个应用。
+
+基于 tomt000 的 Dynamic Stage — 最早的 iPhone 版 Stage Manager 微调。Dynamic Stage Lite 是对分屏 + 场景托管设计的独立、纯 RemoteCall 再实现；未复用原微调的代码或资源。欢迎到 Havoc 支持 tomt000 的完整版。
+
+使用方法：
+• 点击屏幕右下角的圆点打开选择器。
+• 点选两个应用，让它们并排启动。
+• 拖动顶部栏可移动窗口；拖动任意角落可调整大小。
+• 窗口左上角的 X 可关闭窗口。
+• 选择器托盘的齿轮可跳回 Penumbra 设置。
+
+首次 Run 较慢。选择器需要通过 RemoteCall 枚举所有已安装应用并为每个应用生成一个图块 — 全新安装时预计需要 1-2 分钟。再次 Run 会复用缓存，速度很快。
+
+已知不足：
+• 尚未实现向托管应用转发触控 — 窗口仅用于查看/切换，不能滚动或输入。
+• 全屏启动时的自动关闭尚未接入；请用 X 手动关闭。
+• App 资源库仍在填充时，手势可能卡顿。</string>
+		<key>Select a local JavaScript file from Files, configure any declared parameters, and run it through Penumbra's SpringBoard RemoteCall bridge.
+
+Only run scripts you trust. JavaScript tweaks can send private SpringBoard messages and destabilize the device if the script is buggy.</key>
+		<string>从「文件」中选择本地 JavaScript 文件，配置其声明的参数，并通过 Penumbra 的 SpringBoard RemoteCall 桥运行。
+
+仅运行你信任的脚本。JavaScript 微调可以发送 SpringBoard 私有消息，脚本有缺陷时可能使设备不稳定。</string>
+		<key>Silencing call-recording disclosure sounds may violate consent, notice, or privacy laws where you live or where the call participants are located. Only use this where you have permission and understand the rules that apply to you.
+
+Penumbra modifies CallServices system files and keeps a backup when possible. You can restore the original sounds from this package.</key>
+		<string>对通话录音提示音静音可能违反你所在地区或通话参与者所在地区的告知、同意或隐私法律。仅在你已获得许可并了解适用规则的情况下使用。
+
+Penumbra 会修改 CallServices 系统文件，并在可能时保留备份。你可以从本软件包恢复原始声音。</string>
+		<key>Spoofs the device's GPS location via Apple's CLSimulationManager. Requires Apple Maps installed and set up — Maps is the RemoteCall host process that drives the simulation.
+
+This is a manual tool, not an installable package. Open Controls, choose a target, then use Simulate Current Target or Restore Real Location. Each run opens the activity log and marks completion when the request returns. Reset may take a few minutes and may require a reboot plus extra wait time.
+
+Settings exposes the current target plus altitude and accuracy. v1 is static-point only; route playback and alternate daemon hosts are next.
+
+Not all apps respect the simulated location. Apps that use their own location validation or additional signals may ignore it.
+
+Credits: kolbicz provided the GPS spoofer RemoteCall/CLSimulationManager prototype this is based on. ezzuldinSt's LSpoof provided the app-side CLLocationManager spoofing, picker, bookmarks, and route-simulation reference.
+
+System-behavior warning: simulated locations can affect more than maps. Features tied to location, including time zone, date/time behavior, weather, automation, reminders, and service checks, may behave unexpectedly. Only use this if you know what you're doing.
+
+Legal and service-use note: simulated locations may violate app terms, platform rules, game rules, ride-share or delivery policies, or local law depending on how they are used. Use only where you have permission. You are responsible for your use and apply or restore this tweak at your own risk.</key>
+		<string>通过 Apple 的 CLSimulationManager 伪造设备 GPS 位置。需要安装并设置好「地图」 — 地图是驱动模拟的 RemoteCall 宿主进程。
+
+这是手动工具，不是可安装的软件包。打开「控制项」，选择目标，然后使用「模拟当前目标」或「恢复真实位置」。每次运行都会打开活动日志，并在请求返回时标记完成。重置可能需要几分钟，并可能需要重启后再多等一段时间。
+
+「设置」会显示当前目标以及海拔和精度。v1 仅支持静态位置；路线回放与备用守护进程宿主将在后续加入。
+
+并非所有应用都遵循模拟位置。使用自身位置校验或其他信号的应用可能会忽略它。
+
+致谢：kolbicz 提供了本功能所基于的 GPS 伪造 RemoteCall/CLSimulationManager 原型。ezzuldinSt 的 LSpoof 提供了应用侧 CLLocationManager 伪造、选择器、书签与路线模拟的参考。
+
+系统行为警告：模拟位置的影响不止于地图。与位置相关的功能，包括时区、日期/时间行为、天气、自动化、提醒和服务检查，都可能表现异常。仅在了解后果的情况下使用。
+
+法律与服务使用提示：模拟位置可能违反应用条款、平台规则、游戏规则、网约车或外卖政策或当地法律，具体取决于使用方式。仅在你有权限的地方使用。使用本微调或恢复其状态的风险由你自行承担。</string>
+		<key>Turns the Dock into SpringBoard's own iPad-style Dock, including the App Library button, for the current SpringBoard session.
+
+Writes no system files. Turning it off brings the stock Dock back; so does a respring. Works together with Disable App Library: the App Library is then only in the Dock.
+
+Ported from hxhlb/cyanide.</key>
+		<string>在当前 SpringBoard 会话中，将程序坞变为 SpringBoard 自带的 iPad 风格程序坞（含 App 资源库按钮）。
+
+不写入系统文件。关闭后会恢复原始程序坞；注销重启也会恢复。可与「停用 App 资源库」配合：此时 App 资源库只保留在程序坞中。
+
+移植自 hxhlb/cyanide。</string>
+		<key>When one of the apps you choose quits, SpringBoard removes its App Switcher card, as if you had swiped it away. It works for any app: the card goes as soon as the app's process ends, whether it quits on its own, crashes or is closed by iOS. Apps that are only in the background keep their card.
+
+Useful for apps that open another app and quit, for example a push receiver that opens a chat, which otherwise leave an empty card behind after every use.
+
+Choose the apps in the tweak's settings. Applied in memory: a respring undoes it until the next Penumbra run.</key>
+		<string>你选择的任一应用退出时，SpringBoard 会移除它的应用切换器卡片，就像你手动划掉一样。对任何应用都有效：只要应用进程结束，无论是自行退出、崩溃还是被 iOS 关闭，卡片都会消失。仅处于后台的应用会保留卡片。
+
+适用于打开另一个应用后即退出的应用，例如打开聊天的推送接收器，否则它每次使用后都会留下一个空卡片。
+
+在微调的设置中选择应用。仅在内存中生效：注销重启会撤销它，直到下一次 Run Penumbra。</string>
+		<key>Zeros the first page of /System/Library/PrivateFrameworks/MaterialKit.framework/Assets.car using Penumbra's stable file-page zero path, which hides the bottom home indicator after SpringBoard reloads assets.
+
+Run Hide Home Bar by itself, then respring so SpringBoard refreshes the asset cache. To bring the home indicator back, choose Restore Home Bar and respring again. Other live SpringBoard tweaks, such as App Switcher Grid, should be applied in a separate run after the respring.
+
+Credits: C4ndyF1sh/ZeroCalories for the Home Bar target and jailbreakdotparty/dirtyZero for the original page-zeroing idea. Penumbra port by zeroxjf.</key>
+		<string>使用 Penumbra 稳定的文件页清零路径，将 /System/Library/PrivateFrameworks/MaterialKit.framework/Assets.car 的第一页清零，从而在 SpringBoard 重新加载资源后隐藏底部的主屏幕指示条。
+
+请单独运行「隐藏主屏幕指示条」，然后注销重启，让 SpringBoard 刷新资源缓存。若要恢复主屏幕指示条，请选择「恢复主屏幕指示条」并再次注销重启。其他实时 SpringBoard 微调（例如应用切换器网格）应在注销重启后单独运行应用。
+
+致谢：C4ndyF1sh/ZeroCalories 提供了主屏幕指示条目标，jailbreakdotparty/dirtyZero 提供了最初的页清零思路。Penumbra 移植由 zeroxjf 完成。</string>
+		<key>A18/M4 only. Pins physical memory so the page after each search mapping is more often ours and valid, lowering the aperture-panic rate. Off uses standard geometry (no pin). Dynamic sizes the pin to live jetsam headroom (75%), adapting per device to avoid the jetsam kill a fixed size can cause. 3 GB is the fixed 1.5.5 size. Effective on the next fresh chain run.</key>
+		<string>仅限 A18/M4。固定物理内存，使每次搜索映射之后的页面更常属于我们且有效，从而降低孔径 panic 的概率。关闭则使用标准几何（不固定）。动态模式按实时 jetsam 余量（75%）调整固定大小，按设备自适应，避免固定大小可能导致的 jetsam 强杀。3 GB 为 1.5.5 的固定值。在下一次全新漏洞利用链运行后生效。</string>
+		<key>Make a dictionary plist. Each key is a bundle ID. Each value is raw PNG data. Penumbra imports the plist and copies it into Documents/Themes.</key>
+		<string>制作一个字典 plist：每个键是一个应用包 ID，每个值是原始 PNG 数据。Penumbra 会导入该 plist 并复制到 Documents/Themes。</string>
+		<key>Penumbra waits after each remote call so SpringBoard can settle. Compatible waits 50 ms, Fast 5 ms, Fastest only after calls that leave work running. Most of a tweak's apply time is this wait — Double Tap to Lock spends about 13 waits per Home Screen page. Drop to Fast first; if tweaks still apply correctly, try Fastest. Go back to Compatible if anything misbehaves.</key>
+		<string>Penumbra 在每次远程调用后等待 SpringBoard 稳定。兼容模式等待 50 ms，快速 5 ms，最快仅在会留下后台工作的调用后等待。微调应用耗时的大部分就是这段等待 — 双击锁定每页主屏幕约需 13 次等待。可先降到「快速」；如果微调仍能正确应用，再试「最快」。若出现异常，请回到「兼容」。</string>
+		<key>A RemoteCall session is the bridge. From inside one you send Objective-C messages, read and write memory, and call C symbols in the target process.</key>
+		<string>RemoteCall 会话就是桥梁。在会话内，你可以向目标进程发送 Objective-C 消息、读写内存、调用 C 符号。</string>
+		<key>A complete RemoteCall-only tweak: paints an 80×80 red square on a SpringBoard window.</key>
+		<string>一个完整的纯 RemoteCall 微调：在 SpringBoard 窗口上绘制 80×80 的红色方块。</string>
+		<key>Build with ./scripts/build.sh — the IPA is packaged under build/. Sideload, test on device, attach Log-tab output to your PR.</key>
+		<string>用 ./scripts/build.sh 构建 — IPA 会打包在 build/ 下。侧载并在真机上测试，在 PR 中附上「日志」标签页的输出。</string>
+		<key>Drop both files in Cyanide/tweaks/. The Xcode project uses PBXFileSystemSynchronizedRootGroup, so new files are picked up automatically — no pbxproj edits needed.</key>
+		<string>把两个文件放进 Cyanide/tweaks/。Xcode 工程使用 PBXFileSystemSynchronizedRootGroup，新文件会被自动纳入 — 无需修改 pbxproj。</string>
+		<key>Every apply checks g_springboard_rc_ready inside @synchronized(settings_rc_lock()). settings_mark_tweak_applied() keeps package state honest. forget_remote_state() runs on respring and abandon.</key>
+		<string>每次应用都会在 @synchronized(settings_rc_lock()) 内检查 g_springboard_rc_ready。settings_mark_tweak_applied() 保证软件包状态准确。forget_remote_state() 在注销重启和中止时运行。</string>
+		<key>Idempotent on reapply, undoes itself on stop, drops cached pointers on respawn.</key>
+		<string>重复应用结果一致，停止时自动撤销，进程重启后丢弃缓存的指针。</string>
+		<key>Import remote_objc.h and ../TaskRop/RemoteCall.h. Helpers assume an active session — don't call init_remote_call yourself unless you need a private channel.</key>
+		<string>导入 remote_objc.h 与 ../TaskRop/RemoteCall.h。辅助函数假定会话已激活 — 除非需要独立通道，否则不要自行调用 init_remote_call。</string>
+		<key>Mirror an existing kSettings…Enabled path — search kSettingsStatBarEnabled or kSettingsAxonLiteEnabled for a complete template covering defaults, rows, package state, Run, live apply, stop, and cleanup.</key>
+		<string>照搬现有的 kSettings…Enabled 路径 — 搜索 kSettingsStatBarEnabled 或 kSettingsAxonLiteEnabled，可找到涵盖 defaults、行、软件包状态、Run、实时应用、停止与清理的完整模板。</string>
+		<key>Penumbra tweaks are app-side drivers. No SpringBoard dylibs, no Substrate hooks, no swizzled methods. The app reaches into the target from outside.</key>
+		<string>Penumbra 微调是应用侧的驱动器。没有 SpringBoard dylib、没有 Substrate hook、没有 swizzle 方法。应用从外部接入目标进程。</string>
+		<key>Ports work when the effect is a finite mutation — set this property, call this controller method, add this view, hold this assertion, or refresh on a timer.</key>
+		<string>当效果是有限次变更时移植是可行的 — 设置某个属性、调用某个控制器方法、添加某个视图、保持某个断言，或按时刷新。</string>
+		<key>Read sbcustomizer.m, statbar.m, and axonlite.m in Cyanide/tweaks/ for shipped patterns at increasing complexity.</key>
+		<string>阅读 Cyanide/tweaks/ 中的 sbcustomizer.m、statbar.m 和 axonlite.m，了解复杂度递增的现成范例。</string>
+		<key>RemoteCall isn't a hook framework. You can't intercept a method or replace a C function in place.</key>
+		<string>RemoteCall 不是 hook 框架。你无法拦截方法，也无法原地替换 C 函数。</string>
+		<key>Settings holds the SpringBoard channel during Apply Tweaks. Your code runs inside it under settings_rc_lock(), via three entrypoints: apply_in_session, optional stop_in_session, and forget_remote_state.</key>
+		<string>「应用微调」期间由 Settings 持有 SpringBoard 通道。你的代码在 settings_rc_lock() 下、通过三个入口在其中运行：apply_in_session、可选的 stop_in_session 与 forget_remote_state。</string>
+		<key>SettingsViewController.m is the orchestrator. Add five things: a defaults key, a switch row, a Run-path apply, a live-apply branch, and forget_remote_state in cleanup.</key>
+		<string>SettingsViewController.m 是总控。要添加五处：defaults 键、开关行、Run 路径的应用调用、实时应用分支，以及清理中的 forget_remote_state。</string>
+		<key>Shipped templates: sbcustomizer (dock layout), darksword_tweaks (SpringBoard state toggles), powercuff (thermalmonitord one-shot), statbar (overlay window), axonlite (cached NC state).</key>
+		<string>随附模板：sbcustomizer（程序坞布局）、darksword_tweaks（SpringBoard 状态开关）、powercuff（thermalmonitord 一次性写入）、statbar（浮层窗口）、axonlite（缓存的通知中心状态）。</string>
+		<key>Targeting another process? Open a separate session with init_remote_call(name, false), do the work, destroy_remote_call before switching back. Powercuff does this for thermalmonitord.</key>
+		<string>要操作其他进程？用 init_remote_call(name, false) 打开独立会话，完成后在切回前调用 destroy_remote_call。Powercuff 对 thermalmonitord 就是这样做的。</string>
+		<key>_main variants dispatch to the target main thread (use them for UIKit). _raw passes non-pointer arguments by value. r_msg2_main_struct_ret copies struct returns such as CGRect.</key>
+		<string>_main 变体在目标主线程执行（用于 UIKit）。_raw 按值传递非指针参数。r_msg2_main_struct_ret 用于带结构体返回值（如 CGRect）的调用。</string>
+		<key>Make a folder containing PNG files named by app bundle ID:
+com.apple.mobilesafari.png
+com.apple.MobileSMS.png
+com.apple.mobiletimer.png</key>
+		<string>创建一个以应用包 ID 命名的 PNG 文件文件夹：
+com.apple.mobilesafari.png
+com.apple.MobileSMS.png
+com.apple.mobiletimer.png</string>
+		<key>Build JavaScript Tweaks</key>
+		<string>构建 JavaScript 微调</string>
+		<key>Writing a Tweak</key>
+		<string>编写微调</string>
+		<key>Parameter Declaration</key>
+		<string>参数声明</string>
+		<key>RemoteCall API</key>
+		<string>RemoteCall API</string>
+		<key>Reading Parameters (QuickLoader)</key>
+		<string>读取参数（QuickLoader）</string>
+		<key>Color Allocation Example</key>
+		<string>颜色分配示例</string>
+		<key>Repository JSON Format</key>
+		<string>仓库 JSON 格式</string>
+		<key>Required Fields</key>
+		<string>必填字段</string>
+		<key>Optional Fields</key>
+		<string>可选字段</string>
+		<key>Hosting with GitHub Pages</key>
+		<string>在 GitHub Pages 上托管</string>
+		<key>Updating Tweaks</key>
+		<string>更新微调</string>
+		<key>Multiple Tweaks</key>
+		<string>多个微调</string>
 	</dict>
 </dict>
 </plist>
