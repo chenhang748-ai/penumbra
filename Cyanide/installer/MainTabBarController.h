@@ -11,10 +11,6 @@
 NS_ASSUME_NONNULL_BEGIN
 
 @interface MainTabBarController : UITabBarController
-// Penumbra: set when this tab UI is shown as the legacy toolbox inside another
-// presenter (the SwiftUI toolbox). When non-nil, each tab's navigation bar
-// gets a close button that calls this block.
-@property (nonatomic, copy, nullable) void (^onCloseToolbox)(void);
 - (void)showRefreshBanner;
 // Suppresses/restores the queue popup bar (used by pushed full-screen views
 // such as the Process Viewer so the banner doesn't float above them).

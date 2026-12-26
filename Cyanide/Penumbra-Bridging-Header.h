@@ -1,7 +1,7 @@
 //
 //  Penumbra-Bridging-Header.h
-//  Exposes the Objective-C semi-jailbreak manager to the SwiftUI panel.
+//  Swift <-> Objective-C bridging header for the app target.
 //
-
-#import "Penumbra/PenumbraManager.h"
-#import "Penumbra/PenumbraToolboxBridge.h"
+//  No app-target Swift file needs Objective-C symbols right now, so it stays
+//  empty; the build setting still points here.
+//

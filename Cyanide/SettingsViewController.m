@@ -17816,7 +17816,7 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
 }
 
 // "Classic" alternate icon is registered in Info.plist with CFBundleIconFiles
-// pointing to Cyanide-Classic@{2,3}x.png at the bundle root. Modern is the
+// pointing to Penumbra-Classic@{2,3}x.png at the bundle root. Modern is the
 // asset-catalog primary, selected by passing nil to setAlternateIconName:.
 + (UIImage *)appIconPreviewForStyle:(NSString *)style
 {

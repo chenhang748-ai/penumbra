@@ -76,47 +76,6 @@ static NSString * const kSourcesLastRefreshKey = @"RepoTweaksLastRefreshTimestam
                                                              selector:@selector(refreshSourcesIfNeeded)
                                                              userInfo:nil
                                                               repeats:YES];
-    [self installToolboxCloseButtonIfNeeded];
-}
-
-#pragma mark - Legacy toolbox close
-
-- (void)setOnCloseToolbox:(void (^)(void))onCloseToolbox
-{
-    _onCloseToolbox = [onCloseToolbox copy];
-    [self installToolboxCloseButtonIfNeeded];
-}
-
-- (void)toolboxCloseTapped
-{
-    if (self.onCloseToolbox) self.onCloseToolbox();
-}
-
-// Each tab has its own navigation controller, so the close button goes on the
-// root screen of every one of them; pushed screens keep the normal Back button
-// and return to the tab root where the close button still lives.
-- (void)installToolboxCloseButtonIfNeeded
-{
-    if (!self.onCloseToolbox) return;
-    static const NSInteger kToolboxCloseButtonTag = 0xC105E;
-    for (UIViewController *vc in self.viewControllers) {
-        if (![vc isKindOfClass:UINavigationController.class]) continue;
-        UIViewController *root = ((UINavigationController *)vc).viewControllers.firstObject;
-        if (!root) continue;
-        UIBarButtonItem *left = root.navigationItem.leftBarButtonItem;
-        UIBarButtonItem *right = root.navigationItem.rightBarButtonItem;
-        if (left.tag == kToolboxCloseButtonTag || right.tag == kToolboxCloseButtonTag) continue;
-        UIBarButtonItem *close =
-            [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemDone
-                                                          target:self
-                                                          action:@selector(toolboxCloseTapped)];
-        close.tag = kToolboxCloseButtonTag;
-        close.accessibilityLabel = @"Close toolbox";
-        // Some root screens (Settings, …) already use the left slot; take the
-        // right one there so the toolbox can always be dismissed.
-        if (!left) root.navigationItem.leftBarButtonItem = close;
-        else if (!right) root.navigationItem.rightBarButtonItem = close;
-    }
 }
 
 // Wrap a root view controller in a nav controller the SAME way for every tab, so
@@ -266,7 +225,6 @@ static NSString * const kSourcesLastRefreshKey = @"RepoTweaksLastRefreshTimestam
 {
     [super setViewControllers:viewControllers animated:animated];
     [self refreshChildInsetsAnimated:NO];
-    [self installToolboxCloseButtonIfNeeded];
 }
 
 #pragma mark - Popup inset propagation

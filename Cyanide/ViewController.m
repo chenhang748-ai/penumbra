@@ -6,7 +6,6 @@
 //
 
 #import "ViewController.h"
-#import "Penumbra/PenumbraManager.h"
 #import "LogTextView.h"
 #import "SettingsViewController.h"
 #import "kexploit/kexploit_opa334.h"
@@ -28,10 +27,6 @@
 
 #import <sys/mount.h>
 
-/// SwiftUI home panel (Cyanide/Penumbra/PenumbraHome.swift)
-@interface PenumbraHomeHost : NSObject
-+ (UIViewController *)makeViewController;
-@end
 #import <sys/stat.h>
 #import <copyfile.h>
 #import <dlfcn.h>
@@ -228,13 +223,6 @@ int escape_sbx_demo3(void) {
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-
-    // Penumbra: present the semi-jailbreak control panel on launch.
-    dispatch_async(dispatch_get_main_queue(), ^{
-        UIViewController *panel = [PenumbraHomeHost makeViewController];
-        panel.modalPresentationStyle = UIModalPresentationFullScreen;
-        [self presentViewController:panel animated:NO completion:nil];
-    });
 
     return;
     // Do any additional setup after loading the view.

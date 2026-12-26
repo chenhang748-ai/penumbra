@@ -14,13 +14,7 @@
 #import "installer/InstallProgressViewController.h"
 #import "FileBrowserViewController.h"
 #import "Localization/CyanideLanguage.h"
-#import "Penumbra/PenumbraToolboxBridge.h"
 #import "TaskRop/Exception.h"   // round 30: excport lifecycle gate (early close)
-
-/// SwiftUI home panel (Cyanide/Penumbra/PenumbraHome.swift)
-@interface PenumbraHomeHost : NSObject
-+ (UIViewController *)makeViewController;
-@end
 
 // Did this request launch Cyanide? "A scene already exists" is not the test:
 // a Control Center toggle or Shortcuts action (openAppWhenRun) launches the
@@ -143,8 +137,6 @@ static BOOL scene_request_launched_app(void)
 
 @interface SceneDelegate ()
 @property (nonatomic, assign) BOOL didSelectInitialTab;
-// Penumbra: the storyboard tab UI, kept alive as the toolbox.
-@property (nonatomic, strong) UIViewController *penumbraLegacyRoot;
 // A shortcut URL waiting for the scene to become active: kernel access is
 // gated off until then (excport gate), so actions can't run any earlier.
 @property (nonatomic, strong) NSURL *pendingActionURL;
@@ -254,15 +246,6 @@ static CYLocationRequestCompletion g_scene_intent_completion = nil;
     g_scene_intent_completion = nil;
     [self coverEarlyForURL:self.pendingActionURL];
 
-    // Penumbra: the SwiftUI home panel is the root. The storyboard tab UI is
-    // kept aside (and handed to the toolbox bridge) for the "Advanced
-    // (compatibility)" entry until its screens are rebuilt in SwiftUI.
-    UIViewController *tabRoot = self.window.rootViewController;
-    if (tabRoot && [tabRoot isKindOfClass:UITabBarController.class]) {
-        self.penumbraLegacyRoot = tabRoot;
-        [PenumbraToolboxBridge setLegacyRootViewController:tabRoot];
-        self.window.rootViewController = [PenumbraHomeHost makeViewController];
-    }
     cyanide_launch_trace("scene willConnect: exit");
 }
 
@@ -1164,9 +1147,7 @@ static const double kQuietMinPhase = 0.35;   // a phase stays readable at least 
 
 - (void)selectInitialTabIfNeeded {
     if (self.didSelectInitialTab) return;
-    // Penumbra: the window root is the SwiftUI home panel; the storyboard tab
-    // UI lives in penumbraLegacyRoot (the legacy toolbox).
-    UITabBarController *tab = (UITabBarController *)self.penumbraLegacyRoot;
+    UITabBarController *tab = (UITabBarController *)self.window.rootViewController;
     if (![tab isKindOfClass:UITabBarController.class] || tab.viewControllers.count == 0) return;
     self.didSelectInitialTab = YES;
     tab.selectedIndex = 0; // Home tab (tab 0)
