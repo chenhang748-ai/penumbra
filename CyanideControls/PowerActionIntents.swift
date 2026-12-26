@@ -15,7 +15,7 @@ import AppIntents
 
 struct RespringIntent: AppIntent {
     static let title: LocalizedStringResource = "Respring"
-    static let description = IntentDescription("Opens Cyanide to restart SpringBoard. Live tweaks stop first.")
+    static let description = IntentDescription("Opens Penumbra to restart SpringBoard. Live tweaks stop first.")
     static let openAppWhenRun: Bool = true
 
     init() {}
@@ -30,7 +30,7 @@ struct RespringIntent: AppIntent {
 
 struct RebootIntent: AppIntent {
     static let title: LocalizedStringResource = "Reboot"
-    static let description = IntentDescription("Opens Cyanide to reboot the device. Needs kernel access from an earlier Cyanide run.")
+    static let description = IntentDescription("Opens Penumbra to reboot the device. Needs kernel access from an earlier Penumbra run.")
     static let openAppWhenRun: Bool = true
 
     init() {}
@@ -49,7 +49,7 @@ struct RebootIntent: AppIntent {
 // Cyanide, and kernel access from an earlier run must be live or parked.
 struct UnlockCarPlayIntent: AppIntent {
     static let title: LocalizedStringResource = "CarPlay without Siri"
-    static let description = IntentDescription("Opens Cyanide to let CarPlay start while Siri is off, for the current connection.")
+    static let description = IntentDescription("Opens Penumbra to let CarPlay start while Siri is off, for the current connection.")
     static let openAppWhenRun: Bool = true
 
     init() {}

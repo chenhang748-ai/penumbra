@@ -56,7 +56,7 @@ SilentAutomationsResult silentautomations_set_in_session(bool hide)
     }
     if (!r_responds(server, "setSectionInfo:forSectionID:") ||
         !r_responds(infoCls, "defaultSectionInfoForType:")) {
-        log_user("[SILENTAUTO] This iOS lacks the notification-settings methods Cyanide uses. Nothing was changed.\n");
+        log_user("[SILENTAUTO] This iOS lacks the notification-settings methods Penumbra uses. Nothing was changed.\n");
         return SilentAutomationsUnsupported;
     }
 

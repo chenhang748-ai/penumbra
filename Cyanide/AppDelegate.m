@@ -104,7 +104,7 @@ static dispatch_source_t g_sigterm_source;
     // wrote it (a stale install once produced a "new build" panic report from
     // the previous binary). log_user bypasses the verbose gate — verbose is
     // only enabled after this — and mirrors straight into live.log.
-    log_user("[BUILD] Cyanide %s (%s) built %s (round54)\n",
+    log_user("[BUILD] Penumbra %s (%s) built %s (round54)\n",
              shortVer.UTF8String, build.UTF8String, cyanide_build_stamp());
 }
 

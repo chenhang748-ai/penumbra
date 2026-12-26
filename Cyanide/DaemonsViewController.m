@@ -236,8 +236,8 @@ static void daemons_invalidate_snapshot(NSDictionary * __strong *disabled,
         alertControllerWithTitle:@"Disabling Daemons Can Brick Your Device"
                          message:@"Turning off system daemons changes how iOS starts, at every boot. The services listed here are "
                                  @"widely disabled without problems, but that isn't guaranteed for every iOS version and device.\n\n"
-                                 @"If iOS can't finish starting, Cyanide can't undo the change. Only a restore fixes it: it "
-                                 @"erases the device unless you have a backup, and it installs the newest iOS, which Cyanide "
+                                 @"If iOS can't finish starting, Penumbra can't undo the change. Only a restore fixes it: it "
+                                 @"erases the device unless you have a backup, and it installs the newest iOS, which Penumbra "
                                  @"most likely doesn't support.\n\n"
                                  @"Back up first, change one thing at a time and restart to check it before the next."
                   preferredStyle:UIAlertControllerStyleAlert];
@@ -545,7 +545,7 @@ static void daemons_invalidate_snapshot(NSDictionary * __strong *disabled,
                @"save and restart.";
     return @"Services other parts of iOS rely on. Disabling them is more likely to cause problems.\n\n"
            @"⚠️ Disabling system daemons is at your own risk. If iOS can't finish starting, only a restore "
-           @"fixes it: it erases the device unless you have a backup and installs the newest iOS, which Cyanide "
+           @"fixes it: it erases the device unless you have a backup and installs the newest iOS, which Penumbra "
            @"most likely doesn't support. Change one thing at a time.";
 }
 
@@ -578,7 +578,7 @@ static void daemons_invalidate_snapshot(NSDictionary * __strong *disabled,
         alertControllerWithTitle:@"Show Advanced Daemons?"
                          message:@"These services are used by other parts of iOS. Disabling them is more likely to break "
                                  @"things or, in the worst case, stop the device from starting. A restore would then "
-                                 @"install the newest iOS, which Cyanide most likely doesn't support."
+                                 @"install the newest iOS, which Penumbra most likely doesn't support."
                   preferredStyle:UIAlertControllerStyleAlert];
     [ac addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:^(UIAlertAction *a) {
         [self refreshUI];

@@ -19,7 +19,7 @@ typedef enum {
     SupervisionStateOther = 2,      // supervised by an organization (not Cyanide)
 } SupervisionState;
 
-#define SUPERVISION_ORGANIZATION_NAME "Cyanide"
+#define SUPERVISION_ORGANIZATION_NAME "Penumbra"
 
 SupervisionState supervision_read_state(void);
 

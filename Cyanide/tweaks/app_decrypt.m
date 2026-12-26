@@ -630,7 +630,7 @@ static BOOL ad_decrypt_file(NSString *src, NSString *dst, BOOL useSpringBoard, A
             printf("[DECRYPT] %s: springboard=%s\n", src.lastPathComponent.UTF8String,
                    !useSpringBoard ? "not available" : sbOK ? "ok" : sbWhy.UTF8String);
             if (!sbOK) {
-                *errorOut = [NSString stringWithFormat:@"%@: iOS refused to decrypt it (Cyanide: %@%@)", src.lastPathComponent,
+                *errorOut = [NSString stringWithFormat:@"%@: iOS refused to decrypt it (Penumbra: %@%@)", src.lastPathComponent,
                              localWhy, useSpringBoard ? [@"; " stringByAppendingString:sbWhy ?: @"SpringBoard failed"] : @""];
                 ok = NO; break;
             }

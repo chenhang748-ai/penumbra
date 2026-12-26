@@ -1109,7 +1109,7 @@ typedef NS_ENUM(NSInteger, PackageDetailSection) {
     if ([self sectionAtIndex:section] == PackageDetailSectionRepoOptions) {
         return self.package.repoTweakUsesQuickLoader
             ? @"Saved here before install; QuickLoader applies these values when the queued package runs."
-            : @"Saved here before install; Cyanide applies these values through the native package backend.";
+            : @"Saved here before install; Penumbra applies these values through the native package backend.";
     }
     return nil;
 }

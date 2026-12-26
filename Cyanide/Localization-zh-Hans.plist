@@ -97,8 +97,8 @@
 		<string>定位服务重试在完成前已被取代。</string>
 		<key>Location Services request cancelled: kernel access was not acquired.</key>
 		<string>定位服务请求已取消：未获得内核访问。</string>
-		<key>Cyanide has no saved kernel access (for example after a restart). Open Cyanide and run it once, then try again.</key>
-		<string>Cyanide 没有已保存的内核访问（例如重启后）。请打开 Cyanide 运行一次，然后重试。</string>
+		<key>Penumbra has no saved kernel access (for example after a restart). Open Penumbra and run it once, then try again.</key>
+		<string>Penumbra 没有已保存的内核访问（例如重启后）。请打开 Penumbra 运行一次，然后重试。</string>
 		<key>(no information)</key>
 		<string>（无信息）</string>
 		<key>12h time</key>
@@ -151,10 +151,10 @@
 		<string>始终选择</string>
 		<key>An install is still running.</key>
 		<string>安装仍在进行中。</string>
-		<key>Another Cyanide action is running. Try again in a moment.</key>
-		<string>另一个 Cyanide 操作正在运行。请稍后再试。</string>
-		<key>Another Cyanide action is still running. Try again in a moment.</key>
-		<string>另一个 Cyanide 操作仍在运行。请稍后再试。</string>
+		<key>Another Penumbra action is running. Try again in a moment.</key>
+		<string>另一个 Penumbra 操作正在运行。请稍后再试。</string>
+		<key>Another Penumbra action is still running. Try again in a moment.</key>
+		<string>另一个 Penumbra 操作仍在运行。请稍后再试。</string>
 		<key>Another action is already running. Try again when it has finished.</key>
 		<string>另一个操作正在运行。请等待其完成后再试。</string>
 		<key>Another action is running. Try again in a moment.</key>
@@ -491,8 +491,8 @@
 		<string>主屏幕行数</string>
 		<key>Home scale %</key>
 		<string>主屏幕缩放 %</string>
-		<key>How to write Cyanide tweaks</key>
-		<string>如何编写 Cyanide 调整</string>
+		<key>How to write Penumbra tweaks</key>
+		<string>如何编写 Penumbra 调整</string>
 		<key>I Understand</key>
 		<string>我已了解</string>
 		<key>Import from Files…</key>
@@ -741,8 +741,8 @@
 		<string>Respring 和重启链接</string>
 		<key>Respring?</key>
 		<string>要 Respring 吗？</string>
-		<key>Restart Cyanide to apply the new language.</key>
-		<string>重启 Cyanide 以应用新语言。</string>
+		<key>Restart Penumbra to apply the new language.</key>
+		<string>重启 Penumbra 以应用新语言。</string>
 		<key>Restore</key>
 		<string>恢复</string>
 		<key>Restore Icon Layout</key>

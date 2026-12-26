@@ -1879,11 +1879,11 @@ static void settings_purge_legacy_access_auth(void)
     NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
     NSString *legacy = settings_legacy_access_label();
     NSArray<NSString *> *keys = @[
-        [@"Cyanide" stringByAppendingFormat:@"%@Linked", legacy],
-        [@"Cyanide" stringByAppendingFormat:@"%@DisplayName", legacy],
-        [@"Cyanide" stringByAppendingFormat:@"%@TierTitle", legacy],
-        [@"Cyanide" stringByAppendingFormat:@"%@PledgeCents", legacy],
-        [@"Cyanide" stringByAppendingFormat:@"%@LastRefresh", legacy],
+        [@"Penumbra" stringByAppendingFormat:@"%@Linked", legacy],
+        [@"Penumbra" stringByAppendingFormat:@"%@DisplayName", legacy],
+        [@"Penumbra" stringByAppendingFormat:@"%@TierTitle", legacy],
+        [@"Penumbra" stringByAppendingFormat:@"%@PledgeCents", legacy],
+        [@"Penumbra" stringByAppendingFormat:@"%@LastRefresh", legacy],
     ];
     BOOL changed = NO;
     for (NSString *key in keys) {
@@ -2662,7 +2662,7 @@ static void settings_safe_detach_drain_and_end(UIBackgroundTaskIdentifier task,
                    "(unaccounted=%d, %s) — process must not exit; a corpse "
                    "would wedge on reopen\n",
                    remote_call_helper_unaccounted_count(), why);
-            log_user("[WARN] Cyanide cannot safely exit — a kernel call is "
+            log_user("[WARN] Penumbra cannot safely exit — a kernel call is "
                      "stuck; keep the app open or reboot soon.\n");
         }
         if (remote_call_inflight_count() != 0)
@@ -2988,7 +2988,7 @@ NSString *settings_unsupported_message(void)
 {
     NSString *version = UIDevice.currentDevice.systemVersion ?: @"unknown";
 #if CYANIDE_VPHONE_DEBUG
-    return [NSString stringWithFormat:@"VPhone debug build is bypassing Cyanide's iOS version gate on iOS %@.", version];
+    return [NSString stringWithFormat:@"VPhone debug build is bypassing Penumbra's iOS version gate on iOS %@.", version];
 #endif
     if (is_unsupported_new_device()) {
         return @"Not supported on this device: Memory Integrity Enforcement "
@@ -3888,7 +3888,7 @@ void settings_best_effort_termination_cleanup(const char *reason)
                    "(unaccounted=%d) — exiting anyway; reopen may black-screen "
                    "until the corpse is reaped\n",
                    remote_call_helper_unaccounted_count());
-            log_user("[WARN] Cyanide cannot safely exit — a kernel call is "
+            log_user("[WARN] Penumbra cannot safely exit — a kernel call is "
                      "stuck; keep the app open or reboot soon.\n");
         }
     } @finally {
@@ -4522,7 +4522,7 @@ static void settings_show_reboot_failed_alert(UIViewController *host)
 {
     UIAlertController *ac = [UIAlertController
         alertControllerWithTitle:@"Reboot Didn't Happen"
-                         message:@"Cyanide couldn't ask the system to reboot. It needs kernel access from an earlier Run; run Cyanide, then try again, or restart the device yourself. Details are in the log."
+                         message:@"Penumbra couldn't ask the system to reboot. It needs kernel access from an earlier Run; run Penumbra, then try again, or restart the device yourself. Details are in the log."
                   preferredStyle:UIAlertControllerStyleAlert];
     [ac addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
     settings_present_controller(ac, host);
@@ -4583,7 +4583,7 @@ void settings_power_action_async(BOOL reboot, UIViewController *host,
         if (__sync_val_compare_and_swap(&g_settings_actions_running, kSettingsLockFree, kSettingsLockAction)) {
             log_user("%s Another action is still running. Try again in a moment.\n",
                      reboot ? "[REBOOT]" : "[RESPRING]");
-            finish(NO, @"Another Cyanide action is still running. Try again in a moment.");
+            finish(NO, @"Another Penumbra action is still running. Try again in a moment.");
             return;
         }
         log_user("%s Requested from a link, shortcut or Control Center.\n", reboot ? "[REBOOT]" : "[RESPRING]");
@@ -4622,7 +4622,7 @@ void settings_power_action_async(BOOL reboot, UIViewController *host,
             });
             finish(YES, @"Rebooting.");
         } else {
-            finish(NO, @"Cyanide couldn't ask the system to reboot. It needs kernel access from an earlier Run.");
+            finish(NO, @"Penumbra couldn't ask the system to reboot. It needs kernel access from an earlier Run.");
         }
     });
 }
@@ -4653,7 +4653,7 @@ void settings_carplay_unlock_async(SettingsProgressBlock progress,
     dispatch_async(dispatch_get_global_queue(0, 0), ^{
         if (!settings_try_claim_actions_lock("CarPlay without Siri",
                                              "[CARPLAY] Another action is already running.")) {
-            finish(NO, @"Another Cyanide action is running. Try again in a moment.");
+            finish(NO, @"Another Penumbra action is running. Try again in a moment.");
             return;
         }
         BOOL kernelReady = NO;
@@ -4670,7 +4670,7 @@ void settings_carplay_unlock_async(SettingsProgressBlock progress,
             settings_release_actions_lock();
         }
         if (!kernelReady) {
-            finish(NO, @"Cyanide needs kernel access from an earlier Run. Open Cyanide, tap Run once, then try again.");
+            finish(NO, @"Penumbra needs kernel access from an earlier Run. Open Penumbra, tap Run once, then try again.");
             return;
         }
         if (!connected) {
@@ -4693,7 +4693,7 @@ void settings_carplay_unlock_async(SettingsProgressBlock progress,
             if (ok) step(1.0f, @"Done", 0.2);
             finish(ok, ok ? @"CarPlay works without Siri until the car disconnects."
                    : result == (int)CarPlaySiriNotConnected ? @"CarPlay isn't connected."
-                   : result == (int)CarPlaySiriUnsupported ? @"This iOS version has no CarPlay Siri check Cyanide knows."
+                   : result == (int)CarPlaySiriUnsupported ? @"This iOS version has no CarPlay Siri check Penumbra knows."
                    : (message.length && result < 0 ? message : @"CarPlay didn't change. Check the Log."));
         }];
         // A run already in progress only queues a follow-up: don't wait forever.
@@ -7088,7 +7088,7 @@ static void settings_background_live_watch(uint64_t generation)
         if (generation != g_background_live_generation || !g_app_in_background) return;
         if (!ds_keepalive_is_running()) {
             excport_gate_set_background_live(false);
-            log_user("[WARN] Keep Alive stopped: live tweaks pause until Cyanide is opened again.\n");
+            log_user("[WARN] Keep Alive stopped: live tweaks pause until Penumbra is opened again.\n");
             return;
         }
         settings_background_live_watch(generation);
@@ -7513,7 +7513,7 @@ void settings_location_services_set_async(int desired, BOOL allowFullExploit,
                 // reopen the AMFI/runningboardd deadlock the window prevents.
                 if (clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW) < g_activation_settle_until_ns ||
                     g_app_in_background || settings_cleanup_in_progress()) {
-                    message = @"Cyanide was busy — try again in a moment.";
+                    message = @"Penumbra was busy — try again in a moment.";
                     return;
                 }
                 // Fallback: Preferences, only if it's already running (see
@@ -7528,7 +7528,7 @@ void settings_location_services_set_async(int desired, BOOL allowFullExploit,
                 ok = sent != LSCallNotSent && locationservices_wait_for_state(enable, 3000);
                 if (!ok && sent == LSCallNotSent) {
                     message = @"Location Services did not change. Opening the Settings app once and trying "
-                              @"again lets Cyanide use it as a fallback.";
+                              @"again lets Penumbra use it as a fallback.";
                     return;
                 }
             }
@@ -8001,7 +8001,7 @@ NSDictionary *settings_kernel_access_status(void)
     NSString *state, *detail;
     if (live) {
         state = @"Active";
-        detail = @"Kernel access is live in Cyanide.";
+        detail = @"Kernel access is live in Penumbra.";
     } else if (parked) {
         state = @"Parked";
         detail = @"Saved in launchd for this boot; restored without a full exploit run.";
@@ -8079,7 +8079,7 @@ void settings_battery_info_async(BOOL allowFullExploit,
 {
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         NSDictionary *battery = settings_battery_props_local();
-        NSString *source = @"Cyanide";
+        NSString *source = @"Penumbra";
         NSString *message = nil;
         // Usable when it has the cycle count, at the top level or nested.
         if (battery[@"CycleCount"] == nil && battery[@"BatteryData"][@"CycleCount"] == nil) {
@@ -10129,7 +10129,7 @@ static void settings_run_actions_internal(BOOL pendingOnly, NSSet<NSString *> *r
                                  ok ? "theme applied" : "did not apply cleanly");
                         if (!ok) [runWarnings addObject:@"SnowBoard Lite"];
                         if (ok && !settings_themer_live_repair_enabled(d)) {
-                            log_user("[SBL] Live repair is enabled; Cyanide will keep the SpringBoard channel open so repair ticks reuse it.\n");
+                            log_user("[SBL] Live repair is enabled; Penumbra will keep the SpringBoard channel open so repair ticks reuse it.\n");
                             settings_start_themer_live_loop();
                         }
                     }
@@ -11276,7 +11276,7 @@ static NSString * const kProcMgrAutoRefreshSecondsKey = @"procmgrAutoRefreshSeco
     [spin startAnimating];
 
     UILabel *l = [[UILabel alloc] init];
-    l.text = @"Finishing kill — keep Cyanide open for a second.";
+    l.text = @"Finishing kill — keep Penumbra open for a second.";
     l.font = [UIFont systemFontOfSize:13 weight:UIFontWeightMedium];
     l.textColor = UIColor.labelColor;
     l.translatesAutoresizingMaskIntoConstraints = NO;
@@ -12535,13 +12535,13 @@ static NSString *pm_chip_name(NSString *machine) {
                             // Round 24: the lifecycle gate was closed (app
                             // backgrounded/locked mid-kill). Deterministic —
                             // retrying while backgrounded cannot work.
-                            msg = @"Cyanide was backgrounded or the screen locked mid-force-quit, so nothing was signalled and the process is still running. Reopen Cyanide and try again.";
+                            msg = @"Penumbra was backgrounded or the screen locked mid-force-quit, so nothing was signalled and the process is still running. Reopen Penumbra and try again.";
                             break;
                         case -10:
                             // Round 43: helper-wedge latch set (a kernel call
                             // stuck from an earlier backgrounding). Retrying
                             // CANNOT work while latched — say so honestly.
-                            msg = @"A kernel call is stuck from an earlier backgrounding, so Force Quit is disabled for this session — nothing was signalled and the process is still running. Restart Cyanide to re-enable Force Quit.";
+                            msg = @"A kernel call is stuck from an earlier backgrounding, so Force Quit is disabled for this session — nothing was signalled and the process is still running. Restart Penumbra to re-enable Force Quit.";
                             break;
                         default:
                             msg = [NSString stringWithFormat:@"Error %d (the process may have already exited).", rc];
@@ -13037,16 +13037,16 @@ static BOOL pm_with_launchd_session(const char *what, NSString **errorOut,
 {
     NSString *error = nil;
     if (!kexploit_krw_ready()) error = @"Kernel access is not active. Run the chain first.";
-    else if (excport_gate_blocked()) error = @"Cyanide is not in the foreground.";
+    else if (excport_gate_blocked()) error = @"Penumbra is not in the foreground.";
     else if (remote_call_helper_unaccounted_count() > 0)
-        error = @"A kernel call is stuck from an earlier backgrounding. Restart Cyanide.";
+        error = @"A kernel call is stuck from an earlier backgrounding. Restart Penumbra.";
     if (error) { if (errorOut) *errorOut = error; return NO; }
 
     pm_idle_disarm_cancel(what);
     uint64_t settleUntil = g_activation_settle_until_ns;   // wait OUTSIDE the lock
     while (clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW) < settleUntil) {
         if (g_app_in_background || excport_gate_blocked()) {
-            if (errorOut) *errorOut = @"Cyanide left the foreground.";
+            if (errorOut) *errorOut = @"Penumbra left the foreground.";
             return NO;
         }
         usleep(100000);
@@ -13055,7 +13055,7 @@ static BOOL pm_with_launchd_session(const char *what, NSString **errorOut,
     [lock lock];
     BOOL ran = NO;
     if (!remote_call_guard_acquire_external(what)) {
-        error = @"Cyanide is going to the background.";
+        error = @"Penumbra is going to the background.";
     } else {
         int rc = pm_launchd_session_ensure_locked(what);
         if (rc == 0 && gPMKillSession) {
@@ -13073,7 +13073,7 @@ static BOOL pm_with_launchd_session(const char *what, NSString **errorOut,
                 gPMKillSession = nil;
             }
         } else {
-            error = rc == -2 ? @"Cyanide was just activated. Try again in a moment."
+            error = rc == -2 ? @"Penumbra was just activated. Try again in a moment."
                              : @"Root access through launchd could not be opened.";
         }
         remote_call_guard_release_external(what);
@@ -13261,7 +13261,7 @@ NSArray<NSDictionary *> *settings_root_list_directory(NSString *path, BOOL *inco
                     if (r > 0) [entries addObject:pm_root_entry_dict(n, &el, &es, eHave, link)];
                     else       [entries addObject:@{ @"name": n, @"statFailed": @YES }];
                 }
-                if (stopped)     error = @"Stopped: Cyanide left the foreground.";
+                if (stopped)     error = @"Stopped: Penumbra left the foreground.";
                 else if (failed) error = kPMRootTransportError;
                 else             out = entries;
             }
@@ -13327,7 +13327,7 @@ NSData *settings_root_read_file(NSString *path, NSUInteger maxBytes, BOOL *trunc
                 BOOL readOK = regular;
                 while (readOK && acc.length < maxBytes) {
                     if (pm_root_should_stop()) {
-                        error = @"Stopped: Cyanide left the foreground."; readOK = NO; break;
+                        error = @"Stopped: Penumbra left the foreground."; readOK = NO; break;
                     }
                     size_t want = MIN(chunk, maxBytes - acc.length);
                     int64_t n = (int64_t)pm_root_call(s, 2000, "read", (uint64_t)fd, data, want, &ok);
@@ -13447,7 +13447,7 @@ BOOL settings_root_remove_xattr(NSString *path, const char *name, NSString **err
     }
     // Round 43 (live 44): while the helper-wedge latch is set, the launchd
     // warm-up CANNOT succeed (init fails fast, every arm refused) — refuse
-    // here with a distinct rc so the UI says "restart Cyanide" instead of
+    // here with a distinct rc so the UI says "restart Penumbra" instead of
     // "try again" (retrying cannot work while latched). The latch is
     // revocable: a late helper exit clears it and the next kill works.
     if (remote_call_helper_unaccounted_count() > 0) {
@@ -13455,7 +13455,7 @@ BOOL settings_root_remove_xattr(NSString *path, const char *name, NSString **err
                "in-kernel earlier this session (fail-closed latch); the process "
                "is still alive, nothing was signalled\n", pid);
         log_user("[PROCMGR] kill(%d) refused: a kernel call is stuck from an "
-                 "earlier backgrounding — restart Cyanide to re-enable Force "
+                 "earlier backgrounding — restart Penumbra to re-enable Force "
                  "Quit\n", pid);
         return -10;
     }
@@ -13768,7 +13768,7 @@ BOOL settings_root_remove_xattr(NSString *path, const char *name, NSString **err
         cell.textLabel.text = @"Bundle ID → PNG Data";
         cell.detailTextLabel.text =
             @"Make a dictionary plist. Each key is a bundle ID. Each value is raw PNG data. "
-             "Cyanide imports the plist and copies it into Documents/Themes.";
+             "Penumbra imports the plist and copies it into Documents/Themes.";
     } else {
         cell.selectionStyle = UITableViewCellSelectionStyleDefault;
         if (indexPath.row == 0) {
@@ -13779,7 +13779,7 @@ BOOL settings_root_remove_xattr(NSString *path, const char *name, NSString **err
             cell.detailTextLabel.text = @"Exports the iOS 6 Theme plist. Icons by zagnut531/iOS-6-Icons.";
         } else {
             cell.textLabel.text = @"Share App Info.plist";
-            cell.detailTextLabel.text = @"Exports Cyanide's bundled Info.plist for reference.";
+            cell.detailTextLabel.text = @"Exports Penumbra's bundled Info.plist for reference.";
         }
         cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
     }
@@ -13849,7 +13849,7 @@ BOOL settings_root_remove_xattr(NSString *path, const char *name, NSString **err
     }
 
     NSURL *dst = [NSURL fileURLWithPath:
-        [NSTemporaryDirectory() stringByAppendingPathComponent:@"Cyanide-iOS6-Theme.plist"]];
+        [NSTemporaryDirectory() stringByAppendingPathComponent:@"Penumbra-iOS6-Theme.plist"]];
     NSFileManager *fm = NSFileManager.defaultManager;
     if ([fm fileExistsAtPath:dst.path]) {
         [fm removeItemAtURL:dst error:nil];
@@ -13871,7 +13871,7 @@ BOOL settings_root_remove_xattr(NSString *path, const char *name, NSString **err
     }
 
     NSURL *dst = [NSURL fileURLWithPath:
-        [NSTemporaryDirectory() stringByAppendingPathComponent:@"Cyanide-Info.plist"]];
+        [NSTemporaryDirectory() stringByAppendingPathComponent:@"Penumbra-Info.plist"]];
     NSFileManager *fm = NSFileManager.defaultManager;
     if ([fm fileExistsAtPath:dst.path]) {
         [fm removeItemAtURL:dst error:nil];
@@ -13946,9 +13946,9 @@ BOOL settings_root_remove_xattr(NSString *path, const char *name, NSString **err
     dispatch_async(dispatch_get_main_queue(), ^{
         UIAlertController *alert = [UIAlertController
             alertControllerWithTitle:@"Injection wedged — restart the iPhone soon"
-                             message:@"A SpringBoard/launchd injection deadlocked and the init watchdog aborted it cleanly. Cyanide is safe — but the stuck system-process thread cannot be recovered, so the device will very likely reboot on its own within ~2 minutes.\n\nSave anything open and restart the iPhone proactively; a controlled reboot beats the watchdog's. Then relaunch Cyanide (no new injection channels can open in this session)."
+                             message:@"A SpringBoard/launchd injection deadlocked and the init watchdog aborted it cleanly. Penumbra is safe — but the stuck system-process thread cannot be recovered, so the device will very likely reboot on its own within ~2 minutes.\n\nSave anything open and restart the iPhone proactively; a controlled reboot beats the watchdog's. Then relaunch Penumbra (no new injection channels can open in this session)."
                       preferredStyle:UIAlertControllerStyleAlert];
-        [alert addAction:[UIAlertAction actionWithTitle:@"Restart Cyanide"
+        [alert addAction:[UIAlertAction actionWithTitle:@"Restart Penumbra"
                                                   style:UIAlertActionStyleDestructive
                                                 handler:^(UIAlertAction *action) {
             (void)action;
@@ -14313,7 +14313,7 @@ BOOL settings_root_remove_xattr(NSString *path, const char *name, NSString **err
                 else if (r == SilentAutomationsUnconfirmed)
                     msg = @"The change was sent, but SpringBoard hasn't confirmed it yet. Tap Read Current Status to check.";
                 else if (r == SilentAutomationsUnsupported)
-                    msg = @"This iOS version lacks the notification settings Cyanide uses. Nothing was changed.";
+                    msg = @"This iOS version lacks the notification settings Penumbra uses. Nothing was changed.";
                 else
                     msg = @"It didn't work. Nothing was changed; the Log has [SILENTAUTO] lines.";
             }
@@ -14554,7 +14554,7 @@ static NSUInteger settings_tab_index_for_title(UITabBarController *tab, NSString
     [icon setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
 
     UILabel *label = [[UILabel alloc] init];
-    label.text = @"Cyanide is a limited tweak environment. Session tweaks reset on reboot, while a few packages intentionally modify local system files and may persist until restored. Backups are best-effort only. Use these tools only where you have permission, understand the legal and service-rule impact, and accept the risk. Live tweaks like StatBar and Axon Lite stop if you force-quit Cyanide. A progress log opens while changes apply; tap Hide to dismiss.";
+    label.text = @"Penumbra is a limited tweak environment. Session tweaks reset on reboot, while a few packages intentionally modify local system files and may persist until restored. Backups are best-effort only. Use these tools only where you have permission, understand the legal and service-rule impact, and accept the risk. Live tweaks like StatBar and Axon Lite stop if you force-quit Penumbra. A progress log opens while changes apply; tap Hide to dismiss.";
     label.textColor = UIColor.labelColor;
     label.font = [UIFont systemFontOfSize:13 weight:UIFontWeightRegular];
     label.numberOfLines = 0;
@@ -15297,7 +15297,7 @@ static const NSInteger kPasscodePreviewRow = 1;
            @"subtitle": @"Always On keeps the Face ID retry pulse and unlock request armed in SpringBoard until Disable, Clean Up, or respring." },
         @{ @"kind": @"button",
            @"title": @"Enable Always On",
-           @"subtitle": @"Keeps pickup-to-unlock armed after Cyanide closes.",
+           @"subtitle": @"Keeps pickup-to-unlock armed after Penumbra closes.",
            @"action": @"fastlockx-enable" },
         @{ @"kind": @"button",
            @"title": @"Disable",
@@ -15700,7 +15700,7 @@ UIViewController *settings_make_daemons_viewer(void)
     }
     NSInteger s = self.underlyingSection;
     if (s == SectionLaunch) {
-        return @"kexploit_opa334 runs once per app lifetime. Keep Alive applies only while Cyanide is minimized; an App Switcher kill still terminates the process.";
+        return @"kexploit_opa334 runs once per app lifetime. Keep Alive applies only while Penumbra is minimized; an App Switcher kill still terminates the process.";
     }
     if (s == SectionSBC) {
         return [NSString stringWithFormat:@"Stock iOS defaults: dock %ld, columns %ld, rows %ld. The optional Dock app move runs after Dock expansion and before page arrangement; the Watusi WhatsApp duplicate is the initial selection. Page defaults are %ld icons on page one and %ld on later pages.",
@@ -15782,7 +15782,7 @@ UIViewController *settings_make_daemons_viewer(void)
         return @"Underclocks the CPU/GPU via thermalmonitord by simulating thermal pressure. Nominal is the daily-use default. Light, Moderate, and Heavy intentionally underclock the CPU more and can make the device feel laggy, especially on older hardware.";
     }
     if (s == SectionStatBar) {
-        return @"Live overlay. When enabled, StatBar keeps a SpringBoard RemoteCall session open. Refresh rate applies when Cyanide is minimized but the screen is still awake; StatBar pauses while the screen is locked or asleep.";
+        return @"Live overlay. When enabled, StatBar keeps a SpringBoard RemoteCall session open. Refresh rate applies when Penumbra is minimized but the screen is still awake; StatBar pauses while the screen is locked or asleep.";
     }
     if (s == SectionNSBar) {
         return @"Network speed overlay ported from d1y/cyanide-ios. When enabled, NSBar keeps a SpringBoard RemoteCall session open and refreshes roughly once per second.";
@@ -15791,7 +15791,7 @@ UIViewController *settings_make_daemons_viewer(void)
         return @"Tap a box to choose what it shows. NiceBar Lite places plain text in the configured status-bar slots around the notch or Dynamic Island, including the bottom center position. Weather is fetched from your current location through Open-Meteo and follows the Celsius toggle.";
     }
     if (s == SectionAxonLite) {
-        return @"RemoteCall-only Axon port. It uses a live app-side loop rather than substrate hooks, so it lasts for the active Cyanide SpringBoard session.";
+        return @"RemoteCall-only Axon port. It uses a live app-side loop rather than substrate hooks, so it lasts for the active Penumbra SpringBoard session.";
     }
     if (s == SectionAppSwitcherGrid) {
         return @"Runtime patch. It changes SpringBoard's app switcher style in memory, writes no system files, and a respring restores stock. Unsupported builds may glitch the app switcher or crash SpringBoard.";
@@ -15809,13 +15809,13 @@ UIViewController *settings_make_daemons_viewer(void)
         return @"Legacy icon theme engine settings.\n\n"
                @"Pick a theme before running the icon theme engine.\n\n"
                @"Compatibility: when Dynamic Stage Lite is enabled, live icon repair is paused to avoid SpringBoard resprings. The selected theme still applies once.\n\n"
-               @"Custom themes can be a folder of PNG files named by bundle ID, such as com.apple.mobilesafari.png, or a binary plist mapping bundle IDs to PNG data. Import copies the theme into Cyanide's Documents/Themes folder. Theme Format Guide includes examples and plist exports.";
+               @"Custom themes can be a folder of PNG files named by bundle ID, such as com.apple.mobilesafari.png, or a binary plist mapping bundle IDs to PNG data. Import copies the theme into Penumbra's Documents/Themes folder. Theme Format Guide includes examples and plist exports.";
     }
     if (s == SectionSnowBoardLite) {
-        return @"SnowBoard/IconBundles importer ported from d1y/cyanide-ios. Folder imports are copied into Cyanide's Documents/SnowBoardLite library and applied through the existing icon replacement pipeline.\n\nThe import copies theme assets into Cyanide's local storage so the original theme in Files is not changed.\n\nCompatibility: SnowBoard Lite keeps live icon repair active and reuses the SpringBoard RemoteCall channel between repair ticks. Re-run it after a respring if icons reset.";
+        return @"SnowBoard/IconBundles importer ported from d1y/cyanide-ios. Folder imports are copied into Penumbra's Documents/SnowBoardLite library and applied through the existing icon replacement pipeline.\n\nThe import copies theme assets into Penumbra's local storage so the original theme in Files is not changed.\n\nCompatibility: SnowBoard Lite keeps live icon repair active and reuses the SpringBoard RemoteCall channel between repair ticks. Re-run it after a respring if icons reset.";
     }
     if (s == SectionLiveWP) {
-        return @"Video wallpaper ported from d1y/cyanide-ios. Select an MP4, MOV, or M4V; Cyanide copies it into Documents/LiveWP and plays it in SpringBoard while the RemoteCall session stays alive.";
+        return @"Video wallpaper ported from d1y/cyanide-ios. Select an MP4, MOV, or M4V; Penumbra copies it into Documents/LiveWP and plays it in SpringBoard while the RemoteCall session stays alive.";
     }
     if (s == SectionPasscodeTheme) {
         return @"Replaces the Lock Screen keypad artwork with a style you import here. Every write is verified, and each keypad original is saved before the first change so Restore Original Digits can put the stock art back. Run the chain at least once first so kernel access is active. Lock and unlock (or respring) to see the change; touch and hold Import Originals to erase the saved originals.";
@@ -16084,7 +16084,7 @@ UIViewController *settings_make_daemons_viewer(void)
     cell.textLabel.textColor = UIColor.labelColor;
     cell.textLabel.text = @"Tweak SDK";
     cell.detailTextLabel.textColor = UIColor.secondaryLabelColor;
-    cell.detailTextLabel.text = @"How to write Cyanide tweaks";
+    cell.detailTextLabel.text = @"How to write Penumbra tweaks";
     cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
     cell.selectionStyle = UITableViewCellSelectionStyleDefault;
     return cell;
@@ -16237,7 +16237,7 @@ UIViewController *settings_make_daemons_viewer(void)
 {
     UIAlertController *hint = [UIAlertController
         alertControllerWithTitle:@"Import Theme Archive"
-                         message:@"Pick a ZIP or DEB file that contains an IconBundles directory. Cyanide extracts and imports a local copy."
+                         message:@"Pick a ZIP or DEB file that contains an IconBundles directory. Penumbra extracts and imports a local copy."
                   preferredStyle:UIAlertControllerStyleAlert];
     [hint addAction:[UIAlertAction actionWithTitle:@"Continue" style:UIAlertActionStyleDefault handler:^(UIAlertAction *a) {
         (void)a;
@@ -16263,7 +16263,7 @@ UIViewController *settings_make_daemons_viewer(void)
         log_user("[PASSCODE] Nothing to export: no original backups are saved yet.\n");
         UIAlertController *ac = [UIAlertController
             alertControllerWithTitle:@"Nothing to Export"
-                             message:@"Cyanide saves a keypad original the first time a style writes over it. Nothing has been saved yet — apply a style first, then export before reinstalling Cyanide."
+                             message:@"Penumbra saves a keypad original the first time a style writes over it. Nothing has been saved yet — apply a style first, then export before reinstalling Penumbra."
                       preferredStyle:UIAlertControllerStyleAlert];
         [ac addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
         [self presentViewController:ac animated:YES completion:nil];
@@ -16591,7 +16591,7 @@ UIViewController *settings_make_daemons_viewer(void)
 {
     UIAlertController *hint = [UIAlertController
         alertControllerWithTitle:@"Import Passcode Style"
-                         message:@"Pick a .passthm style or a ZIP of keypad digit art — a .passthm is the same archive under another extension. An export of the saved originals works too. The art is copied into Cyanide's library; the file you pick stays untouched."
+                         message:@"Pick a .passthm style or a ZIP of keypad digit art — a .passthm is the same archive under another extension. An export of the saved originals works too. The art is copied into Penumbra's library; the file you pick stays untouched."
                   preferredStyle:UIAlertControllerStyleAlert];
     [hint addAction:[UIAlertAction actionWithTitle:@"Continue" style:UIAlertActionStyleDefault handler:^(UIAlertAction *a) {
         (void)a;
@@ -16649,7 +16649,7 @@ UIViewController *settings_make_daemons_viewer(void)
         log_user("[PASSCODE] Nothing to restore: no original digit backups were found.\n");
         UIAlertController *ac = [UIAlertController
             alertControllerWithTitle:@"Nothing To Restore"
-                             message:@"No originals are saved on this device. Styles applied by another app are not covered by Cyanide's originals."
+                             message:@"No originals are saved on this device. Styles applied by another app are not covered by Penumbra's originals."
                       preferredStyle:UIAlertControllerStyleAlert];
         [ac addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
         [self presentViewController:ac animated:YES completion:nil];
@@ -16670,7 +16670,7 @@ UIViewController *settings_make_daemons_viewer(void)
 
     if (!settings_krw_available_without_exploit()) {
         message = [message stringByAppendingString:
-            @"\n\nKernel access is not active yet: Cyanide runs the chain first, so this takes noticeably longer."];
+            @"\n\nKernel access is not active yet: Penumbra runs the chain first, so this takes noticeably longer."];
     }
 
     UIAlertController *confirm = [UIAlertController alertControllerWithTitle:title
@@ -17394,7 +17394,7 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
 - (NSString *)compileQuickLoaderScript {
     if (!self.qlRawScript) return nil;
 
-    NSMutableString *finalScript = [NSMutableString stringWithString:@"//Variables injected by Cyanide\n"];
+    NSMutableString *finalScript = [NSMutableString stringWithString:@"//Variables injected by Penumbra\n"];
     for (NSDictionary *param in self.qlParams) {
         NSString *varName = param[@"varName"];
         NSString *type = param[@"type"];
@@ -17417,7 +17417,7 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
 - (void)applyQuickLoaderScript {
     if (!self.qlRawScript) return;
 
-    NSMutableString *finalScript = [NSMutableString stringWithString:@"//Variables injected by Cyanide\n"];
+    NSMutableString *finalScript = [NSMutableString stringWithString:@"//Variables injected by Penumbra\n"];
 
     //from UI values to JS variables
     for (NSDictionary *param in self.qlParams) {
@@ -17444,7 +17444,7 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
     [[NSUserDefaults standardUserDefaults] setObject:finalScript forKey:@"QuickLoaderSavedJS"];
     [[NSUserDefaults standardUserDefaults] synchronize];
 
-    NSLog(@"[Cyanide] Dynamic JS Tweak Saved Successfully!");
+    NSLog(@"[Penumbra] Dynamic JS Tweak Saved Successfully!");
 }
 
 
@@ -17608,7 +17608,7 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
                                                                  message:nil
                                                           preferredStyle:UIAlertControllerStyleAlert];
     [ac addTextFieldWithConfigurationHandler:^(UITextField *field) {
-        field.placeholder = @"Cyanide";
+        field.placeholder = @"Penumbra";
         field.text = [d stringForKey:key] ?: @"";
         field.clearButtonMode = UITextFieldViewModeWhileEditing;
     }];
@@ -18007,7 +18007,7 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
     NSString *iosVersion = [UIDevice currentDevice].systemVersion ?: @"unknown";
     struct utsname info; uname(&info);
     NSString *machine = [NSString stringWithUTF8String:info.machine] ?: @"unknown";
-    NSString *summary = [NSString stringWithFormat:@"Cyanide diagnostic log\nCyanide %@ · iOS %@ · %@",
+    NSString *summary = [NSString stringWithFormat:@"Penumbra diagnostic log\nCyanide %@ · iOS %@ · %@",
                          appVersion, iosVersion, machine];
 
     UIActivityViewController *vc = [[UIActivityViewController alloc] initWithActivityItems:@[summary, logURL]
@@ -18038,7 +18038,7 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
     NSURL *previous = [docs URLByAppendingPathComponent:@"live.log.1"];
     if (![fm fileExistsAtPath:live.path]) {
         UIAlertController *ac = [UIAlertController alertControllerWithTitle:@"No Log Yet"
-                                                                     message:@"The live log is empty. Use Cyanide once, then come back to share it."
+                                                                     message:@"The live log is empty. Use Penumbra once, then come back to share it."
                                                               preferredStyle:UIAlertControllerStyleAlert];
         [ac addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
         [self presentViewController:ac animated:YES completion:nil];
@@ -18054,7 +18054,7 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
     [fm createDirectoryAtURL:dir withIntermediateDirectories:YES attributes:nil error:nil];
 
     NSMutableArray *items = [NSMutableArray array];
-    NSURL *copy = [dir URLByAppendingPathComponent:[NSString stringWithFormat:@"Cyanide-live-%@.log", stamp]];
+    NSURL *copy = [dir URLByAppendingPathComponent:[NSString stringWithFormat:@"Penumbra-live-%@.log", stamp]];
     if ([fm copyItemAtURL:live toURL:copy error:nil]) [items addObject:copy];
     // The previous file is what the 4 MB rotation pushed out of live.log.
     // Only send it when it can still matter: it was written in the last day,
@@ -18065,7 +18065,7 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
     BOOL prevRecent = prevModified && -prevModified.timeIntervalSinceNow < 24 * 60 * 60;
     BOOL liveShort = liveAttrs && liveAttrs.fileSize < 512 * 1024;
     if (prevAttrs && (prevRecent || liveShort)) {
-        NSURL *copyPrev = [dir URLByAppendingPathComponent:[NSString stringWithFormat:@"Cyanide-live-%@-previous.log", stamp]];
+        NSURL *copyPrev = [dir URLByAppendingPathComponent:[NSString stringWithFormat:@"Penumbra-live-%@-previous.log", stamp]];
         if ([fm copyItemAtURL:previous toURL:copyPrev error:nil]) [items addObject:copyPrev];
     }
     if (items.count == 0) [items addObject:live];
@@ -18104,10 +18104,10 @@ void cyanide_present_contact(UIViewController *host)
 
     // Single-line signature so it reads correctly even in mail clients that
     // collapse newlines from mailto: bodies (Gmail-iOS being the worst offender).
-    NSString *signature = [NSString stringWithFormat:@"—— Cyanide %@ · iOS %@ · %@ ——",
+    NSString *signature = [NSString stringWithFormat:@"—— Penumbra %@ · iOS %@ · %@ ——",
                            appVersion, iosVersion, machine];
 
-    NSString *subject = [NSString stringWithFormat:@"Cyanide %@ — Contact", appVersion];
+    NSString *subject = [NSString stringWithFormat:@"Penumbra %@ — Contact", appVersion];
 
     // CRLF rather than LF so iOS Mail, Gmail, Outlook, and the mailto: URL
     // path all preserve line breaks. Plain LF is fine in MFMailCompose but
@@ -18688,7 +18688,7 @@ void cyanide_present_contact(UIViewController *host)
         note.numberOfLines = 0;
         note.font = [UIFont systemFontOfSize:12.0];
         note.textColor = UIColor.secondaryLabelColor;
-        note.text = @"Cyanide waits after each remote call so SpringBoard can settle. Compatible "
+        note.text = @"Penumbra waits after each remote call so SpringBoard can settle. Compatible "
                      "waits 50 ms, Fast 5 ms, Fastest only after calls that leave work running. "
                      "Most of a tweak's apply time is this wait — Double Tap to Lock spends about "
                      "13 waits per Home Screen page. Drop to Fast first; if tweaks still apply "
@@ -19308,8 +19308,8 @@ void cyanide_present_contact(UIViewController *host)
             typeof(self) me = weakSelf;
             if (!me) return;
             if (ok || !message) {
-                if (state == SupervisionStateCyanide) message = @"Supervised by " @SUPERVISION_ORGANIZATION_NAME @" (set by Cyanide).";
-                else if (state == SupervisionStateOther) message = @"Supervised by an organization, not by Cyanide. Cyanide leaves it alone.";
+                if (state == SupervisionStateCyanide) message = @"Supervised by " @SUPERVISION_ORGANIZATION_NAME @" (set by Penumbra).";
+                else if (state == SupervisionStateOther) message = @"Supervised by an organization, not by Penumbra. Penumbra leaves it alone.";
                 else if (state == SupervisionStateOff) message = @"Not supervised (stock).";
                 else message = @"Could not read the supervision state — filesystem access was denied.";
             }
@@ -20053,7 +20053,7 @@ void cyanide_present_contact(UIViewController *host)
         } else if (indexPath.row == 2) {
             UIAlertController *ac = [UIAlertController
                 alertControllerWithTitle:@"Reboot?"
-                                 message:@"The device restarts. Live tweaks stop first; Run Cyanide again after the restart."
+                                 message:@"The device restarts. Live tweaks stop first; Run Penumbra again after the restart."
                           preferredStyle:UIAlertControllerStyleAlert];
             [ac addAction:[UIAlertAction actionWithTitle:@"Cancel"
                                                    style:UIAlertActionStyleCancel

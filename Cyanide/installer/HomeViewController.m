@@ -33,7 +33,7 @@ static const CGFloat kMargin = 20.0;
     self.view.backgroundColor = UIColor.systemGroupedBackgroundColor;
     self.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeAlways;
     self.navigationController.navigationBar.prefersLargeTitles = YES;
-    self.navigationItem.title = @"Cyanide";
+    self.navigationItem.title = @"Penumbra";
 
     self.scrollView = [[UIScrollView alloc] init];
     self.scrollView.translatesAutoresizingMaskIntoConstraints = NO;
@@ -136,7 +136,7 @@ static const CGFloat kMargin = 20.0;
 
     UIAlertController *ac = [UIAlertController
         alertControllerWithTitle:@"Faster tweak apply"
-                         message:@"Cyanide now defaults to the Fastest apply speed, which cuts the wait between remote calls. Switch to Fastest? You can change this any time in Settings → Launch Options."
+                         message:@"Penumbra now defaults to the Fastest apply speed, which cuts the wait between remote calls. Switch to Fastest? You can change this any time in Settings → Launch Options."
                   preferredStyle:UIAlertControllerStyleAlert];
     __weak typeof(self) weakSelf = self;
     [ac addAction:[UIAlertAction actionWithTitle:@"Not Now"

@@ -2936,7 +2936,7 @@ static const NSUInteger kFBSizeShownItems = 100;
                          message:@"Delete, rename, create, import and edit will write directly to the file system as user mobile. "
                                  @"Removing or editing the wrong file can break apps or settings, or leave the device unable to "
                                  @"start up (stuck on the Apple logo, needing a full restore with the newest iOS). There is no undo.\n\n"
-                                 @"Stays on until you lock it again or Cyanide restarts."
+                                 @"Stays on until you lock it again or Penumbra restarts."
                   preferredStyle:UIAlertControllerStyleAlert];
     [ac addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
     [ac addAction:[UIAlertAction actionWithTitle:@"Enable" style:UIAlertActionStyleDestructive handler:^(UIAlertAction *a) {

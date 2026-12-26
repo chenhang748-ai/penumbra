@@ -271,7 +271,7 @@ static RC_SBIconImageInfo rc_scaled_icon_info(uint64_t cfg, double scale, NSStri
         // Same base 1.9.0 used, kept until a respring shows the real one.
         if (!rc_info_from_defaults(nativeKey, &native)) native = expected;
         rc_info_to_defaults(nativeKey, &native);
-        source = "remembered (config holds an older Cyanide size; respring to re-read)";
+        source = "remembered (config holds an older Penumbra size; respring to re-read)";
     } else if (curOK) {
         native = cur;
         rc_info_to_defaults(nativeKey, &native);

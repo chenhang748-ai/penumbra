@@ -2020,8 +2020,8 @@ static BOOL cleaner_intro_accepted(void)
                 cell.captionLabel.text = @"Getting File Access";
                 cell.totalLabel.text = @"Preparing…";
                 cell.bar.progress = 0;
-                cell.statusLabel.text = @"Cyanide opens SpringBoard to reach other apps' folders. This takes a few "
-                                        @"seconds the first time after Cyanide starts.";
+                cell.statusLabel.text = @"Penumbra opens SpringBoard to reach other apps' folders. This takes a few "
+                                        @"seconds the first time after Penumbra starts.";
                 break;
             case CYCleanerPhaseFinding:
                 cell.captionLabel.text = @"Finding Apps";

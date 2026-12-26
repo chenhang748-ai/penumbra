@@ -719,7 +719,7 @@ static const NSInteger kLaraHUDModeCount = sizeof(kLaraHUDModes) / sizeof(kLaraH
 - (void)confirmDecrypt:(NSDictionary *)app
 {
     UIAlertController *ac = [UIAlertController alertControllerWithTitle:[NSString stringWithFormat:@"Decrypt %@?", app[@"name"]]
-        message:@"Makes a decrypted IPA of this app for your own use (e.g. tweak injection and sideloading). It can take a while for large apps; keep Cyanide open.\n\nOptional: set a custom bundle ID to install it alongside the original. You must re-sign the IPA for that ID."
+        message:@"Makes a decrypted IPA of this app for your own use (e.g. tweak injection and sideloading). It can take a while for large apps; keep Penumbra open.\n\nOptional: set a custom bundle ID to install it alongside the original. You must re-sign the IPA for that ID."
         preferredStyle:UIAlertControllerStyleAlert];
     __block UITextField *bundleField = nil;
     [ac addTextFieldWithConfigurationHandler:^(UITextField *tf) {

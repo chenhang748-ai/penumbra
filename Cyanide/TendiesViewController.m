@@ -135,7 +135,7 @@ typedef NS_ENUM(NSInteger, TDSection) {
 
 - (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section
 {
-    return section == TDSectionAdded ? @"Added by Cyanide" : nil;
+    return section == TDSectionAdded ? @"Added by Penumbra" : nil;
 }
 
 - (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section

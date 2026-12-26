@@ -20,7 +20,7 @@
 // a Control Center toggle or Shortcuts action (openAppWhenRun) launches the
 // app first, its scene connects, and only then does the request arrive -- so
 // a run that started Cyanide from nothing (card swiped away before) looked
-// like "Cyanide was already open" and kept the card. Instead: the first
+// like "Penumbra was already open" and kept the card. Instead: the first
 // request since this process started, arriving within a few seconds of the
 // start, launched it. Cyanide that was already running is older than that,
 // or has handled a request before, or was opened by the user (touched, or
@@ -57,7 +57,7 @@ static void scene_note_session(UISceneSession *session)
 // front for kSceneUserStaySeconds, with no request waiting. Timing alone can't
 // tell: a Control Center launch sometimes shows Cyanide for 1-2 s, sends it to
 // the background and delivers the request 2-3 s later -- exactly what "open
-// Cyanide, go Home, use the toggle" looks like. A touch or a longer stay is
+// Penumbra, go Home, use the toggle" looks like. A touch or a longer stay is
 // something only the user does.
 static BOOL g_scene_user_opened = NO;               // main thread only
 // The same signals per foreground visit: the user touched Cyanide or kept it
@@ -297,13 +297,13 @@ static BOOL scene_is_power_url(NSURL *url) {
     if (self.blockedLinkWasPower) {
         self.blockedLinkWasPower = NO;
         [self showAlertTitle:@"Respring / Reboot Link"
-                     message:@"A link asked Cyanide to respring or reboot. These links are off, so nothing happened. "
+                     message:@"A link asked Penumbra to respring or reboot. These links are off, so nothing happened. "
                              @"Use the Control Center buttons or the Shortcuts actions instead, or turn on "
                              @"Settings → Launch Options → Respring and reboot links."];
         return;
     }
     [self showAlertTitle:@"Location Services Link"
-                 message:@"A link asked Cyanide to change Location Services. Links are off, so nothing was changed. "
+                 message:@"A link asked Penumbra to change Location Services. Links are off, so nothing was changed. "
                          @"Use the Control Center toggle or the Shortcuts action instead, or turn on "
                          @"Settings → Launch Options → Location Services links."];
 }
@@ -780,7 +780,7 @@ static const double kQuietMinPhase = 0.35;   // a phase stays readable at least 
     BOOL reboot = [url.host.lowercaseString isEqualToString:@"reboot"];
     NSString *title = reboot ? @"Reboot" : @"Respring";
     if (self.actionInProgress) {
-        NSString *busy = @"Another Cyanide request is in progress.";
+        NSString *busy = @"Another Penumbra request is in progress.";
         scene_announce(busy);
         if (requester) requester(NO, busy);
         return;
@@ -813,7 +813,7 @@ static const double kQuietMinPhase = 0.35;   // a phase stays readable at least 
 - (void)handleCarPlayURL:(NSURL *)url completion:(CYLocationRequestCompletion)requester
           broughtToFront:(BOOL)broughtToFront {
     if (self.actionInProgress) {
-        NSString *busy = @"Another Cyanide request is in progress.";
+        NSString *busy = @"Another Penumbra request is in progress.";
         scene_announce(busy);
         if (requester) requester(NO, busy);
         return;
@@ -931,7 +931,7 @@ static const double kQuietMinPhase = 0.35;   // a phase stays readable at least 
         // killed mid-flight — so fail fast instead of letting the caller
         // watch a progress screen that is about to disappear.
         NSLog(@"[URL] rejected: an App Switcher card removal is still pending: %@", url);
-        NSString *busy = @"Cyanide is closing from the previous run. Try again in a few seconds.";
+        NSString *busy = @"Penumbra is closing from the previous run. Try again in a few seconds.";
         scene_announce(busy);
         if (requester) requester(NO, busy);
         else [self showAlertTitle:@"Location Services" message:busy];
@@ -967,8 +967,8 @@ static const double kQuietMinPhase = 0.35;   // a phase stays readable at least 
     BOOL removeCard = cold && !keepCard && scene_can_suspend_to_home();
     // Leave only if this request brought Cyanide to the front; one run while
     // the user had Cyanide open (Siri or Control Center over it) stays.
-    log_user("[URL] request %s\n", broughtToFront ? "brought Cyanide to the front: will go back afterwards"
-                                                  : "came while Cyanide was open: staying");
+    log_user("[URL] request %s\n", broughtToFront ? "brought Penumbra to the front: will go back afterwards"
+                                                  : "came while Penumbra was open: staying");
     NSUInteger generation = ++self.actionGeneration;
     self.actionInProgress = YES;
     // When the result actually appears on screen (main thread), for the
@@ -1011,7 +1011,7 @@ static const double kQuietMinPhase = 0.35;   // a phase stays readable at least 
             if (operationCallbackHandled) return;
             operationCallbackHandled = YES;
             NSString *message = [rawMessage isEqualToString:kSettingsFullExploitRequiredMessage]
-                ? @"Cyanide has no saved kernel access (for example after a restart). Open Cyanide and run it once, then try again."
+                ? @"Penumbra has no saved kernel access (for example after a restart). Open Penumbra and run it once, then try again."
                 : rawMessage;
             if (observer) [NSNotificationCenter.defaultCenter removeObserver:observer];
             typeof(self) me = weakSelf;

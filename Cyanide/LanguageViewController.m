@@ -64,7 +64,7 @@
 
     UIAlertController *notice = [UIAlertController
         alertControllerWithTitle:@"Language changed"
-                         message:@"Restart Cyanide to apply the new language."
+                         message:@"Restart Penumbra to apply the new language."
                   preferredStyle:UIAlertControllerStyleAlert];
     __weak typeof(self) weakSelf = self;
     [notice addAction:[UIAlertAction actionWithTitle:@"OK"

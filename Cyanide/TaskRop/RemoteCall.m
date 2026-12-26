@@ -4723,7 +4723,7 @@ int init_remote_call(const char* process, bool useMigFilterBypass) {
                "session. Restart the app to continue.\n", process ?: "?");
         log_user("[RUN] Injection channel unavailable: a previous injection "
                  "wedged (the device may reboot on its own — the stuck thread "
-                 "cannot be recovered). Restart Cyanide to continue.\n");
+                 "cannot be recovered). Restart Penumbra to continue.\n");
         remote_call_note_init_failure(RemoteCallInitFailureOther, 0);
         return -1;
     }

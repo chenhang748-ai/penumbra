@@ -247,7 +247,7 @@ bool supervision_set(bool supervised)
             return true;
         }
         if (state == SupervisionStateCyanide) {
-            log_user("[SUPERVISION] Already supervised by Cyanide.\n");
+            log_user("[SUPERVISION] Already supervised by Penumbra.\n");
             return true;
         }
         if (!original) {
@@ -265,7 +265,7 @@ bool supervision_set(bool supervised)
             return true;
         }
         if (state == SupervisionStateOther) {
-            log_user("[SUPERVISION] Supervised by \"%s\", not by Cyanide; left as it is.\n",
+            log_user("[SUPERVISION] Supervised by \"%s\", not by Penumbra; left as it is.\n",
                      [plist[kSupOrganizationKey] description].UTF8String ?: "?");
             return false;
         }

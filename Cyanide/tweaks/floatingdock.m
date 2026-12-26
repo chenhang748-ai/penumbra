@@ -720,7 +720,7 @@ bool floatingdock_apply_in_session(void)
     }
 
     if (!floatingdock_persist_controller(floatingController)) {
-        log_user("[FLOATING-DOCK] Warning: the new controller could not be retained and saved; do not reapply after restarting Cyanide without respringing.\n");
+        log_user("[FLOATING-DOCK] Warning: the new controller could not be retained and saved; do not reapply after restarting Penumbra without respringing.\n");
     }
 
     bool libraryDefaultsReady = floatingdock_enable_library_defaults_for_controller(floatingController);

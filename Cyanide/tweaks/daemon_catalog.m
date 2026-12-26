@@ -120,7 +120,7 @@ NSArray<CYDaemonGroup *> *daemon_catalog_groups(void)
                   @[ @"com.apple.passd" ]),
             advanced(@"location", @"Location Services", @"location",
                   @"GPS and everything that needs your location stops working.",
-                  @"Maps, Find My, Weather, location-based reminders and Cyanide's Location Services toggle stop working.",
+                  @"Maps, Find My, Weather, location-based reminders and Penumbra's Location Services toggle stop working.",
                   @[ @"com.apple.locationd" ]),
             advanced(@"thermal", @"Thermal Monitor", @"thermometer.medium",
                   @"iOS stops lowering performance when the device gets warm.",
@@ -195,7 +195,7 @@ CYDaemonGroup *daemon_catalog_legacy_recovery_group(NSDictionary *disabled)
     }
     if (!present.count) return nil;
     return advanced(@"legacy-recovery", @"Legacy Disabled Services", @"arrow.uturn.backward.circle",
-                    @"Older Cyanide versions could disable these labels. Their job presence is not checked on this OS; switch them on to remove the persisted entry.",
+                    @"Older Penumbra versions could disable these labels. Their job presence is not checked on this OS; switch them on to remove the persisted entry.",
                     nil, present);
 }
 

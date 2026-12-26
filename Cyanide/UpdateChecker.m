@@ -25,7 +25,7 @@
 
     UIAlertController *ac = [UIAlertController
         alertControllerWithTitle:@"Updates"
-                         message:@"Penumbra is pinned at version 0.0.1. Upstream Cyanide updates are "
+                         message:@"Penumbra is pinned at version 0.0.1. Upstream updates are "
                                  @"synced by the project, so there is nothing to check here."
                   preferredStyle:UIAlertControllerStyleAlert];
     [ac addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleCancel handler:nil]];

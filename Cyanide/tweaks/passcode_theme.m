@@ -1903,7 +1903,7 @@ NSDictionary *settings_passcode_ensure_selected_theme(NSError **error)
     if (dir.length == 0) {
         if (error) {
             *error = [NSError errorWithDomain:@"PasscodeTheme" code:6 userInfo:@{
-                NSLocalizedDescriptionKey: @"Cyanide's style folder is unavailable."
+                NSLocalizedDescriptionKey: @"Penumbra's style folder is unavailable."
             }];
         }
         return nil;
