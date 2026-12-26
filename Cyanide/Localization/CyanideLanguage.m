@@ -255,6 +255,12 @@ static void CYSwizzleClass(Class cls, SEL original, SEL replacement) {
 }
 @end
 
+@implementation UIButtonConfiguration (CyanideLanguage)
+- (void)cy_language_setTitle:(NSString *)title {
+    [self cy_language_setTitle:CyanideLocalized(title)];
+}
+@end
+
 @implementation UISearchBar (CyanideLanguage)
 - (void)cy_language_setPlaceholder:(NSString *)placeholder {
     [self cy_language_setPlaceholder:CyanideLocalized(placeholder)];
@@ -349,6 +355,11 @@ void CyanideLanguageInstall(void) {
             CYSwizzleInstance(listContent, @selector(setSecondaryText:),
                               @selector(cy_language_setSecondaryText:));
         }
+        // Filled/plain button configurations (Cleaner actions, Confirm,
+        // Clear Queue) title the button via UIButtonConfiguration, which
+        // never reaches UIButton -setTitle:forState:.
+        CYSwizzleInstance(UIButtonConfiguration.class, @selector(setTitle:),
+                          @selector(cy_language_setTitle:));
         CYSwizzleInstance(UITextField.class, @selector(setPlaceholder:),
                           @selector(cy_language_setPlaceholder:));
         CYSwizzleClass(UIAlertAction.class, @selector(actionWithTitle:style:handler:),

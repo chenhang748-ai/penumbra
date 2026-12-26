@@ -6269,6 +6269,18 @@ Credits: ported from the Passcode implementation created for Lara by ruter and n
 		<string>EDR</string>
 		<key>Eligibility</key>
 		<string>资格</string>
+		<key>2436 · notch (iPhone X style; hides the Dynamic Island)</key>
+		<string>2436 · 刘海屏（iPhone X 风格；隐藏灵动岛）</string>
+		<key>2556 · iPhone 14 Pro, 15, 15 Pro, 16</key>
+		<string>2556 · iPhone 14 Pro、15、15 Pro、16</string>
+		<key>2622 · iPhone 16 Pro</key>
+		<string>2622 · iPhone 16 Pro</string>
+		<key>2736 · iPhone Air</key>
+		<string>2736 · iPhone Air</string>
+		<key>2796 · 14 Pro Max, 15 Plus, 15 Pro Max, 16 Plus</key>
+		<string>2796 · 14 Pro Max、15 Plus、15 Pro Max、16 Plus</string>
+		<key>2868 · iPhone 16 Pro Max</key>
+		<string>2868 · iPhone 16 Pro Max</string>
 	</dict>
 </dict>
 </plist>
