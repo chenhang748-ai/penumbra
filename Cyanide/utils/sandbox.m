@@ -24,7 +24,12 @@
 // This is almost same behavior with sandbox_extension_consume with r/w on root
 // Confirmed works on iPhone 14 Pro/17.2.1, iPhone SE3/26.0
 int patch_sandbox_ext(void) {
-    uint64_t label = proc_get_cred_label(proc_self());
+    uint64_t self = proc_self();
+    if (!self) {
+        printf("[SANDBOX] patch_sandbox_ext skipped: proc_self unavailable (no kernel proc anchor)\n");
+        return -1;
+    }
+    uint64_t label = proc_get_cred_label(self);
     uint64_t sbx = label_get_sandbox(label);
     struct sandbox_label sbx_lbl = {0};
     kreadbuf(sbx, &sbx_lbl, sizeof(struct sandbox_label));
