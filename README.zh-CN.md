@@ -1,6 +1,8 @@
-# Penumbra
-
-[English](README.md) | 简体中文
+<div align="center">
+  <img src="Cyanide/Assets.xcassets/AppIcon.appiconset/icon-ios-1024x1024.png" width="128" alt="Penumbra App 图标">
+  <h1>Penumbra</h1>
+  <p><a href="README.md">English</a> | 简体中文</p>
+</div>
 
 Penumbra 是一个面向 **iOS 27.0 – 27.2.1** 的**半越狱**工具，由 [SemiJB27](https://github.com/mingzi88066/SemiJB27) 改造而来：把
 [Terminus](https://github.com/Revealer-team/Terminus)（基于 ANE 的内核读写）和

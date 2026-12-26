@@ -1,6 +1,8 @@
-# Penumbra
-
-English | [简体中文](README.zh-CN.md)
+<div align="center">
+  <img src="Cyanide/Assets.xcassets/AppIcon.appiconset/icon-ios-1024x1024.png" width="128" alt="Penumbra app icon">
+  <h1>Penumbra</h1>
+  <p>English | <a href="README.zh-CN.md">简体中文</a></p>
+</div>
 
 Penumbra is a **semi-jailbreak** for iOS 27.0 – 27.2.1, derived from
 [SemiJB27](https://github.com/mingzi88066/SemiJB27). It combines
