@@ -5,11 +5,11 @@
 </div>
 
 Penumbra is a **semi-jailbreak** for iOS 27.0 – 27.2.1, derived from
-[SemiJB27](https://github.com/mingzi88066/SemiJB27). It combines
+[Cyandie](https://github.com/mingzi88066/SemiJB27). It combines
 [Terminus](https://github.com/Revealer-team/Terminus) (ANE-based kernel
 read/write) with Cyanide's userland tweak injection.
 
-The layout and entry points are SemiJB27's: the same five tabs (Home, Packages,
+The layout and entry points are Cyandie's: the same five tabs (Home, Packages,
 Sources, Log, Settings) and the same tool set. Penumbra changes the name, the
 app icon (light and dark), and the user-visible wording.
 
@@ -81,7 +81,7 @@ Bundle identifier: `com.sociart.penumbra` (extension:
 
 ## Credits and licence
 
-Penumbra is built on **[SemiJB27](https://github.com/mingzi88066/SemiJB27)**
+Penumbra is built on **[Cyandie](https://github.com/mingzi88066/SemiJB27)**
 (the iOS 27 semi-jailbreak project that embeds Terminus and Cyanide), which in
 turn builds on:
 

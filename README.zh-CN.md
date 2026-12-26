@@ -4,11 +4,11 @@
   <p><a href="README.md">English</a> | 简体中文</p>
 </div>
 
-Penumbra 是一个面向 **iOS 27.0 – 27.2.1** 的**半越狱**工具，由 [SemiJB27](https://github.com/mingzi88066/SemiJB27) 改造而来：把
+Penumbra 是一个面向 **iOS 27.0 – 27.2.1** 的**半越狱**工具，由 [Cyandie](https://github.com/mingzi88066/SemiJB27) 改造而来：把
 [Terminus](https://github.com/Revealer-team/Terminus)（基于 ANE 的内核读写）和
 Cyanide 的用户空间 tweak 注入结合起来。
 
-布局和功能入口沿用 SemiJB27：还是原来那五个 tab（Home、Packages、Sources、Log、Settings），工具集也一致。Penumbra 改的是名字、App 图标（浅色 / 深色）和用户可见文案。
+布局和功能入口沿用 Cyandie：还是原来那五个 tab（Home、Packages、Sources、Log、Settings），工具集也一致。Penumbra 改的是名字、App 图标（浅色 / 深色）和用户可见文案。
 
 - **手动激活**：在 Home tab 点 **Run Exploit**——匹配精确的机型/build profile → 解 KASLR → 拉起 ANE 内核原语 → 校验内核读写。
 - **激活之后**：内核读写、用户空间注入（SpringBoard / App tweak）以及内置工具集可用。
@@ -64,7 +64,7 @@ Bundle ID：`com.sociart.penumbra`（扩展：`com.sociart.penumbra.controls`）
 
 ## 致谢与许可
 
-Penumbra 基于 **[SemiJB27](https://github.com/mingzi88066/SemiJB27)**（内嵌 Terminus 与 Cyanide 的 iOS 27 半越狱项目）改造而来，其上游为：
+Penumbra 基于 **[Cyandie](https://github.com/mingzi88066/SemiJB27)**（内嵌 Terminus 与 Cyanide 的 iOS 27 半越狱项目）改造而来，其上游为：
 
 - [Terminus](https://github.com/Revealer-team/Terminus) — GPL-3.0（含 Dopamine 例外）
 - Cyanide — AGPL-3.0
