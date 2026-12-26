@@ -97,5 +97,17 @@
     "bulk_probe": "KBULK PROBE PASS magic=0xfeedfacf repeated=1 qword_write=1 qword_restore=1 buffer_write=1 buffer_restore=1 total_ms=2190",
     "teardown": "KBULK END windows=38 pointer_restored=1 ack_restored=1 controls_rearmed=1 elapsed_ms=2164"
   },
-  "templates_validated": true
+  "templates_validated": true,
+  "remotecall": {
+    "allproc": "0xfffffff00adfc400",
+    "zombproc": "0xfffffff00adfc408",
+    "proc_list_next": "0x0",
+    "proc_pid": "0x60",
+    "source": "kernelcache.iphone15,3-24B5089g.im4p (IM4P krnl KernelManagement_host-514.40.8, lzfse bvx2 -> 67321856 bytes raw fileset, sha256 4dd51858695392cf0fcacdb14d9237260bb47cae2b3135770f9603c23a6ca8a3)",
+    "evidence": {
+      "allproc_refs": "adrp 0xadfc000 + 0x400 (allproc) / +0x408 (zombproc) referenced by proc_iterate at 0xfffffff00a7919b4 and 0xfffffff00a791ac0; proc_add LIST_INSERT_HEAD at 0xfffffff00a78ea58 also references 0xfffffff00adfc400",
+      "fields_observed": "proc_iterate reads p_pid at proc+0x60 (ldr w8,[x25,#0x60]) and p_list.le_next at proc+0x0 (ldr x25,[x25,#0]); p_stat byte read at +0xe08 and flag word at +0x454 in the same function",
+      "not_derived": "RemoteCall thread/task offsets (thread.t_tro, thread.ctid, thread.ast, thread.mach_exc_info, task.task_exc_guard, ipc_space table, etc.) were NOT derived for 24B5089g yet; offsets.m's 26.0 table does not match the 24A446 profiles, so do not copy them blindly"
+    }
+  }
 }
