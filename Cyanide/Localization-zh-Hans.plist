@@ -2351,6 +2351,78 @@ com.apple.mobiletimer.png</string>
 		<string>多个微调</string>
 		<key>Supervised by Penumbra (set by Penumbra).</key>
 		<string>受监管组织：Penumbra（由 Penumbra 设置）。</string>
+		<key>Experimental. On interleaves the socket spray with search-mapping allocation and scans each mapping tail-first, aiming to find the PCB in fewer reads. Off uses the proven bulk-spray + forward-scan path. A18/M4 only; effective on the next fresh chain run.</key>
+		<string>实验性。开启后会把 socket spray 与搜索映射分配交错进行，并在每个映射上从尾部先扫描，目标是用更少的读取找到 PCB。关闭则使用已验证的批量 spray + 正向扫描路径。仅限 A18/M4；在下一次全新漏洞利用链运行后生效。</string>
+		<key>On stops after 4 search passes and reports a clean retry instead of grinding — which can otherwise end in an aperture panic on a device that never lands the PCB. On (default) stops; Off (legacy, matches 1.5.5) grinds until the exploit acquires. A18/M4 only; effective on the next fresh chain run.</key>
+		<string>开启后会在 4 次搜索遍历后停止并报告干净重试，而不是继续硬跑 — 在始终拿不到 PCB 的设备上，硬跑可能以孔径 panic 收场。开启（默认）会停止；关闭（旧行为，与 1.5.5 一致）会一直跑到漏洞利用成功为止。仅限 A18/M4；在下一次全新漏洞利用链运行后生效。</string>
+		<key>On re-runs the chain automatically when the exploit misses, up to the attempt cap below — the progress screen just keeps spinning until it lands or the cap is hit. Never retries a wedged injection. Every attempt is an independent panic dice roll, so the cap bounds your exposure per tap.</key>
+		<string>开启后，漏洞利用未命中时会自动重新运行漏洞利用链，最多次数见下方上限 — 进度界面会一直转圈，直到成功或达到上限。注入卡死时绝不重试。每次尝试都是一次独立的 panic 概率赌博，因此上限限定了你每次点击的风险。</string>
+		<key>Maximum automatic re-runs after the first miss. Enable Auto-retry failed chain runs to change this.</key>
+		<string>首次未命中后自动重跑的最大次数。请开启「自动重试失败的漏洞利用链运行」后再修改。</string>
+		<key>Diagnostic. When an injection wedges, the stuck system-process thread dooms the device to a hardware-watchdog reset within ~2 minutes — which can leave no panic log at all. On instead flushes the log and panics the kernel immediately via KRW: the reboot is instant and always writes a panic-full stamped with the CYANIDE signature address 0x4359414e494445xx. Off keeps the standard abort + restart flow.</key>
+		<string>诊断用。当注入卡死时，卡住的系统进程线程会让设备在约 2 分钟内被硬件看门狗复位 — 这样可能完全留不下 panic 日志。开启后则会先刷写日志并通过 KRW 立即让内核 panic：重启即刻发生，且总会写入带有 CYANIDE 签名地址 0x4359414e494445xx 的 panic-full。关闭则保持标准的 abort + 重启流程。</string>
+		<key>Logs the full RemoteCall internals for every exploit run, tweak apply and Process Viewer action. Off keeps the log readable; turn it on before reproducing an issue, then share the log.</key>
+		<string>为每次漏洞利用运行、微调应用和进程查看器操作记录完整的 RemoteCall 内部细节。关闭时日志更易读；复现问题前打开，然后分享日志。</string>
+		<key>Off hides the Sources tab and repo packages, stops refreshing sources, and skips repo tweaks when applying (running ones are stopped). Local QuickLoader .js files still work.</key>
+		<string>关闭后会隐藏「软件源」标签页和软件源软件包、停止刷新软件源，并在应用时跳过软件源微调（正在运行的会被停止）。本地 QuickLoader .js 文件仍可使用。</string>
+		<key>With saved kernel access, activating or deactivating a tweak in the Installer applies just that tweak at once instead of adding it to the queue. Without kernel access, and for OTA, Hide Home Bar and repo tweaks, the queue works as before.</key>
+		<string>有已保存的内核访问时，在安装器中开启或关闭某个微调会立即只应用该微调，而不加入队列。没有内核访问时，以及对于 OTA、隐藏主屏幕指示条和软件源微调，队列行为与之前一致。</string>
+		<key>Required for app-driven live tweaks to persist while minimized, including StatBar receiving fresh live data.</key>
+		<string>应用驱动的实时微调在最小化时保持存活所必需，包括让 StatBar 继续接收实时数据。</string>
+		<key>Moves the selected Home Screen app into a newly available Dock slot when SBCustomizer is applied.</key>
+		<string>启用 SBCustomizer 时，把选中的主屏幕应用移入新腾出的程序坞位置。</string>
+		<key>Defaults to the Watusi WhatsApp duplicate.</key>
+		<string>默认选中 Watusi WhatsApp 副本。</string>
+		<key>Draws app names under the dock icons, which stock iOS leaves off. Unavailable while Hide icon labels is on — the dock follows the home screen.</key>
+		<string>在程序坞图标下方显示应用名称（系统 iOS 默认不显示）。开启「隐藏图标名称」时不可用 — 程序坞会跟随主屏幕。</string>
+		<key>Highest watchOS pairing generation this iPhone will accept. 99 raises the phone-side ceiling for newer watchOS releases.</key>
+		<string>此 iPhone 可接受的最高 watchOS 配对世代。99 会提高手机端上限，以支持更新的 watchOS 版本。</string>
+		<key>Lowest pairing setup generation this iPhone will accept. Keep this at 23 so generation-23 setup messages are not rejected.</key>
+		<string>此 iPhone 可接受的最低配对设置世代。保持为 23，以免第 23 代设置消息被拒绝。</string>
+		<key>Leave this alone unless you are trying to pair an old S-chip watch, such as a Series 3.</key>
+		<string>除非你要配对旧的 S 芯片手表（例如 Series 3），否则不要改动此项。</string>
+		<key>Leave this alone unless switching between multiple older paired watches is not working.</key>
+		<string>除非在多个旧款已配对手表之间切换无法使用，否则不要改动此项。</string>
+		<key>Seconds the lock screen stays awake before it dims and sleeps, while you read notifications. Separate from Settings &gt; Auto-Lock. Default 60, min 5, max 3600. Face ID gaze can keep it on longer.</key>
+		<string>你阅读通知时锁屏保持亮屏、之后变暗并休眠的秒数。与「设置 &gt; 自动锁定」相互独立。默认 60，最小 5，最大 3600。Face ID 注视会进一步延长亮屏。</string>
+		<key>Writes the value and offers a respring to apply it.</key>
+		<string>写入该值并提示注销重启以生效。</string>
+		<key>Clears the floor; offers a respring to apply.</key>
+		<string>清除该下限，并提示注销重启以生效。</string>
+		<key>Shows the floor currently written in SpringBoard. Needs kernel access — run the chain first.</key>
+		<string>显示当前写入 SpringBoard 的下限。需要内核访问 — 请先运行漏洞利用链。</string>
+		<key>1.00 = default, 0.50 = 2× faster, 0.25 = 4× faster. Minimum is 0.01.</key>
+		<string>1.00 = 默认，0.50 = 快 2 倍，0.25 = 快 4 倍。最小值为 0.01。</string>
+		<key>Top and bottom rows move separately. Changes update live while NiceBar Lite is running.</key>
+		<string>顶部与底部行分别移动。NiceBar Lite 运行时更改会实时更新。</string>
+		<key>Stops the physics and puts the icons back.</key>
+		<string>停止物理效果并把图标放回原位。</string>
+		<key>Starts Gravity Lite right away, without the Apply queue.</key>
+		<string>立即启动 Gravity Lite，不经过「应用」队列。</string>
+		<key>The same system-wide switch as Settings → Privacy &amp; Security → Location Services.</key>
+		<string>与 设置 → 隐私与安全性 → 定位服务 相同的系统级开关。</string>
+		<key>Reset can take a few minutes. If location still looks simulated, reboot and wait a little longer.</key>
+		<string>重置可能需要几分钟。如果位置仍显示为模拟状态，请重启并再多等一会儿。</string>
+		<key>This is a runtime SpringBoard method patch. It does not write system files; respring restores the stock app switcher.</key>
+		<string>这是运行时 SpringBoard 方法补丁。不写入系统文件；注销重启会恢复系统原始的应用切换器。</string>
+		<key>If you respring after Hide Home Bar, run App Switcher Grid again because respring resets this live SpringBoard patch.</key>
+		<string>如果你在「隐藏主屏幕指示条」之后注销重启，请重新运行应用切换器网格，因为注销重启会重置这项实时 SpringBoard 补丁。</string>
+		<key>Restores the original switcher style in the active SpringBoard session when available.</key>
+		<string>在可用的前提下，于当前 SpringBoard 会话中恢复原始切换器样式。</string>
+		<key>Turn it off in the Installer to bring the stock Dock back; a respring always does.</key>
+		<string>在安装器中关闭它可恢复原始程序坞；注销重启也总会恢复。</string>
+		<key>Always On keeps the Face ID retry pulse and unlock request armed in SpringBoard until Disable, Clean Up, or respring.</key>
+		<string>「始终开启」会让 Face ID 重试脉冲和解锁请求在 SpringBoard 中保持待命，直到「停用」「清理」或注销重启。</string>
+		<key>Keeps pickup-to-unlock armed after Penumbra closes.</key>
+		<string>在 Penumbra 关闭后仍保持拿起解锁待命。</string>
+		<key>Stops the SpringBoard timers.</key>
+		<string>停止 SpringBoard 定时器。</string>
+		<key>Always On uses this as the off→on pulse gap. Default is 0.3s.</key>
+		<string>「始终开启」用它作为关→开脉冲间隔。默认 0.3 秒。</string>
+		<key>In progress — not wired yet. This blocker is disabled for now.</key>
+		<string>进行中 — 尚未接入。此阻断项目前处于禁用状态。</string>
+		<key>In progress</key>
+		<string>进行中</string>
 	</dict>
 </dict>
 </plist>

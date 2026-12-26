@@ -35,8 +35,16 @@ UI_CONTEXT = re.compile(
     r"(?:[A-Za-z_][A-Za-z0-9_]*(?:title|message|text|placeholder|label|header|footer|"
     r"prompt|subtitle|detail|hint|description|name|summary|status|button|card|row|"
     r"item|tile))\s*(?:=|:)\s*$|"
-    r'@"title"\s*:\s*$|@"footer"\s*:\s*$|@"text"\s*:\s*$)'
+    r'@"[A-Za-z_]+"\s*:\s*$)'
 )
+# Dictionary rows: @"subtitle": @"…", @"value": @"…". Only these keys hold UI
+# copy; @"name" (city names), @"format" (date patterns) and repo/filename
+# fields are data and stay as they are.
+UI_DICT_KEYS = {
+    "title", "subtitle", "text", "footer", "note", "description", "label",
+    "placeholder", "hint", "summary", "detail", "caption", "prompt", "value",
+}
+DICT_KEY = re.compile(r'@"([A-Za-z_]+)"\s*:\s*$')
 WHITESPACE = re.compile(r"^\s*$")
 ENGLISH = re.compile(r"[A-Za-z]{2,}")
 # @"a " @MACRO @" b" builds one string at runtime; the macro value is not
@@ -56,6 +64,10 @@ def unescape(raw: str) -> str:
                 out.append("\n")
             elif n == "t":
                 out.append("\t")
+            elif n == "u" and re.fullmatch(r"[0-9a-fA-F]{4}", raw[i + 2:i + 6]):
+                out.append(chr(int(raw[i + 2:i + 6], 16)))
+                i += 6
+                continue
             elif n == '"':
                 out.append('"')
             elif n == "\\":
@@ -86,7 +98,15 @@ def scan(path: Path):
     while i < len(tokens):
         tok = tokens[i]
         before = src[max(0, tok.start() - 90):tok.start()].rstrip()
-        if tok.group(1) != "@" or not UI_CONTEXT.search(before):
+        if tok.group(1) != "@":
+            i += 1
+            continue
+        dict_key = DICT_KEY.search(before)
+        if dict_key:
+            if dict_key.group(1) not in UI_DICT_KEYS:
+                i += 1
+                continue
+        elif not UI_CONTEXT.search(before):
             i += 1
             continue
         parts = [tok.group(2)]

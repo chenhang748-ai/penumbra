@@ -15672,7 +15672,7 @@ UIViewController *settings_make_daemons_viewer(void)
         case RootSectionInDev:         return (NSInteger)self.inDevBundleRows.count;
         case RootSectionSystemBundles:  return (NSInteger)self.systemBundleRows.count;
         case RootSectionLara:           return settings_device_supported() ? (NSInteger)self.laraRows.count : 0;
-        case RootSectionAbout:          return 7;
+        case RootSectionAbout:          return 6;
         case RootSectionWarning:        return 0;
         case RootSectionCount:          return 0;
     }
@@ -16126,19 +16126,14 @@ UIViewController *settings_make_daemons_viewer(void)
             cell.textLabel.text = @"Tweak SDK";
             break;
         case 2:
-            cell.imageView.image = [SettingsViewController iconBadgeWithSymbol:@"app.fill" color:UIColor.systemTealColor size:29.0];
-            cell.textLabel.text = @"App Icon";
-            cell.detailTextLabel.text = [[self currentAppIconStyle] isEqualToString:@"classic"] ? @"Classic" : @"Modern";
-            break;
-        case 3:
             cell.imageView.image = [SettingsViewController iconBadgeWithSymbol:@"doc.text.magnifyingglass" color:UIColor.systemGrayColor size:29.0];
             cell.textLabel.text = @"View Log";
             break;
-        case 4:
+        case 3:
             cell.imageView.image = [SettingsViewController iconBadgeWithSymbol:@"square.and.arrow.up" color:UIColor.systemGreenColor size:29.0];
             cell.textLabel.text = @"Share Log";
             break;
-        case 5:
+        case 4:
             cell.imageView.image = [SettingsViewController iconBadgeWithSymbol:@"dot.radiowaves.left.and.right" color:UIColor.systemBlueColor size:29.0];
             cell.textLabel.text = @"Share Live Log";
             break;
@@ -17824,125 +17819,6 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
     [d synchronize];
     settings_schedule_live_apply_for_key(kSettingsLiveWPEnabled);
     [self reloadSectionOrAll:SectionLiveWP];
-}
-
-// "Classic" alternate icon is registered in Info.plist with CFBundleIconFiles
-// pointing to Penumbra-Classic@{2,3}x.png at the bundle root. Modern is the
-// asset-catalog primary, selected by passing nil to setAlternateIconName:.
-+ (UIImage *)appIconPreviewForStyle:(NSString *)style
-{
-    NSString *name = [style isEqualToString:@"classic"] ? @"preview-classic" : @"preview-modern";
-    UIImage *raw = [UIImage imageNamed:name];
-    if (!raw) return nil;
-    // Render with iOS home-screen corner radius (≈22% of side) so the thumb
-    // matches what users see on SpringBoard. 52pt fits in the default subtitle
-    // cell row height without forcing layout overrides.
-    CGFloat side = 52.0;
-    CGFloat radius = side * 0.22;
-    UIGraphicsImageRendererFormat *fmt = [UIGraphicsImageRendererFormat preferredFormat];
-    UIGraphicsImageRenderer *r = [[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(side, side) format:fmt];
-    return [r imageWithActions:^(UIGraphicsImageRendererContext *ctx) {
-        UIBezierPath *p = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(0, 0, side, side)
-                                                      cornerRadius:radius];
-        [p addClip];
-        [raw drawInRect:CGRectMake(0, 0, side, side)];
-    }];
-}
-
-- (NSString *)currentAppIconStyle
-{
-    NSString *alt = [UIApplication sharedApplication].alternateIconName;
-    return [alt isEqualToString:@"Classic"] ? @"classic" : @"modern";
-}
-
-- (UITableViewCell *)buildAppIconCellAtRow:(NSInteger)row tableView:(UITableView *)tableView
-{
-    UITableViewCell *cell = [tableView dequeueReusableCellWithIdentifier:@"appicon"];
-    if (!cell) {
-        cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:@"appicon"];
-        cell.detailTextLabel.numberOfLines = 0;
-    }
-    cell.textLabel.font = [UIFont systemFontOfSize:17.0];
-    cell.textLabel.textColor = UIColor.labelColor;
-    cell.detailTextLabel.font = [UIFont systemFontOfSize:13.0];
-    cell.detailTextLabel.textColor = UIColor.secondaryLabelColor;
-    cell.selectionStyle = UITableViewCellSelectionStyleDefault;
-
-    NSString *style = (row == 0) ? @"modern" : @"classic";
-    cell.imageView.image = [SettingsViewController appIconPreviewForStyle:style];
-
-    if (row == 0) {
-        cell.textLabel.text = @"Modern";
-        cell.detailTextLabel.text = @"Default — refreshed v2 mark.";
-    } else {
-        cell.textLabel.text = @"Classic";
-        cell.detailTextLabel.text = @"Original release artwork.";
-    }
-
-    BOOL selected = [[self currentAppIconStyle] isEqualToString:style];
-    cell.accessoryType = selected ? UITableViewCellAccessoryCheckmark : UITableViewCellAccessoryNone;
-    return cell;
-}
-
-- (void)selectAppIconAtRow:(NSInteger)row inTableView:(UITableView *)tableView
-{
-    NSString *style = (row == 0) ? @"modern" : @"classic";
-    if ([[self currentAppIconStyle] isEqualToString:style]) return;
-
-    if (![UIApplication sharedApplication].supportsAlternateIcons) {
-        UIAlertController *ac = [UIAlertController
-            alertControllerWithTitle:@"Can't Change Icon"
-                             message:@"This iOS build doesn't expose alternate icon switching."
-                      preferredStyle:UIAlertControllerStyleAlert];
-        [ac addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleCancel handler:nil]];
-        [self presentViewController:ac animated:YES completion:nil];
-        return;
-    }
-
-    NSString *altName = [style isEqualToString:@"classic"] ? @"Classic" : nil;
-    [[UIApplication sharedApplication] setAlternateIconName:altName completionHandler:^(NSError * _Nullable error) {
-        if (error) {
-            printf("[SETTINGS] app icon switch to '%s' failed: %s\n",
-                   style.UTF8String,
-                   error.localizedDescription.UTF8String);
-        } else {
-            printf("[SETTINGS] app icon switched to %s\n", style.UTF8String);
-        }
-        dispatch_async(dispatch_get_main_queue(), ^{
-            NSIndexSet *idx = [NSIndexSet indexSetWithIndex:RootSectionAbout];
-            [tableView reloadSections:idx withRowAnimation:UITableViewRowAnimationNone];
-        });
-    }];
-}
-
-- (void)showAppIconPicker
-{
-    if (![UIApplication sharedApplication].supportsAlternateIcons) {
-        UIAlertController *ac = [UIAlertController
-            alertControllerWithTitle:@"Can't Change Icon"
-                             message:@"This iOS build doesn't expose alternate icon switching."
-                      preferredStyle:UIAlertControllerStyleAlert];
-        [ac addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleCancel handler:nil]];
-        [self presentViewController:ac animated:YES completion:nil];
-        return;
-    }
-    NSString *current = [self currentAppIconStyle];
-    UIAlertController *ac = [UIAlertController
-        alertControllerWithTitle:@"App Icon"
-                         message:nil
-                  preferredStyle:UIAlertControllerStyleActionSheet];
-    NSString *modernTitle = [current isEqualToString:@"modern"] ? @"Modern ✓" : @"Modern";
-    NSString *classicTitle = [current isEqualToString:@"classic"] ? @"Classic ✓" : @"Classic";
-    [ac addAction:[UIAlertAction actionWithTitle:modernTitle style:UIAlertActionStyleDefault handler:^(UIAlertAction *_) {
-        [self selectAppIconAtRow:0 inTableView:self.tableView];
-    }]];
-    [ac addAction:[UIAlertAction actionWithTitle:classicTitle style:UIAlertActionStyleDefault handler:^(UIAlertAction *_) {
-        [self selectAppIconAtRow:1 inTableView:self.tableView];
-    }]];
-    [ac addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
-    ac.popoverPresentationController.sourceView = self.view;
-    ac.popoverPresentationController.sourceRect = CGRectMake(self.view.bounds.size.width / 2, self.view.bounds.size.height / 2, 0, 0);
-    [self presentViewController:ac animated:YES completion:nil];
 }
 
 #pragma mark - Links
@@ -19974,15 +19850,14 @@ void cyanide_present_contact(UIViewController *host)
                         [self.navigationController pushViewController:docs animated:YES];
                         break;
                     }
-                    case 2: [self showAppIconPicker]; break;
-                    case 3: [self openViewLog]; break;
-                    case 4: [self openShareLog]; break;
-                    case 5: {
+                    case 2: [self openViewLog]; break;
+                    case 3: [self openShareLog]; break;
+                    case 4: {
                         UITableViewCell *cell = [tableView cellForRowAtIndexPath:indexPath];
                         [self openShareLiveLogFrom:cell];
                         break;
                     }
-                    case 6: [self presentLanguagePicker]; break;
+                    case 5: [self presentLanguagePicker]; break;
                 }
                 return;
             }
