@@ -52,7 +52,6 @@ final class PenumbraModel: ObservableObject {
     @Published var hasProfile = false
     @Published var kernelBase = "—"
     @Published var kernelSlide = "—"
-    @Published var autoActivate = false
     @Published var lines: [String] = []
 
     init() {
@@ -67,7 +66,6 @@ final class PenumbraModel: ObservableObject {
         active = PenumbraManager.isActivated()
         kernelBase = PenumbraManager.kernelBaseText()
         kernelSlide = PenumbraManager.kernelSlideText()
-        autoActivate = PenumbraManager.autoActivate()
     }
 
     func append(_ text: String) {
@@ -119,11 +117,6 @@ final class PenumbraModel: ObservableObject {
                 "Session closed. Reboot to fully restore.",
                 "已关闭（如需完全恢复请重启设备）。"))
         }
-    }
-
-    func setAuto(_ on: Bool) {
-        autoActivate = on
-        PenumbraManager.setAutoActivate(on)
     }
 }
 
@@ -276,13 +269,6 @@ struct PenumbraHomeView: View {
         .fullScreenCover(isPresented: $showToolbox) {
             PenumbraToolboxView()
         }
-        .onReceive(NotificationCenter.default.publisher(
-            for: PenumbraManagerAutoActivateDidFinishNotification)) { note in
-            if let message = note.userInfo?["message"] as? String, !message.isEmpty {
-                model.append(message)
-            }
-            model.refresh()
-        }
     }
 
     private var header: some View {
@@ -387,19 +373,6 @@ struct PenumbraHomeView: View {
                                     systemImage: "power",
                                     tint: penumbraDanger) { model.deactivate() }
             }
-
-            HStack {
-                Text(PenumbraL10n.t("Auto-activate on launch", "启动时自动激活"))
-                    .font(.system(size: 14))
-                    .foregroundStyle(.white.opacity(0.7))
-                Spacer()
-                Toggle("", isOn: Binding(get: { model.autoActivate },
-                                         set: { model.setAuto($0) }))
-                    .labelsHidden()
-                    .tint(penumbraAccent)
-            }
-            .padding(.horizontal, 4)
-            .padding(.top, 2)
         }
     }
 

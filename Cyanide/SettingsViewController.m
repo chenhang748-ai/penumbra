@@ -440,7 +440,6 @@ NSString * const kSettingsA18Interleave = @"A18Interleave";
 NSString * const kSettingsA18MemoryShaping = @"A18MemoryShaping";
 NSString * const kSettingsA18BoundedSearch = @"A18BoundedSearch";
 NSString * const kSettingsRemoteSettleMode  = @"RemoteSettleMode";
-NSString * const kSettingsAutoRunKexploit    = @"AutoRunKexploit";
 NSString * const kSettingsRunPatchSandboxExt = @"RunPatchSandboxExt";
 NSString * const kSettingsKeepAlive          = @"KeepAlive";
 

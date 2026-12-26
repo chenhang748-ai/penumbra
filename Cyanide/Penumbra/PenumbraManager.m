@@ -14,11 +14,9 @@
 extern uint64_t g_kernel_base;
 extern uint64_t g_kernel_slide;
 
-static NSString * const kPenumbraAutoActivateKey = @"AutoRunKexploit";
 // Main-thread guard: one activation attempt at a time (launch auto-activate
 // and the home Activate button share this).
 static BOOL sPenumbraActivating = NO;
-NSNotificationName const PenumbraManagerAutoActivateDidFinishNotification = @"PenumbraManagerAutoActivateDidFinish";
 
 @implementation PenumbraManager
 
@@ -115,7 +113,6 @@ NSNotificationName const PenumbraManagerAutoActivateDidFinishNotification = @"Pe
         NSString *backend = terminus_bridge_status();
         if (backend.length) [s appendFormat:@"后端：%@\n", backend];
     }
-    [s appendFormat:@"自动激活：%@\n", [self autoActivate] ? @"开" : @"关"];
     [s appendString:@"\n说明：半越狱不绕过 SPTM，重启后失效，需重新激活。\n"];
     [s appendString:@"A12/A13 可配合 Momentarius 实现完整越狱；A14+ 仅限用户空间注入。\n"];
     return s;
@@ -203,15 +200,6 @@ NSNotificationName const PenumbraManagerAutoActivateDidFinishNotification = @"Pe
         settings_run_actions();
         completion(@"[+] 已触发已启用的用户空间注入动作。");
     });
-}
-
-+ (BOOL)autoActivate {
-    return [[NSUserDefaults standardUserDefaults] boolForKey:kPenumbraAutoActivateKey];
-}
-
-+ (void)setAutoActivate:(BOOL)enabled {
-    [[NSUserDefaults standardUserDefaults] setBool:enabled forKey:kPenumbraAutoActivateKey];
-    [[NSUserDefaults standardUserDefaults] synchronize];
 }
 
 @end

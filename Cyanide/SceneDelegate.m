@@ -15,7 +15,6 @@
 #import "FileBrowserViewController.h"
 #import "Localization/CyanideLanguage.h"
 #import "Penumbra/PenumbraToolboxBridge.h"
-#import "Penumbra/PenumbraManager.h"
 #import "TaskRop/Exception.h"   // round 30: excport lifecycle gate (early close)
 
 /// SwiftUI home panel (Cyanide/Penumbra/PenumbraHome.swift)
@@ -144,8 +143,6 @@ static BOOL scene_request_launched_app(void)
 
 @interface SceneDelegate ()
 @property (nonatomic, assign) BOOL didSelectInitialTab;
-// Penumbra: "Auto-activate on launch" is attempted at most once per process.
-@property (nonatomic, assign) BOOL didAutoActivate;
 // Penumbra: the storyboard tab UI, kept alive as the toolbox.
 @property (nonatomic, strong) UIViewController *penumbraLegacyRoot;
 // A shortcut URL waiting for the scene to become active: kernel access is
@@ -1165,32 +1162,6 @@ static const double kQuietMinPhase = 0.35;   // a phase stays readable at least 
     }
 }
 
-// Penumbra: the home panel's "Auto-activate on launch" toggle. The old tab UI
-// read AutoRunKexploit in ViewController.viewDidLoad, which is no longer in the
-// root chain, so honour it here once the scene is active (the excport gate is
-// open again by then). One attempt per process, never during a shortcut action.
-- (void)autoActivateIfNeeded {
-    if (self.didAutoActivate) return;
-    if (![PenumbraManager autoActivate]) return;
-    self.didAutoActivate = YES;
-    if ([PenumbraManager isActivated]) return;
-    if (![PenumbraManager isVulnerableIOS] || ![PenumbraManager matchedProfile]) {
-        log_user("[AUTO] auto-activate skipped: no kernel window or matching profile\n");
-        return;
-    }
-    log_user("[AUTO] auto-activate on launch\n");
-    [PenumbraManager activateWithProgress:^(NSString *line) {
-        log_user("[AUTO] %s\n", line.UTF8String ?: "");
-    } completion:^(BOOL ok, NSString *message) {
-        // activateWithProgress: completes on the main queue.
-        log_user("[AUTO] %s\n", message.UTF8String ?: (ok ? "done" : "failed"));
-        [[NSNotificationCenter defaultCenter]
-            postNotificationName:PenumbraManagerAutoActivateDidFinishNotification
-                          object:nil
-                        userInfo:@{ @"ok": @(ok), @"message": message ?: @"" }];
-    }];
-}
-
 - (void)selectInitialTabIfNeeded {
     if (self.didSelectInitialTab) return;
     // Penumbra: the window root is the SwiftUI home panel; the storyboard tab
@@ -1240,7 +1211,6 @@ static const double kQuietMinPhase = 0.35;   // a phase stays readable at least 
     }
     // Penumbra: the app is pinned at 0.0.1 and upstream Cyanide updates are
     // synced by the project, so there is no in-app update check here.
-    if (!self.actionInProgress && !self.pendingActionURL) [self autoActivateIfNeeded];
 }
 
 

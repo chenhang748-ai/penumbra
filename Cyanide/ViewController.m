@@ -229,10 +229,6 @@ int escape_sbx_demo3(void) {
 - (void)viewDidLoad {
     [super viewDidLoad];
 
-    if ([[NSUserDefaults standardUserDefaults] boolForKey:kSettingsAutoRunKexploit]) {
-        settings_run_actions();
-    }
-
     // Penumbra: present the semi-jailbreak control panel on launch.
     dispatch_async(dispatch_get_main_queue(), ^{
         UIViewController *panel = [PenumbraHomeHost makeViewController];
