@@ -1878,13 +1878,16 @@ static void settings_purge_legacy_access_auth(void)
 {
     NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
     NSString *legacy = settings_legacy_access_label();
-    NSArray<NSString *> *keys = @[
-        [@"Penumbra" stringByAppendingFormat:@"%@Linked", legacy],
-        [@"Penumbra" stringByAppendingFormat:@"%@DisplayName", legacy],
-        [@"Penumbra" stringByAppendingFormat:@"%@TierTitle", legacy],
-        [@"Penumbra" stringByAppendingFormat:@"%@PledgeCents", legacy],
-        [@"Penumbra" stringByAppendingFormat:@"%@LastRefresh", legacy],
-    ];
+    // The keys were written under the old Cyanide prefix before the rename;
+    // clear both so an upgraded install does not keep stale entries.
+    NSMutableArray<NSString *> *keys = [NSMutableArray array];
+    for (NSString *prefix in @[ @"Cyanide", @"Penumbra" ]) {
+        [keys addObject:[prefix stringByAppendingFormat:@"%@Linked", legacy]];
+        [keys addObject:[prefix stringByAppendingFormat:@"%@DisplayName", legacy]];
+        [keys addObject:[prefix stringByAppendingFormat:@"%@TierTitle", legacy]];
+        [keys addObject:[prefix stringByAppendingFormat:@"%@PledgeCents", legacy]];
+        [keys addObject:[prefix stringByAppendingFormat:@"%@LastRefresh", legacy]];
+    }
     BOOL changed = NO;
     for (NSString *key in keys) {
         if ([defaults objectForKey:key] != nil) {
@@ -13831,7 +13834,7 @@ BOOL settings_root_remove_xattr(NSString *path, const char *name, NSString **err
     if (!data) return nil;
 
     NSURL *url = [NSURL fileURLWithPath:
-        [NSTemporaryDirectory() stringByAppendingPathComponent:@"CyanideThemeTemplate.plist"]];
+        [NSTemporaryDirectory() stringByAppendingPathComponent:@"PenumbraThemeTemplate.plist"]];
     if (![data writeToURL:url options:NSDataWritingAtomic error:error]) return nil;
     return url;
 }
@@ -18007,7 +18010,7 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
     NSString *iosVersion = [UIDevice currentDevice].systemVersion ?: @"unknown";
     struct utsname info; uname(&info);
     NSString *machine = [NSString stringWithUTF8String:info.machine] ?: @"unknown";
-    NSString *summary = [NSString stringWithFormat:@"Penumbra diagnostic log\nCyanide %@ · iOS %@ · %@",
+    NSString *summary = [NSString stringWithFormat:@"Penumbra diagnostic log\nPenumbra %@ · iOS %@ · %@",
                          appVersion, iosVersion, machine];
 
     UIActivityViewController *vc = [[UIActivityViewController alloc] initWithActivityItems:@[summary, logURL]

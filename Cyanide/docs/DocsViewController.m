@@ -471,7 +471,7 @@ static NSString * const kFooterID      = @"DocsFooter";
            @"symbol": @"book.closed.fill",
            @"tint": UIColor.systemPurpleColor,
            @"footer": @"Read sbcustomizer.m, statbar.m, and axonlite.m in "
-                      @"Penumbra/tweaks/ for shipped patterns at increasing complexity.",
+                      @"Cyanide/tweaks/ for shipped patterns at increasing complexity.",
            @"rows": @[
                @{ @"kind": @"prose",
                   @"text": @"Penumbra tweaks are app-side drivers. No SpringBoard dylibs, no "
@@ -505,7 +505,7 @@ static NSString * const kFooterID      = @"DocsFooter";
         @{ @"title": @"A minimal tweak",
            @"symbol": @"doc.text.fill",
            @"tint": UIColor.systemOrangeColor,
-           @"footer": @"Drop both files in Penumbra/tweaks/. The Xcode project uses "
+           @"footer": @"Drop both files in Cyanide/tweaks/. The Xcode project uses "
                       @"PBXFileSystemSynchronizedRootGroup, so new files are picked up "
                       @"automatically — no pbxproj edits needed.",
            @"rows": @[

@@ -198,7 +198,11 @@ static SupervisionState sup_state_of(NSDictionary *plist)
 {
     if (![plist[kSupIsSupervisedKey] boolValue]) return SupervisionStateOff;
     NSString *org = plist[kSupOrganizationKey];
-    return [org isEqual:@SUPERVISION_ORGANIZATION_NAME] ? SupervisionStateCyanide : SupervisionStateOther;
+    // Devices supervised by an older Penumbra build carry the old organization
+    // name; treat them as ours so they can still be restored. New writes use
+    // SUPERVISION_ORGANIZATION_NAME.
+    BOOL ours = [org isEqual:@SUPERVISION_ORGANIZATION_NAME] || [org isEqual:@"Cyanide"];
+    return ours ? SupervisionStateCyanide : SupervisionStateOther;
 }
 
 SupervisionState supervision_read_state(void)
