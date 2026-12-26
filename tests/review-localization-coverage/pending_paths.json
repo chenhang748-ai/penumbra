@@ -1,0 +1,14 @@
+{
+ "buttoncfg:CleanerViewController.m:1160": "UIButtonConfiguration.title not localized: CleanerViewController.m:1160: @\"Cleaning…\"",
+ "buttoncfg:CleanerViewController.m:1162": "UIButtonConfiguration.title not localized: CleanerViewController.m:1162: [NSString stringWithFormat:@\"Clean Selected · %@\", cleaner_b",
+ "buttoncfg:CleanerViewController.m:1163": "UIButtonConfiguration.title not localized: CleanerViewController.m:1163: @\"Select Items to Clean\"",
+ "buttoncfg:CleanerViewController.m:1972": "UIButtonConfiguration.title not localized: CleanerViewController.m:1972: [NSString stringWithFormat:@\"%@ (%lu)\", self.processListAvai",
+ "buttoncfg:installer/QueueReviewViewController.m:101": "UIButtonConfiguration.title not localized: installer/QueueReviewViewController.m:101: @\"Confirm\"",
+ "buttoncfg:installer/QueueReviewViewController.m:119": "UIButtonConfiguration.title not localized: installer/QueueReviewViewController.m:119: @\"Clear Queue\"",
+ "table:MobileGestaltViewController.m:31: 2436 · notch (iPhone X style; hides the Dynamic Island)": "C string table text missing from zh-Hans plist: MobileGestaltViewController.m:31: '2436 · notch (iPhone X style; hides the Dynamic Island)'",
+ "table:MobileGestaltViewController.m:31: 2556 · iPhone 14 Pro, 15, 15 Pro, 16": "C string table text missing from zh-Hans plist: MobileGestaltViewController.m:31: '2556 · iPhone 14 Pro, 15, 15 Pro, 16'",
+ "table:MobileGestaltViewController.m:31: 2622 · iPhone 16 Pro": "C string table text missing from zh-Hans plist: MobileGestaltViewController.m:31: '2622 · iPhone 16 Pro'",
+ "table:MobileGestaltViewController.m:31: 2736 · iPhone Air": "C string table text missing from zh-Hans plist: MobileGestaltViewController.m:31: '2736 · iPhone Air'",
+ "table:MobileGestaltViewController.m:31: 2796 · 14 Pro Max, 15 Plus, 15 Pro Max, 16 Plus": "C string table text missing from zh-Hans plist: MobileGestaltViewController.m:31: '2796 · 14 Pro Max, 15 Plus, 15 Pro Max, 16 Plus'",
+ "table:MobileGestaltViewController.m:31: 2868 · iPhone 16 Pro Max": "C string table text missing from zh-Hans plist: MobileGestaltViewController.m:31: '2868 · iPhone 16 Pro Max'"
+}
