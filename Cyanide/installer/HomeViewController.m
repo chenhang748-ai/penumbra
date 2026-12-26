@@ -86,7 +86,6 @@ static const CGFloat kMargin = 20.0;
     for (UIView *v in self.stack.arrangedSubviews) [v removeFromSuperview];
     [self.stack addArrangedSubview:[self buildQuickActions]];
     [self.stack addArrangedSubview:[self buildTools]];
-    [self.stack addArrangedSubview:[self buildWhatsNew]];
     [self.stack addArrangedSubview:[self buildGetStarted]];
     [self.stack addArrangedSubview:[self buildCommunity]];
 }
@@ -279,56 +278,6 @@ static const CGFloat kMargin = 20.0;
         [tap.trailingAnchor constraintEqualToAnchor:card.trailingAnchor],
         [tap.bottomAnchor constraintEqualToAnchor:card.bottomAnchor],
     ]];
-
-    return card;
-}
-
-#pragma mark - What's New
-
-- (UIView *)buildWhatsNew
-{
-    UIView *card = [self card];
-    UIStackView *s = [self vstackInCard:card spacing:14.0];
-
-    // The newest release's first bullets from the bundled changelog (the
-    // release script generates it), so this card follows every release
-    // instead of being edited by hand.
-    NSDictionary *latest = settings_latest_changelog_entry();
-    NSString *version = [latest[@"version"] isKindOfClass:NSString.class] ? latest[@"version"] : nil;
-    NSArray *changes = [latest[@"changes"] isKindOfClass:NSArray.class] ? latest[@"changes"] : nil;
-
-    UILabel *header = [self sectionHeader:version.length
-        ? [NSString stringWithFormat:@"What's New in %@", [version hasPrefix:@"v"] ? [version substringFromIndex:1] : version]
-        : @"What's New"];
-    [s addArrangedSubview:header];
-    [s setCustomSpacing:18.0 afterView:header];
-
-    NSArray<NSString *> *icons = @[ @"sparkles", @"star.fill", @"wand.and.stars" ];
-    NSArray<UIColor *> *colors = @[ UIColor.systemBlueColor, UIColor.systemOrangeColor, UIColor.systemPurpleColor ];
-    NSUInteger shown = 0;
-    for (id change in changes) {
-        if (![change isKindOfClass:NSString.class] || [change length] == 0) continue;
-        [s addArrangedSubview:[self compactRow:change icon:icons[shown] color:colors[shown]]];
-        if (++shown == icons.count) break;
-    }
-
-    // The whole card opens Settings → What's New; this row says so.
-    UIButton *all = [UIButton buttonWithType:UIButtonTypeSystem];
-    UIButtonConfiguration *cfg = [UIButtonConfiguration plainButtonConfiguration];
-    cfg.title = shown ? @"See All Changes" : @"See This Version's Changes";
-    cfg.image = [UIImage systemImageNamed:@"chevron.right"
-                        withConfiguration:[UIImageSymbolConfiguration configurationWithPointSize:12.0 weight:UIImageSymbolWeightSemibold]];
-    cfg.imagePlacement = NSDirectionalRectEdgeTrailing;
-    cfg.imagePadding = 4.0;
-    cfg.contentInsets = NSDirectionalEdgeInsetsZero;
-    all.configuration = cfg;
-    all.contentHorizontalAlignment = UIControlContentHorizontalAlignmentLeading;
-    [all addTarget:self action:@selector(openWhatsNew) forControlEvents:UIControlEventTouchUpInside];
-    [s addArrangedSubview:all];
-
-    UITapGestureRecognizer *tap = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(openWhatsNew)];
-    [card addGestureRecognizer:tap];
-    card.accessibilityTraits |= UIAccessibilityTraitButton;
 
     return card;
 }
@@ -545,59 +494,6 @@ static const CGFloat kMargin = 20.0;
     return h;
 }
 
-- (UIView *)compactRow:(NSString *)text icon:(NSString *)iconName color:(UIColor *)color
-{
-    UIView *row = [[UIView alloc] init];
-
-    UIView *dot = [[UIView alloc] init];
-    dot.translatesAutoresizingMaskIntoConstraints = NO;
-    dot.backgroundColor = [color colorWithAlphaComponent:0.14];
-    dot.layer.cornerRadius = 16.0;
-    [row addSubview:dot];
-
-    UIImageView *iv = [[UIImageView alloc] initWithImage:
-        [UIImage systemImageNamed:iconName
-               withConfiguration:[UIImageSymbolConfiguration configurationWithPointSize:14.0 weight:UIImageSymbolWeightSemibold]]];
-    iv.translatesAutoresizingMaskIntoConstraints = NO;
-    iv.tintColor = color;
-    iv.contentMode = UIViewContentModeCenter;
-    [dot addSubview:iv];
-
-    UILabel *lbl = [[UILabel alloc] init];
-    lbl.translatesAutoresizingMaskIntoConstraints = NO;
-    lbl.text = text;
-    lbl.font = [UIFont systemFontOfSize:15.0 weight:UIFontWeightMedium];
-    lbl.textColor = UIColor.labelColor;
-    lbl.numberOfLines = 0;
-    [row addSubview:lbl];
-
-    [NSLayoutConstraint activateConstraints:@[
-        [dot.leadingAnchor constraintEqualToAnchor:row.leadingAnchor],
-        [dot.topAnchor     constraintEqualToAnchor:row.topAnchor],
-        [dot.widthAnchor   constraintEqualToConstant:32.0],
-        [dot.heightAnchor  constraintEqualToConstant:32.0],
-        [iv.centerXAnchor  constraintEqualToAnchor:dot.centerXAnchor],
-        [iv.centerYAnchor  constraintEqualToAnchor:dot.centerYAnchor],
-        [lbl.leadingAnchor constraintEqualToAnchor:dot.trailingAnchor constant:12.0],
-        [lbl.trailingAnchor constraintEqualToAnchor:row.trailingAnchor],
-        // Centered on the icon when it fits one line; a longer text grows
-        // downwards from the row's top instead of up into the row above.
-        [lbl.topAnchor constraintGreaterThanOrEqualToAnchor:row.topAnchor],
-        [row.bottomAnchor  constraintGreaterThanOrEqualToAnchor:dot.bottomAnchor],
-        [row.bottomAnchor  constraintGreaterThanOrEqualToAnchor:lbl.bottomAnchor],
-    ]];
-    NSLayoutConstraint *center = [lbl.centerYAnchor constraintEqualToAnchor:dot.centerYAnchor];
-    center.priority = UILayoutPriorityDefaultHigh;   // yields to the top limit for long texts
-    center.active = YES;
-    // Hug the taller of icon and text, so the row is never taller than needed.
-    for (UIView *v in @[ dot, lbl ]) {
-        NSLayoutConstraint *hug = [row.bottomAnchor constraintEqualToAnchor:v.bottomAnchor];
-        hug.priority = UILayoutPriorityDefaultLow;
-        hug.active = YES;
-    }
-    return row;
-}
-
 - (UIView *)linkCell:(NSString *)title icon:(NSString *)iconName color:(UIColor *)color url:(NSString *)url sep:(BOOL)sep
 {
     UIView *cell = [[UIView alloc] init];
@@ -754,22 +650,6 @@ static const CGFloat kMargin = 20.0;
 - (void)openFileBrowser
 {
     [self.navigationController pushViewController:settings_make_file_browser() animated:YES];
-}
-
-- (void)openWhatsNew
-{
-    UITabBarController *tab = self.tabBarController;
-    if (!tab) return;
-    for (NSUInteger i = 0; i < tab.viewControllers.count; i++) {
-        UIViewController *vc = tab.viewControllers[i];
-        if (!CyanideStringMatchesEnglish(vc.tabBarItem.title, @"Settings")) continue;
-        UINavigationController *nav = [vc isKindOfClass:UINavigationController.class] ? (UINavigationController *)vc : nil;
-        [nav popToRootViewControllerAnimated:NO];
-        tab.selectedIndex = i;
-        UIViewController *root = nav.viewControllers.firstObject;
-        if ([root isKindOfClass:SettingsViewController.class]) [(SettingsViewController *)root showWhatsNew];
-        return;
-    }
 }
 
 - (void)openSourcesTab
