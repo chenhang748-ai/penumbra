@@ -6011,6 +6011,264 @@ Penumbra 无法在此设备上运行，请卸载。</string>
 		<string>写入缓存失败。请查看日志中的 [MG] 行。</string>
 		<key>There is no original backup.</key>
 		<string>没有原始备份。</string>
+		<key>GPU Time</key>
+		<string>GPU 时间</string>
+		<key>Memory Bandwidth</key>
+		<string>内存带宽</string>
+		<key>X (up 7m 7s)</key>
+		<string>$1（已运行 $2 分 $3 秒）</string>
+		<key>Lets cyanide://location-services links turn Location Services on or off. Any app can open these links without asking, so this is off by default. The Control Center toggle and the Shortcuts action work without it.</key>
+		<string>允许通过 cyanide://location-services 链接打开或关闭定位服务。任何应用都能在不询问的情况下打开这些链接，因此默认关闭。控制中心开关和快捷指令动作无需开启此项。</string>
+		<key>Lets cyanide://respring and cyanide://reboot links (for example Open URL in Shortcuts) respring or reboot the device. Any app can open these links without asking, so this is off by default. The Control Center buttons and the Shortcuts actions work without it.</key>
+		<string>允许通过 cyanide://respring 与 cyanide://reboot 链接（例如快捷指令中的「打开 URL」）注销重启或重启设备。任何应用都能在不询问的情况下打开这些链接，因此默认关闭。控制中心按钮和快捷指令动作无需开启此项。</string>
+		<key>Lifts CarPlay's "enable Siri" lock-out while Siri stays off. CarPlay restarts with every connection, so this is a one-time action per connection: tap it while the car is connected and shows "CarPlay Not Available". The CarPlay button in Control Center, the Shortcuts action (e.g. a "When CarPlay connects" automation) and cyanide://carplay do the same. Nothing is installed or kept applied. Needs kernel access from an earlier Run.</key>
+		<string>在 Siri 保持关闭时解除 CarPlay 的「启用 Siri」限制。CarPlay 每次连接都会重启，因此每次连接只需操作一次：在车辆已连接并显示「CarPlay 不可用」时点击它。控制中心里的 CarPlay 按钮、快捷指令动作（例如「当 CarPlay 连接时」自动化）以及 cyanide://carplay 的作用相同。不会安装或持续应用任何内容。需要此前某次运行（漏洞利用）获得的内核访问。</string>
+		<key>Hide Labels</key>
+		<string>隐藏图标名称</string>
+		<key>Kill All Apps</key>
+		<string>结束所有应用</string>
+		<key>1. Create a public GitHub repo
+2. Add your .js tweak files
+3. Add a JSON file (e.g. tweaks.json)
+   pointing scriptURLs to the raw files:
+
+   "scriptURL":
+   "https://yourname.github.io/repo/tweak.js"
+
+4. Enable GitHub Pages in repo Settings
+   (Source: main branch, root folder)
+5. Share the JSON URL with users:
+   https://yourname.github.io/repo/tweaks.json</key>
+		<string>1. 创建一个公开的 GitHub 仓库
+2. 添加你的 .js 微调文件
+3. 添加 JSON 文件（例如 tweaks.json）
+   将 scriptURL 指向原始文件：
+
+   "scriptURL":
+   "https://yourname.github.io/repo/tweak.js"
+
+4. 在仓库设置中启用 GitHub Pages
+   （Source 选 main 分支、根目录）
+5. 把 JSON 地址分享给用户：
+   https://yourname.github.io/repo/tweaks.json</string>
+		<key>Since iOS 18, CarPlay shows "CarPlay Not Available — To use CarPlay, enable Siri" while Siri is off. That screen is drawn by the iPhone itself; this lifts it, and Siri stays off.
+
+This is a manual tool, not a queued package. CarPlay restarts with every connection, so the lift is done once per connection, while the car is connected: tap Lift CarPlay Lock-out under Open Controls, use the "CarPlay" Control Center button, the "CarPlay without Siri" Shortcuts action (e.g. in a "When CarPlay connects" automation, set to run immediately), or a cyanide://carplay link. It needs kernel access from an earlier Run; without a car connected it does nothing.
+
+The car's voice button does nothing while Siri is off. Not tested in many cars yet: if it doesn't work, send the Log right after applying.</key>
+		<string>自 iOS 18 起，Siri 关闭时 CarPlay 会显示「CarPlay 不可用 — 要使用 CarPlay，请启用 Siri」。该画面由 iPhone 自身绘制；此功能会解除它，而 Siri 保持关闭。
+
+这是手动工具，不是排队软件包。CarPlay 每次连接都会重启，因此每次连接只需解除一次，且在车辆已连接时进行：在「打开控制项」下点击「解除 CarPlay 锁定」，或使用控制中心的「CarPlay」按钮、「无需 Siri 的 CarPlay」快捷指令动作（例如在「当 CarPlay 连接时」自动化中设为立即运行），或 cyanide://carplay 链接。需要此前某次运行（漏洞利用）获得的内核访问；未连接车辆时不会执行任何操作。
+
+Siri 关闭时，车上的语音按键不起作用。尚未在大量车型上测试：如不生效，请在应用后立刻发送日志。</string>
+		<key>Replaces the Lock Screen keypad artwork under /var/mobile/Library/Caches/TelephonyUI-* with a style you import or build in the Passcode Style panel. A style may cover only some digits; the rest stay stock.
+
+Open Controls to apply it or restore the saved originals. Lock and unlock (or respring) to see the change.
+
+System-file warning: the originals Penumbra saves live in Penumbra's own app container, so reinstalling Penumbra deletes them — export them from the Passcode Style panel first if you plan to reinstall.
+
+Credits: ported from the Passcode implementation created for Lara by ruter and neonmodder123, inherited and extended by leonardob8777-bit in Eagle (https://github.com/leonardob8777-bit/Eagle, AGPL-3.0). Penumbra port by FleetingDreamso.</key>
+		<string>用你在「密码样式」面板中导入或构建的样式，替换 /var/mobile/Library/Caches/TelephonyUI-* 下的锁屏键盘图案。样式可能只覆盖部分数字；其余保持系统原始图案。
+
+打开「控制项」以应用或恢复已保存的原始文件。锁屏再解锁（或注销重启）即可看到变化。
+
+系统文件警告：Penumbra 保存的原始文件位于其应用容器内，因此重装 Penumbra 会删除它们 — 如打算重装，请先从「密码样式」面板导出。
+
+致谢：移植自为 Lara 创建的 Passcode 实现（作者 ruter、neonmodder123），由 leonardob8777-bit 在 Eagle（https://github.com/leonardob8777-bit/Eagle，AGPL-3.0）中继承并扩展。Penumbra 移植由 FleetingDreamso 完成。</string>
+		<key>X — tap an app below</key>
+		<string>$1 — 在下方点选应用</string>
+		<key>Show Touches</key>
+		<string>显示触摸</string>
+		<key>Draws a dot wherever you touch the screen.</key>
+		<string>在触摸屏幕的位置显示圆点。</string>
+		<key>Show Build Version</key>
+		<string>显示系统版本号</string>
+		<key>Shows the iOS build number in the status bar.</key>
+		<string>在状态栏中显示 iOS 构建号。</string>
+		<key>Metal HUD in All Apps</key>
+		<string>所有应用中的 Metal HUD</string>
+		<key>Shows the Metal frame-rate overlay in apps that render with Metal.</key>
+		<string>在使用 Metal 渲染的应用中显示 Metal 帧率浮层。</string>
+		<key>Disable Low Battery Alerts</key>
+		<string>停用低电量提醒</string>
+		<key>No more 20 % / 10 % battery pop-ups.</key>
+		<string>不再弹出 20% / 10% 低电量提示。</string>
+		<key>Disable Breadcrumbs</key>
+		<string>停用返回应用面包屑</string>
+		<key>No "◀ App" back link in the status bar after switching apps.</key>
+		<string>切换应用后状态栏不再显示「◀ 应用」返回链接。</string>
+		<key>Disable Lock After Respring</key>
+		<string>注销重启后不锁定</string>
+		<key>The device stays unlocked after a respring.</key>
+		<string>注销重启后设备保持解锁。</string>
+		<key>Play Sound on Paste</key>
+		<string>粘贴时播放声音</string>
+		<key>Plays a sound when an app reads the clipboard.</key>
+		<string>应用读取剪贴板时播放声音。</string>
+		<key>System Paste Notifications</key>
+		<string>系统粘贴通知</string>
+		<key>Shows a banner whenever an app pastes.</key>
+		<string>每当应用粘贴时显示横幅。</string>
+		<key>App Store Debug Gesture</key>
+		<string>App Store 调试手势</string>
+		<key>Enables the App Store's hidden debug menu gesture.</key>
+		<string>启用 App Store 隐藏的调试菜单手势。</string>
+		<key>Notes Debug Mode</key>
+		<string>备忘录调试模式</string>
+		<key>Enables Notes' debug mode.</key>
+		<string>启用备忘录的调试模式。</string>
+		<key>Dynamic Island</key>
+		<string>灵动岛</string>
+		<key>The Dynamic Island on a device without one. May not work on every model.</key>
+		<string>在没有灵动岛的设备上显示灵动岛。可能并非所有机型都有效。</string>
+		<key>Always-On Display</key>
+		<string>全天候显示屏</string>
+		<key>The dimmed Lock Screen stays on.</key>
+		<string>变暗后的锁屏保持常亮。</string>
+		<key>Always-On Vibrancy</key>
+		<string>全天候显示生动效果</string>
+		<key>Brighter, more colourful always-on Lock Screen.</key>
+		<string>让全天候锁定屏幕更亮、色彩更丰富。</string>
+		<key>Charge Limit</key>
+		<string>充电上限</string>
+		<key>The 80 % to 100 % charge limit in Battery settings.</key>
+		<string>「电池」设置中的 80% 至 100% 充电上限。</string>
+		<key>Boot Chime</key>
+		<string>开机提示音</string>
+		<key>The startup sound option in Accessibility → Audio.</key>
+		<string>「辅助功能 → 音频」中的启动声音选项。</string>
+		<key>Liquid Glass in Low Power Mode</key>
+		<string>低电量模式下的 Liquid Glass</string>
+		<key>Keeps the Liquid Glass effects in Low Power Mode.</key>
+		<string>在低电量模式下保留 Liquid Glass 效果。</string>
+		<key>Disable Wallpaper Parallax</key>
+		<string>停用壁纸视差</string>
+		<key>The wallpaper no longer moves when you tilt the device.</key>
+		<string>倾斜设备时壁纸不再移动。</string>
+		<key>Camera Control</key>
+		<string>相机控制</string>
+		<key>The Camera Control settings (there is no button to use them).</key>
+		<string>相机控制设置（即使没有可用的相机控制按钮）。</string>
+		<key>Action Button</key>
+		<string>操作按钮</string>
+		<key>The Action Button settings page.</key>
+		<string>操作按钮设置页面。</string>
+		<key>Crash Detection</key>
+		<string>车祸检测</string>
+		<key>The Crash Detection settings. May not work.</key>
+		<string>车祸检测设置。可能无效。</string>
+		<key>Tap to Wake</key>
+		<string>轻点唤醒</string>
+		<key>Tap the screen to wake it (devices with a Home button).</key>
+		<string>轻点屏幕即可唤醒（带主屏幕按钮的设备）。</string>
+		<key>PWM Display Setting</key>
+		<string>PWM 显示设置</string>
+		<key>The Display Pulse Width Modulation option.</key>
+		<string>显示脉宽调频（PWM）选项。</string>
+		<key>Apple Intelligence</key>
+		<string>Apple 智能</string>
+		<key>Marks the device as able to run Apple Intelligence.</key>
+		<string>将设备标记为可运行 Apple 智能。</string>
+		<key>Disable Region Restrictions</key>
+		<string>停用地区限制</string>
+		<key>Reports a US model (US, LL/A).</key>
+		<string>将设备报告为美国机型（US、LL/A）。</string>
+		<key>Don't use this to get around restrictions your country requires by law (for example the camera shutter sound).</key>
+		<string>不要用它绕过你所在国家/地区法律要求限制的功能（例如相机快门声）。</string>
+		<key>Remove China Restrictions (Experimental)</key>
+		<string>移除中国区限制（实验性）</string>
+		<key>For mainland China models: FaceTime Audio, eSIM and other features. Restart after applying. May have no effect.</key>
+		<string>适用于中国大陆机型：FaceTime 音频、eSIM 及其他功能。应用后需重启。可能无效。</string>
+		<key>Experimental and untested on this iOS version. It only changes what MobileGestalt reports; the hardware, your carrier and Apple's servers can still block these features. Restart the device after applying. Turning it off puts the original values back.</key>
+		<string>此 iOS 版本上的实验性功能，尚未测试。它只改变 MobileGestalt 报告的内容；硬件、运营商和 Apple 的服务器仍可能阻止这些功能。应用后请重启设备。关闭后会恢复原始值。</string>
+		<key>Security Research Device UI</key>
+		<string>安全研究设备界面</string>
+		<key>Shows the Security Research Device settings.</key>
+		<string>显示安全研究设备设置。</string>
+		<key>Allow Installing iPadOS Apps</key>
+		<string>允许安装 iPadOS 应用</string>
+		<key>iPad-only apps can be installed.</key>
+		<string>可以安装仅限 iPad 的应用。</string>
+		<key>Apple Pencil</key>
+		<string>Apple Pencil</string>
+		<key>The Apple Pencil settings.</key>
+		<string>Apple Pencil 设置。</string>
+		<key>Stage Manager</key>
+		<string>台前调度</string>
+		<key>Stage Manager multitasking.</key>
+		<string>台前调度多任务。</string>
+		<key>iPadOS Interface</key>
+		<string>iPadOS 界面</string>
+		<key>The iPad interface and multitasking on an iPhone. Unstable.</key>
+		<string>在 iPhone 上使用 iPad 界面与多任务。不稳定。</string>
+		<key>This is risky. Don't use it with an alphanumeric passcode. Never turn off "Show Dock" in Stage Manager, or the device bootloops when you rotate it to landscape. Apps can be unstable and app data can disappear.</key>
+		<string>此操作有风险。不要与字母数字密码同时使用。切勿在台前调度中关闭「显示程序坞」，否则横屏旋转时设备会无限重启。应用可能不稳定，应用数据可能丢失。</string>
+		<key>Internal Storage Info</key>
+		<string>内部存储信息</string>
+		<key>Internal storage details in Settings.</key>
+		<string>「设置」中的内部存储详情。</string>
+		<key>Internal Features</key>
+		<string>内部功能</string>
+		<key>Apple-internal options in Settings. Turning OTA updates back on in Penumbra clears these flags again.</key>
+		<string>「设置」中的 Apple 内部选项。在 Penumbra 中重新开启 OTA 更新会再次清除这些标志。</string>
+		<key>Allows the Metal performance overlay in every app. Turning OTA updates back on in Penumbra clears it.</key>
+		<string>允许所有应用使用 Metal 性能浮层。在 Penumbra 中重新开启 OTA 更新会清除此项。</string>
+		<key>Control Center view</key>
+		<string>控制中心视图</string>
+		<key>Control Center window</key>
+		<string>控制中心窗口</string>
+		<key>Folder Background</key>
+		<string>文件夹背景</string>
+		<key>Folder Blur</key>
+		<string>文件夹模糊</string>
+		<key>Control Center Modules</key>
+		<string>控制中心模块</string>
+		<key>Control Center Blur</key>
+		<string>控制中心模糊</string>
+		<key>App Switcher Blur</key>
+		<string>应用切换器模糊</string>
+		<key>Notification Banners</key>
+		<string>通知横幅</string>
+		<key>Visible</key>
+		<string>可见</string>
+		<key>Color</key>
+		<string>彩色</string>
+		<key>Tint</key>
+		<string>色调</string>
+		<key>Blur</key>
+		<string>模糊</string>
+		<key>Original</key>
+		<string>原始</string>
+		<key>Italic</key>
+		<string>斜体</string>
+		<key>Monospaced</key>
+		<string>等宽</string>
+		<key>Basic</key>
+		<string>基础</string>
+		<key>Backdrops</key>
+		<string>背景</string>
+		<key>Bottom</key>
+		<string>底部</string>
+		<key>Full</key>
+		<string>完整</string>
+		<key>Glitches</key>
+		<string>故障效果</string>
+		<key>Hardware</key>
+		<string>硬件</string>
+		<key>Internal</key>
+		<string>内部</string>
+		<key>Particles</key>
+		<string>粒子</string>
+		<key>Power</key>
+		<string>功耗</string>
+		<key>Software</key>
+		<string>软件</string>
+		<key>Top</key>
+		<string>顶部</string>
+		<key>EDR</key>
+		<string>EDR</string>
+		<key>Eligibility</key>
+		<string>资格</string>
 	</dict>
 </dict>
 </plist>

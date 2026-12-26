@@ -38,6 +38,7 @@ ALLOWED = {
     "MMM d", "M月d日 EEE", "a h:mm", "h:mm a", "yyyy-MM-dd HH:mm",
     "<bundle ID>", "CPU", "RAM", "IP --", "Disk --", "Lunar --",
     "DarkSword tweaks", "Icon Theme Engine",
+    "Bridge", "Themer", "iPadOS", "UUID",
 }
 
 # fragments of strings assembled at runtime (prefix/suffix pieces) and
@@ -57,6 +58,47 @@ EXEMPT = {
     "C4ndyF1sh / jailbreakdotparty / zeroxjf", "yyyy-MM-dd HH.mm.ss",
     " CPU", " RAM",
     ");\n    if (!typesBuf) return false;\n\n    uint64_t added = r_dlsym_call(R_TIMEOUT, ",
+    # device model names, font names, log/format fragments, doc code sample
+    "\n[AXONLITE/CRASH] sig=7 code=7 addr=7 lastCall=X\n",
+    "# Penumbra Repo Setup Guide\n\n## JSON Format\n\n```json\n{\n  \"repoName\": \"My Repo\",\n  \"author\": \"yourname\",\n  \"tweaks\": [\n    {\n      \"id\": \"my.tweak.id\",\n      \"name\": \"My Tweak\",\n      \"description\": \"What it does\",\n      \"version\": \"1.0.0\",\n      \"symbol\": \"sparkle\",\n      \"author\": \"tweakauthor\",\n      \"scriptURL\": \"https://…/tweak.js\"\n    }\n  ]\n}\n```\n\n## Required Fields\n\n- `repoName` — display name\n- `author` — your name\n- `tweaks[].id` — unique identifier\n- `tweaks[].name` — display name\n- `tweaks[].description` — short description\n- `tweaks[].version` — semver for update detection\n- `tweaks[].scriptURL` — HTTPS URL to .js file\n\n## Optional Fields\n\n- `tweaks[].symbol` — SF Symbol name for the tweak icon (e.g. `paintpalette.fill`, `wind`). Defaults to a generic package icon.\n- `tweaks[].author` — per-tweak author, overrides the repo-level author.\n\nCustom icon images are not yet supported but are planned for a future update.\n\n## GitHub Pages Hosting\n\n1. Create a public repo\n2. Add .js files and a JSON index\n3. Enable GitHub Pages (Settings → Pages → main branch)\n4. Share: `https://yourname.github.io/repo/tweaks.json`\n\n## Updating\n\n1. Update the .js file\n2. Bump the version in JSON\n3. Push — Penumbra detects updates automatically\n",
+    "# Penumbra chain session 7-7-7 7:7:7\n",
+    ".ADT Slab Numeric",
+    "2622 · iPhone 16 Pro",
+    "2736 · iPhone Air",
+    "2796 · 14 Pro Max, 15 Plus, 15 Pro Max, 16 Plus",
+    "2868 · iPhone 16 Pro Max",
+    "Create a JSON file with this structure:\n\n{\n  \"repoName\": \"My Repo\",\n  \"author\": \"yourname\",\n  \"tweaks\": [\n    {\n      \"id\": \"my.tweak.id\",\n      \"name\": \"My Tweak\",\n      \"description\": \"What it does\",\n      \"version\": \"1.0.0\",\n      \"symbol\": \"sparkle\",\n      \"author\": \"tweakauthor\",\n      \"scriptURL\": \"https://…/tweak.js\"\n    }\n  ]\n}\n\nHost it at any HTTPS URL. Users paste this URL into Penumbra's Sources tab.",
+    "Cyanide StageStrip live renderXX",
+    "SF Pro",
+    "Stage Strip",
+    "X (up 7m 7s)",
+    "X — tap an app below",
+    "X, binary X",
+    "[LAUNCH] 7:7:7 trace: X pid=7 gate(bg=7,term=7) (round54)\n",
+    "];\n    if (keys.count > pairs.count) {\n        joined = [joined stringByAppendingFormat:@",
+    "];\n    if (strings.count > out.count) {\n        joined = [joined stringByAppendingFormat:@",
+    "could not",
+    "dataSource viewForItem",
+    "gave up",
+    "iPad Pro 11-inch (4th generation)",
+    "iPad Pro 11-inch (4th generation, Cellular)",
+    "iPad Pro 11-inch (M4)",
+    "iPad Pro 11-inch (M4, Cellular)",
+    "iPhone 15 Pro",
+    "iPhone 15 Pro Max",
+    "iPhone 16",
+    "iPhone 16 Plus",
+    "iPhone 16 Pro",
+    "iPhone 16 Pro Max",
+    "iPhone 17",
+    "iPhone 17 Pro",
+    "iPhone 17 Pro Max",
+    "iPhone Air",
+    "lockscreen main page",
+    "name 2",
+    "no trap",
+    "page fill",
+    "page overflow",
 }
 
 LITERAL = re.compile(r'(@?)"((?:[^"\\]|\\.)*)"')
@@ -162,12 +204,40 @@ def scan(path: Path):
         text = unescape("".join(parts))
         start = tok.start()
         i = j + 1
-        if not ENGLISH.search(text) or " " not in text or "://" in text:
+        if not ENGLISH.search(text) or " " not in text:
             continue
         if CODE.search(text) or text.startswith("//") or text.startswith("/*"):
             continue
         call = enclosing_call(src, start)
         if call and LOG_FUNCS.match(call):
+            continue
+        if text in ALLOWED or text in EXEMPT:
+            continue
+        yield sample_of(text) if SPEC.search(text) else text
+
+
+PLAIN_LITERAL = re.compile(r'(?<![@\w])"((?:[^"\\]|\\.)*)"')
+
+
+def scan_c_tables(path: Path):
+    """C string tables like { "Title", "Detail", "key" } (displayed via
+    stringWithUTF8String) are not @"..." literals."""
+    src = path.read_text()
+    for m in PLAIN_LITERAL.finditer(src):
+        if m.start() > 0 and src[m.start() - 1] == "@":
+            continue
+        before = src[max(0, m.start() - 200):m.start()].rstrip()
+        after = src[m.end():m.end() + 200].lstrip()
+        if not (before.endswith("{") or before.endswith(",")):
+            continue
+        if not (after.startswith(",") or after.startswith("}") or after.startswith(";")):
+            continue
+        text = unescape(m.group(1))
+        if not ENGLISH.search(text):
+            continue
+        if " " not in text and not re.match(r"^[A-Z][a-z]{1,15}$", text):
+            continue
+        if CODE.search(text) or text.startswith("//") or text.startswith("/*"):
             continue
         if text in ALLOWED or text in EXEMPT:
             continue
@@ -188,7 +258,9 @@ for path in sorted(SRC.rglob("*.m")):
     rel = path.relative_to(SRC)
     if rel.parts and rel.parts[0] in EXCLUDE_DIRS:
         continue
-    for text in scan(path):
+    for text in list(scan(path)) + list(scan_c_tables(path)):
+        if text in ALLOWED or text in EXEMPT:
+            continue
         if not translated(text):
             missing.setdefault(text, str(path.relative_to(ROOT)))
 

@@ -91,9 +91,10 @@ static void CyanideLanguageReload(void) {
           code, (unsigned long)gStrings.count, (unsigned long)gPatterns.count);
 }
 
-NSString *CyanideLocalized(NSString *english) {
+// Exact key or one pattern. Used directly and, through CyanideLocalized, for
+// each line of composed text.
+static NSString *CyanideLocalizedSingle(NSString *english) {
     if (![english isKindOfClass:NSString.class] || english.length == 0) return english;
-    if (gStrings.count == 0) return english;
     NSString *exact = gStrings[english];
     if (exact.length) return exact;
 
@@ -109,6 +110,28 @@ NSString *CyanideLocalized(NSString *english) {
                                                      range:full
                                               withTemplate:template];
         }
+    }
+    return english;
+}
+
+NSString *CyanideLocalized(NSString *english) {
+    if (![english isKindOfClass:NSString.class] || english.length == 0) return english;
+    if (gStrings.count == 0) return english;
+    NSString *single = CyanideLocalizedSingle(english);
+    if (![single isEqualToString:english]) return single;
+
+    // Composed text such as a table footer joined from status + about + credit
+    // has no single key. Translate the known lines and keep the separators.
+    if ([english rangeOfString:@"\n"].location != NSNotFound) {
+        NSArray<NSString *> *lines = [english componentsSeparatedByString:@"\n"];
+        NSMutableArray<NSString *> *out = [NSMutableArray arrayWithCapacity:lines.count];
+        BOOL changed = NO;
+        for (NSString *line in lines) {
+            NSString *t = line.length ? CyanideLocalizedSingle(line) : line;
+            if (![t isEqualToString:line]) changed = YES;
+            [out addObject:t ?: line];
+        }
+        if (changed) return [out componentsJoinedByString:@"\n"];
     }
     return english;
 }
@@ -223,6 +246,15 @@ static void CYSwizzleClass(Class cls, SEL original, SEL replacement) {
 }
 @end
 
+@implementation UIListContentConfiguration (CyanideLanguage)
+- (void)cy_language_setText:(NSString *)text {
+    [self cy_language_setText:CyanideLocalized(text)];
+}
+- (void)cy_language_setSecondaryText:(NSString *)text {
+    [self cy_language_setSecondaryText:CyanideLocalized(text)];
+}
+@end
+
 @implementation UISearchBar (CyanideLanguage)
 - (void)cy_language_setPlaceholder:(NSString *)placeholder {
     [self cy_language_setPlaceholder:CyanideLocalized(placeholder)];
@@ -308,6 +340,15 @@ void CyanideLanguageInstall(void) {
                           @selector(cy_language_setTitle:forSegmentAtIndex:));
         CYSwizzleInstance(UISearchBar.class, @selector(setPlaceholder:),
                           @selector(cy_language_setPlaceholder:));
+        // List-content rows (Settings, Lara, Process Viewer, ...) set their
+        // text on the configuration, not on a UILabel.
+        Class listContent = NSClassFromString(@"UIListContentConfiguration");
+        if (listContent) {
+            CYSwizzleInstance(listContent, @selector(setText:),
+                              @selector(cy_language_setText:));
+            CYSwizzleInstance(listContent, @selector(setSecondaryText:),
+                              @selector(cy_language_setSecondaryText:));
+        }
         CYSwizzleInstance(UITextField.class, @selector(setPlaceholder:),
                           @selector(cy_language_setPlaceholder:));
         CYSwizzleClass(UIAlertAction.class, @selector(actionWithTitle:style:handler:),
