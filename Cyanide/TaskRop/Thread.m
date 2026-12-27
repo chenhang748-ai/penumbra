@@ -161,6 +161,14 @@ bool thread_clear_in_mach_exception(uint64_t thread)
         bool ok = read2 && !(q2 & TH_IN_MACH_EXCEPTION);
         printf("[RC] tss: options thread=%#llx q=%#llx zero r=%d -> %#llx max r=%d -> %#llx ok=%d\n",
                thread, q, r0, q1, r1, q2, ok ? 1 : 0);
+        if (ok) {
+            // Fluidity RCPrepareCrossProcessExceptionReply: drain the carrier
+            // AFTER the option-bit clear and immediately before the reply, so
+            // no pending ANE model/store is still in flight when the kernel
+            // applies the state.
+            int qs = krw_transport_quiesce(4000);
+            printf("[RC] tss: transport quiesce r=%d\n", qs);
+        }
         return ok;
     }
 
