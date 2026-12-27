@@ -67,6 +67,7 @@
 	<array>
 		<string>en</string>
 		<string>zh-Hans</string>
+		<string>ru</string>
 	</array>
 	<key>CFBundleIcons~ipad</key>
 	<dict>

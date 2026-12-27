@@ -9,6 +9,7 @@
 
 NSString * const CyanideLanguageEnglish = @"en";
 NSString * const CyanideLanguageSimplifiedChinese = @"zh-Hans";
+NSString * const CyanideLanguageRussian = @"ru";
 NSString * const CyanideLanguagePreferenceKey = @"CyanideLanguageCode";
 
 static NSString *gLanguageCode;
@@ -16,7 +17,7 @@ static NSDictionary<NSString *, NSString *> *gStrings;
 static NSArray<NSDictionary *> *gPatterns;
 
 NSArray<NSString *> *CyanideLanguageSupportedCodes(void) {
-    return @[ CyanideLanguageEnglish, CyanideLanguageSimplifiedChinese ];
+    return @[ CyanideLanguageEnglish, CyanideLanguageSimplifiedChinese, CyanideLanguageRussian ];
 }
 
 static BOOL CyanideLanguageIsSupported(NSString *code) {
@@ -25,6 +26,7 @@ static BOOL CyanideLanguageIsSupported(NSString *code) {
 
 NSString *CyanideLanguageNativeName(NSString *code) {
     if ([code isEqualToString:CyanideLanguageSimplifiedChinese]) return @"简体中文";
+    if ([code isEqualToString:CyanideLanguageRussian]) return @"Русский";
     if ([code isEqualToString:CyanideLanguageEnglish]) return @"English";
     return code ?: @"";
 }
@@ -36,6 +38,7 @@ static NSString *CyanideLanguageSystemName(void) {
 NSString *CyanideLanguageSystemCode(void) {
     for (NSString *preferred in [NSLocale preferredLanguages]) {
         if ([preferred hasPrefix:@"zh"]) return CyanideLanguageSimplifiedChinese;
+        if ([preferred hasPrefix:@"ru"]) return CyanideLanguageRussian;
         if ([preferred isEqualToString:@"en"] || [preferred hasPrefix:@"en-"]) return CyanideLanguageEnglish;
     }
     return CyanideLanguageEnglish;
