@@ -897,6 +897,12 @@ static BOOL KRWDirectLoadClonedModel(
     }
 }
 
+- (BOOL)stopReadRetriesAfterObservedStore {
+    @synchronized (self) {
+        return _stopReadRetriesAfterObservedStore;
+    }
+}
+
 - (BOOL)startWithError:(NSError **)error {
     @synchronized (self) {
         if (_started) return YES;

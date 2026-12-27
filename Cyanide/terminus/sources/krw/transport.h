@@ -35,6 +35,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)checkpointBatchedJournal;
 - (void)endBatchedJournal;
 - (void)setStopReadRetriesAfterObservedStore:(BOOL)enabled;
+- (BOOL)stopReadRetriesAfterObservedStore;
 - (BOOL)drainPendingUnloadsWithTimeout:(NSTimeInterval)timeout
                                  error:(NSError **)error;
 

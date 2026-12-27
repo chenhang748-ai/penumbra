@@ -3736,7 +3736,8 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     // relay artifacts are only written when a read fails; writes are pure
     // diagnostics and their fsyncs cost time on every one of the 25 setup
     // reads.
-    const BOOL deferRelayArtifacts = _stopReadRetriesAfterObservedStore;
+    const BOOL deferRelayArtifacts =
+        _transport.stopReadRetriesAfterObservedStore;
     BOOL beforeSaved = deferRelayArtifacts || DurableWriteData(
         [self relayArtifactURL:@"krw-relay-before.bin"], relayBefore);
 
