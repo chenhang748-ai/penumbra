@@ -31,8 +31,10 @@ display name is Penumbra.
 
 ## Supported devices
 
-Support is tied to an exact device and OS build. This build ships **17
-profiles**, all with kernel read/write capability and on-device validation:
+Support is tied to an exact device and OS build. This build ships **18
+profiles**, all with kernel read/write capability. Seventeen are validated
+on-device; the iPhone 15 Pro Max 27.2.1 row is derived from the byte-identical
+iPhone16,1 kernelcache and is not yet validated on that model:
 
 | Device | Build | iOS |
 | --- | --- | --- |
@@ -42,7 +44,7 @@ profiles**, all with kernel read/write capability and on-device validation:
 | iPad mini A17 Pro (`iPad16,1`) | `24B156` | 27.2.1 |
 | iPhone 14 Pro Max (`iPhone15,3`) | `24B156` / `24B5089g` | 27.2.1 / 27.2 beta 2 |
 | iPhone 15 Pro (`iPhone16,1`) | `24B156` | 27.2.1 |
-| iPhone 15 Pro Max (`iPhone16,2`) | `24A446` | 27.0.1 |
+| iPhone 15 Pro Max (`iPhone16,2`) | `24A446` / `24B156` | 27.0.1 / 27.2.1 (derived, not yet validated on-device) |
 | iPhone 16e (`iPhone17,5`) | `24A446` | 27.0.1 |
 | iPhone 17 Pro (`iPhone18,1`) | `24A446` | 27.0.1 |
 | iPhone 17 Pro Max (`iPhone18,2`) | `24B156` | 27.2.1 |

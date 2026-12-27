@@ -20,7 +20,7 @@ App 里所有用户可见文案都是 Penumbra。内部标识保留原名，避�
 
 ## 支持的机型
 
-支持范围绑定到精确的机型和系统 build。本版本内置 **17 条 profile**，均带内核读写能力、并经真机验证：
+支持范围绑定到精确的机型和系统 build。本版本内置 **18 条 profile**，均带内核读写能力；其中 17 条经真机验证，iPhone 15 Pro Max 的 27.2.1 条目由与之逐字节相同的 iPhone16,1 kernelcache 推导而来，尚未在该机型上真机验证：
 
 | 机型 | build | 系统 |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ App 里所有用户可见文案都是 Penumbra。内部标识保留原名，避�
 | iPad mini A17 Pro（`iPad16,1`） | `24B156` | 27.2.1 |
 | iPhone 14 Pro Max（`iPhone15,3`） | `24B156` / `24B5089g` | 27.2.1 / 27.2 beta 2 |
 | iPhone 15 Pro（`iPhone16,1`） | `24B156` | 27.2.1 |
-| iPhone 15 Pro Max（`iPhone16,2`） | `24A446` | 27.0.1 |
+| iPhone 15 Pro Max（`iPhone16,2`） | `24A446` / `24B156` | 27.0.1 / 27.2.1（推导而来，尚未真机验证） |
 | iPhone 16e（`iPhone17,5`） | `24A446` | 27.0.1 |
 | iPhone 17 Pro（`iPhone18,1`） | `24A446` | 27.0.1 |
 | iPhone 17 Pro Max（`iPhone18,2`） | `24B156` | 27.2.1 |

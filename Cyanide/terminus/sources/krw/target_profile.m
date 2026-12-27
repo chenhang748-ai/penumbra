@@ -801,6 +801,96 @@ static const KRWTargetProfile kProfiles[] = {
         .vaRangeEnd1 = 0xfffffe8000000000ULL,
     },
     {
+        // iPhone 15 Pro Max (D84AP, A17 Pro, AppleH16ANEInterface) on 27.2.1.
+        // Derived from the exact 24B156 iPhone16,2 kernelcache rather than
+        // transferred between rows: the iPhone16,1 and iPhone16,2 24B156 IPSWs
+        // ship byte-identical kernelcache.release.iphone16 files (22665289
+        // bytes, IM4P sha256
+        // 3d95e0111562c2004844bc32e4448bfef411212e2a8eb200a9fbbb0ba14ee27e),
+        // and the signed offsets DB records the same kernel_sha256
+        // 0e72702415481c9b9c7b0a8c4fffe440790cc8e00abf2ce3b47b71723d284d10
+        // for both machines.  Every field below therefore equals the
+        // iPhone16,1 / 24B156 row above, which is validated on that model.
+        // Not yet validated on iPhone16,2 hardware; see
+        // device_profiles/iphone16,2-24b156.json.
+        .identifier = "iphone16,2-24B156",
+        .machine = "iPhone16,2",
+        .build = "24B156",
+        .capabilities = KRWCapabilityBootKCRead |
+            KRWCapabilityBootKCWrite |
+            KRWCapabilityUnalignedBufferIO |
+            KRWCapabilityExactRelayRestore |
+            KRWCapabilityArbitraryMappedRead |
+            KRWCapabilityArbitraryMappedWrite |
+            KRWCapabilityCrossQwordIO |
+            KRWCapabilityCrossPageIO |
+            KRWCapabilityNeighborPreserving |
+            KRWCapabilityNoTargetZero |
+            KRWCapabilityPersistentLifecycle,
+        .staticKernelBase = 0xfffffff00700c000ULL,
+        .imageSize = 0x452c000ULL,
+        .traceRingBase = 0xfffffff00b4f3130ULL,
+        .traceRingCounter = 0xfffffff00b50b130ULL,
+        .scratchBase = 0xfffffff00b508130ULL,
+        .scratchSize = 0x3000ULL,
+        .textExecBase = 0xfffffff00a7d4000ULL,
+        .textExecProbeSize = 0x100000ULL,
+        .hostVMInfo64ControlBase = 0xfffffff00b3280f0ULL,
+        .hostVMInfo64DataBase = 0xfffffff00b3b6650ULL,
+        .hostVMInfo64Size = 0x1a0,
+        // Same-build H16 host-statistics cache offsets, validated on
+        // iPhone16,1 with this identical kernelcache.
+        .bulkReadControlBase = 0xfffffff00b3281e0ULL,
+        .bulkReadDataBase = 0xfffffff00b3b68ecULL,
+        .bulkReadFlavor = 3,
+        .bulkReadCount = 4,
+        .bulkReadAckControlBase = 0xfffffff00b328118ULL,
+        .bulkReadAckDataBase = 0xfffffff00b3b67f0ULL,
+        .bulkReadAckFlavor = 5,
+        .bulkReadAckCount = 12,
+        .readPostObjectLinkOffset = 0,
+        .readSinkLowPlane = 235,
+        .readSinkHighPlane = 236,
+        .hwxCPUSubtype = 7,
+        .readTemplate = "read_template",
+        .readTemplateSize = 65536,
+        .readTemplateSHA256 =
+            "40105d616b233d7cc629b5ab58f213d419ae00c2840d3d5771ce337b08cb1e24",
+        .writeTemplate = "write_max_template",
+        .writeTemplateSize = 81920,
+        .writeTemplateSHA256 =
+            "e42142a4703dc6f575eda8ce3b3044a77a4b35b51b22a731455c3585d188e280",
+        .writeLowPlane = 91,
+        .writeHighPlane = 92,
+        // H16 populateBindIO reads this range before processing the live bind.
+        // IDA resolves its strict index check at 0xfffffff008cbeca8; publish
+        // the bounded type-10 sentinel instead of relying on stale scratch.
+        .exactBindVectorOffset = 0x160,
+        .exactWriteTemplate = "write_exact6_template",
+        .exactWriteTemplateSize = 81920,
+        .exactWriteTemplateSHA256 =
+            "8c176a4379c7c7ad30558ba5452c3f1f573f7b3bb430ddff48ae14a08cc8b636",
+        .zeroTemplate = "zero_template",
+        .zeroTemplateSize = 65536,
+        .zeroTemplateSHA256 =
+            "2b75edc7f48c90260ede274c2934d835d4e3f9b918fd11e82a9aca9c5af44d63",
+        .zeroMapCount = 1,
+        // va_layout (signed offsets DB): 39-bit VA, tag 8 bits @56, preserve_tag=0
+        .vaBits = 39,
+        .vaTagBits = 8,
+        .vaTagShift = 56,
+        .vaPreserveTag = 0,
+        .vaTopByteTag = 0,
+        .vaMask = 0x7fffffffffULL,
+        .vaSignBit = 0x4000000000ULL,
+        .vaSignExtendMask = 0xffffff8000000000ULL,
+        .vaTagMask = 0xff00000000000000ULL,
+        .vaRangeStart0 = 0xffffff8000000000ULL,
+        .vaRangeEnd0 = 0xffffffff00000000ULL,
+        .vaRangeStart1 = 0xfffffe0000000000ULL,
+        .vaRangeEnd1 = 0xfffffe8000000000ULL,
+    },
+    {
         // iPhone 15 Pro Max (D84AP, A17 Pro, AppleH16ANEInterface) on 27.0.1.
         // Kernel addresses derived from the exact 24A446 fileset kernelcache
         // with tools/target_profile.py.  The 24A446 AppleH16ANEInterface kext
