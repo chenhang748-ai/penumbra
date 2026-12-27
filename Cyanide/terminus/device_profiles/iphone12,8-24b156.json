@@ -61,6 +61,7 @@
     "label_amfi": "0x8",
     "label_sandbox": "0x10",
     "proc_pid": "0x60",
+    "proc_stat": "0x64",
     "proc_flag": "0x454",
     "proc_textvp": "0x538",
     "proc_fd": "0xd0",

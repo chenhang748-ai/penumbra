@@ -210,6 +210,7 @@ static bool ota_write_all(int fd, const uint8_t *bytes, NSUInteger length)
 
 static bool ota_vnode_chmod(const char *path, mode_t mode, const char *label)
 {
+    printf("[OTA] vnode chmod: %s path=%s mode=%o\n", label, path, mode);
     int ret = vnode_apfs_chmod(path, mode);
     if (ret != 0) {
         printf("[OTA] vnode chmod failed for %s path=%s mode=%o ret=%d\n",
@@ -221,6 +222,7 @@ static bool ota_vnode_chmod(const char *path, mode_t mode, const char *label)
 
 static bool ota_vnode_chown(const char *path, uid_t uid, gid_t gid, const char *label)
 {
+    printf("[OTA] vnode chown: %s path=%s uid=%u gid=%u\n", label, path, uid, gid);
     int ret = vnode_apfs_chown(path, uid, gid);
     if (ret != 0) {
         printf("[OTA] vnode chown failed for %s path=%s uid=%u gid=%u ret=%d\n",
@@ -228,6 +230,16 @@ static bool ota_vnode_chown(const char *path, uid_t uid, gid_t gid, const char *
         return false;
     }
     return true;
+}
+
+// Diagnostic: stat detail for the mode comparisons below.
+static void ota_log_dir_mode(const char *what, const char *path, mode_t expect)
+{
+    struct stat st = {0};
+    int rc = stat(path, &st);
+    printf("[OTA] mode check (%s): stat=%d errno=%d isdir=%d st_mode=%o expect=%o\n",
+           what, rc, rc == 0 ? 0 : errno, rc == 0 && S_ISDIR(st.st_mode),
+           rc == 0 ? (unsigned)st.st_mode : 0u, (unsigned)expect);
 }
 
 // The launchd plist folder is widened (o+wx) for the write and narrowed again
@@ -248,7 +260,14 @@ static NSString * const kOTADirRestoreLegacyPathKey = @"OTADirModeRestorePath"; 
 static bool ota_dir_mode_is(const char *path, mode_t mode)
 {
     struct stat st = {0};
-    return stat(path, &st) == 0 && S_ISDIR(st.st_mode) && (st.st_mode & 07777) == (mode & 07777);
+    int rc = stat(path, &st);
+    bool ok = rc == 0 && S_ISDIR(st.st_mode) && (st.st_mode & 07777) == (mode & 07777);
+    if (!ok) {
+        printf("[OTA] dir mode mismatch: stat=%d errno=%d isdir=%d st_mode=%o want=%o path=%s\n",
+               rc, rc == 0 ? 0 : errno, rc == 0 && S_ISDIR(st.st_mode),
+               rc == 0 ? (unsigned)st.st_mode : 0u, (unsigned)mode, path ?: "(null)");
+    }
+    return ok;
 }
 
 static void ota_set_dir_restore_record(bool pending, mode_t mode)
@@ -270,6 +289,7 @@ static void ota_set_dir_restore_record(bool pending, mode_t mode)
 // redirect's local folder. Keeps (or clears) the record.
 static bool ota_restore_dir_mode(const char *accessPath, mode_t mode, const char *label)
 {
+    printf("[OTA] restore dir mode: %s path=%s want=%o\n", label, accessPath, mode);
     if (!ota_dir_mode_is(accessPath, mode)) {
         (void)ota_vnode_chmod(accessPath, mode, label);   // the stat below decides, not the return
     }
@@ -337,6 +357,9 @@ void darksword_ota_retry_pending_dir_restore(void)
 static bool ota_write_disabled_plist(NSDictionary *plist, NSString *plistPath, NSString *tempPath, NSString *dirPath)
 {
     // dirPath is the launchd folder or this write's active redirect of it.
+    printf("[OTA] write disabled.plist begin plist=%s dir=%s temp=%s pending_restore=%d\n",
+           plistPath.UTF8String, dirPath.UTF8String, tempPath.UTF8String,
+           (int)(ota_pending_dir_restore_mode() != 0));
     if (!ota_retry_pending_dir_restore_via(dirPath)) {
         printf("[OTA] refusing to write while an earlier folder restore is still pending\n");
         return false;
@@ -351,24 +374,33 @@ static bool ota_write_disabled_plist(NSDictionary *plist, NSString *plistPath, N
         return false;
     }
 
+    printf("[OTA] plist serialized len=%lu\n", (unsigned long)outData.length);
     struct stat dirStat = {0};
     if (stat(dirPath.UTF8String, &dirStat) != 0) {
         printf("[OTA] stat disabled.plist dir failed errno=%d\n", errno);
         return false;
     }
+    printf("[OTA] write: dir stat ok mode=%o\n", (unsigned)dirStat.st_mode);
 
     struct stat fileStat = {0};
     bool existed = (stat(plistPath.UTF8String, &fileStat) == 0);
+    printf("[OTA] write: plist stat existed=%d mode=%o uid=%u gid=%u errno=%d\n",
+           (int)existed, (unsigned)(existed ? fileStat.st_mode : 0),
+           (unsigned)(existed ? fileStat.st_uid : 0), (unsigned)(existed ? fileStat.st_gid : 0),
+           existed ? 0 : errno);
     mode_t finalMode = existed ? fileStat.st_mode : (S_IFREG | 0644);
     uid_t finalUid = existed ? fileStat.st_uid : 0;
     gid_t finalGid = existed ? fileStat.st_gid : 0;
 
     mode_t writableDirMode = dirStat.st_mode | S_IWOTH | S_IXOTH;
     bool dirModeChanged = (writableDirMode != dirStat.st_mode);
+    printf("[OTA] write: dirModeChanged=%d dir_mode=%o wanted=%o\n",
+           (int)dirModeChanged, (unsigned)dirStat.st_mode, (unsigned)writableDirMode);
     if (dirModeChanged) {
         // Recorded before widening: a crash from here on is still undone.
         ota_set_dir_restore_record(true, dirStat.st_mode);
         (void)ota_vnode_chmod(dirPath.UTF8String, writableDirMode, "disabled.plist dir writable");
+        ota_log_dir_mode("after widen chmod", dirPath.UTF8String, writableDirMode);
         if (!ota_dir_mode_is(dirPath.UTF8String, writableDirMode)) {
             // Failed -- possibly after applying part or all of it: put the
             // original back (and prove it) before giving up.
@@ -387,7 +419,14 @@ static bool ota_write_disabled_plist(NSDictionary *plist, NSString *plistPath, N
             printf("[OTA] open temp disabled.plist failed errno=%d\n", errno);
             break;
         }
-        if (!cy_match_protection_class(fd, cy_protection_class_of(plistPath.UTF8String), "OTA")) break;
+        printf("[OTA] opened temp disabled.plist fd=%d\n", fd);
+        int wantCls = cy_protection_class_of(plistPath.UTF8String);
+        int haveCls = fcntl(fd, F_GETPROTECTIONCLASS);
+        printf("[OTA] protection class: original=%d temp=%d\n", wantCls, haveCls);
+        if (!cy_match_protection_class(fd, wantCls, "OTA")) {
+            printf("[OTA] temp disabled.plist protection class mismatch; aborting write\n");
+            break;
+        }
 
         printf("[OTA] locally writing %lu bytes to temp disabled.plist\n",
                (unsigned long)outData.length);
@@ -405,6 +444,7 @@ static bool ota_write_disabled_plist(NSDictionary *plist, NSString *plistPath, N
 
         if (!ota_vnode_chown(tempPath.UTF8String, finalUid, finalGid, "temp disabled.plist")) break;
         if (!ota_vnode_chmod(tempPath.UTF8String, finalMode, "temp disabled.plist")) break;
+        printf("[OTA] temp disabled.plist ownership/mode set\n");
 
         if (rename(tempPath.UTF8String, plistPath.UTF8String) != 0) {
             printf("[OTA] rename temp disabled.plist failed errno=%d\n", errno);
@@ -420,13 +460,17 @@ static bool ota_write_disabled_plist(NSDictionary *plist, NSString *plistPath, N
         close(fd);
     }
     if (!ok) {
+        printf("[OTA] disabled.plist write failed before rename; unlinking temp\n");
         unlink(tempPath.UTF8String);
     }
     // A launchd dir left world-writable is a failure even if the rename landed.
-    if (dirModeChanged &&
-        !ota_restore_dir_mode(dirPath.UTF8String, dirStat.st_mode, "disabled.plist dir restore")) {
-        ok = false;
+    if (dirModeChanged) {
+        printf("[OTA] write: restoring dir mode to %o\n", (unsigned)dirStat.st_mode);
+        if (!ota_restore_dir_mode(dirPath.UTF8String, dirStat.st_mode, "disabled.plist dir restore")) {
+            ok = false;
+        }
     }
+    printf("[OTA] write disabled.plist end ok=%d\n", (int)ok);
     return ok;
 }
 

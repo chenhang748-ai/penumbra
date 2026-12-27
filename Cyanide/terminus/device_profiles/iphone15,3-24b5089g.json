@@ -103,6 +103,7 @@
     "zombproc": "0xfffffff00adfc408",
     "proc_list_next": "0x0",
     "proc_pid": "0x60",
+    "proc_stat": "0x64",
     "proc_name": "0x56d",
     "proc_comm": "0x55c",
     "proc_ro": "0x18",

@@ -128,6 +128,7 @@
     "note": "iPhone16,2/24A446 uses the old 0xfffffff... 39-bit VA kernel layout. Thread offsets are the x1 24A446 table minus 0x10; ast 0x42c and the four mach_exc stores 0x3b0/0x3b4/0x3b8/0x3c0 were confirmed in the kernelcache disassembly (function at 0xfffffff00a8343c0). Worker pointer canonicalization must use the 39-bit layout (mask 0x7fffffffff, sign 0x4000000000).",
     "proc_pid_hash_link": "0xa0",
     "proc_pid": "0x60",
+    "proc_stat": "0x64",
     "proc_task": "derived at runtime from proc_ro->pr_task (proc+0x18, ro+0x8)",
     "pgrp_hash": "0xfffffff00b3a4218",
     "session_hash": "0xfffffff00b3a5218",
