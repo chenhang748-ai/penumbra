@@ -159,7 +159,7 @@ bool thread_clear_in_mach_exception(uint64_t thread)
             read2 = thread_read64_checked(thread + TH_OPTIONS_OFF, &q2);
         }
         bool ok = read2 && !(q2 & TH_IN_MACH_EXCEPTION);
-        printf("[RC] tss: options thread=%#llx q=%#llx zero r=%d -> %#llx max r=%d -> %#llx ok=%d\n",
+        printf("[RemoteCall] [RC] tss: options thread=%#llx q=%#llx zero r=%d -> %#llx max r=%d -> %#llx ok=%d\n",
                thread, q, r0, q1, r1, q2, ok ? 1 : 0);
         if (ok) {
             // Fluidity RCPrepareCrossProcessExceptionReply: drain the carrier
@@ -167,7 +167,7 @@ bool thread_clear_in_mach_exception(uint64_t thread)
             // no pending ANE model/store is still in flight when the kernel
             // applies the state.
             int qs = krw_transport_quiesce(4000);
-            printf("[RC] tss: transport quiesce r=%d\n", qs);
+            printf("[RemoteCall] [RC] tss: transport quiesce r=%d\n", qs);
         }
         return ok;
     }
@@ -275,7 +275,7 @@ bool inject_guard_exception(uint64_t thread, uint64_t code)
         return false;
     }
 
-    printf("[RC] guard inject OK thread=%#llx ast=%#x cpu_ast=%d code=%#llx\n",
+    printf("[RemoteCall] [RC] guard inject OK thread=%#llx ast=%#x cpu_ast=%d code=%#llx\n",
            thread, newAst, cpuTouched ? 1 : 0, code);
     return true;
 }

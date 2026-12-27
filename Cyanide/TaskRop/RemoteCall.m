@@ -36,6 +36,10 @@
 #import "../kexploit/krw.h"
 #import "../kexploit/offsets.h"
 #import "../kexploit/kutils.h"
+// kutils.m exports task_get_ipc_port_object() (ipc_entry.ie_object) but does not
+// declare it in kutils.h; the exception-action port pointer is the ipc_port
+// object, NOT ipc_port.ip_kobject (0 for our own allocated exception ports).
+extern uint64_t task_get_ipc_port_object(uint64_t task, mach_port_t port);
 #import "../kexploit/persistence.h"
 #import "../kexploit/xpaci.h"
 #import "../utils/process.h"
@@ -1105,7 +1109,7 @@ static bool rc_disable_user_jop(uint64_t thread)
         g_RC_jopSaves[slot].pid = (uint32_t)g_RC_targetPid;
         g_RC_jopSaves[slot].used = 1;
     }
-    printf("[RC] jop: thread=%#llx flags_q=%#llx flags=%#x pad=%#x\n",
+    printf("[RemoteCall] [RC] jop: thread=%#llx flags_q=%#llx flags=%#x pad=%#x\n",
            thread, q, (uint32_t)q, (uint32_t)(q >> 32));
     if (q & 1ULL) return true;
     if (terminus_backend_active()) {
@@ -1127,7 +1131,7 @@ static bool rc_disable_user_jop(uint64_t thread)
                  thread_read64_checked(thread + jopFlagsOff, &q2) &&
                  (uint32_t)q2 == wantFlags;
         }
-        printf("[RC] jop: kmax r=%d flags_after=%#llx want_flags=%#x ok=%d\n",
+        printf("[RemoteCall] [RC] jop: kmax r=%d flags_after=%#llx want_flags=%#x ok=%d\n",
                r, q2, wantFlags, ok ? 1 : 0);
         return ok;
     }
@@ -1139,7 +1143,7 @@ static bool rc_disable_user_jop(uint64_t thread)
     uint32_t wantFlags = (uint32_t)q | 1U;
     bool ok = thread_read64_checked(thread + jopFlagsOff, &q2) &&
               (uint32_t)q2 == wantFlags;
-    printf("[RC] jop: flags_after=%#llx want_flags=%#x ok=%d\n",
+    printf("[RemoteCall] [RC] jop: flags_after=%#llx want_flags=%#x ok=%d\n",
            q2, wantFlags, ok ? 1 : 0);
     return ok;
 }
@@ -1221,14 +1225,19 @@ static bool rc_thread_action_port_raw(uint64_t thread, unsigned idx, uint64_t *o
 
 static bool rc_verify_guard_action(uint64_t thread, mach_port_t port)
 {
-    uint64_t raw = 0, expectKobj = task_get_ipc_port_kobject(task_self(), port);
+    // lara-f2 rc_term_session uses rc_task_get_ipc_port_object() — the
+    // ipc_entry.ie_object (ipc_port pointer). task_get_ipc_port_kobject()
+    // reads ipc_port.ip_kobject, which is 0 for a plain exception receive port
+    // allocated by mach_port_allocate, so it can never match the action[12]
+    // port pointer (live 12:54:01: kobject rejected value=0).
+    uint64_t raw = 0, expectObj = task_get_ipc_port_object(task_self(), port);
     if (!rc_thread_action_port_raw(thread, 12, &raw)) {
-        printf("[RC] action check: actions read failed thread=%#llx\n", thread);
+        printf("[RemoteCall] [RC] action check: actions read failed thread=%#llx\n", thread);
         return false;
     }
-    bool ok = expectKobj && native_strip(raw) == native_strip(expectKobj);
-    printf("[RC] action check thread=%#llx guard_port=%#llx expect=%#llx ok=%d\n",
-           thread, native_strip(raw), native_strip(expectKobj), ok ? 1 : 0);
+    bool ok = expectObj && native_strip(raw) == native_strip(expectObj);
+    printf("[RemoteCall] [RC] action check thread=%#llx guard_port=%#llx expect=%#llx ok=%d\n",
+           thread, native_strip(raw), native_strip(expectObj), ok ? 1 : 0);
     return ok;
 }
 
@@ -1951,6 +1960,7 @@ static bool rc_write_tro_slot(uint64_t slot, uint64_t dummyTro, uint64_t targetT
     // free/replace that allocation).
     if (!rc_quiesce_transport("pre-tro-slot", 4000)) return false;
     int c = krw_kmax64(slot, dummyTro - 1);
+    printf("[RemoteCall] [RC] tro-slot canary r=%d slot=%#llx\n", c, slot);
     if (c == 0 && targetTro > dummyTro) {
         int r = krw_kmax64(slot, targetTro);
         if (r == 0) {
@@ -2579,7 +2589,7 @@ bool sign_state(uint64_t signingThread, arm_thread_state64_internal *state, uint
         static int rawSignLogs = 0;
         int rawIdx = __atomic_fetch_add(&rawSignLogs, 1, __ATOMIC_RELAXED);
         if (rawIdx < 4)
-            printf("[RC] sign_state: NO_PTRAUTH raw reply thread=%#llx pc=%#llx "
+            printf("[RemoteCall] [RC] sign_state: NO_PTRAUTH raw reply thread=%#llx pc=%#llx "
                    "lr=%#llx flags=%#x\n",
                    signingThread, state->__pc, state->__lr, state->__flags);
         return true;
@@ -3275,7 +3285,7 @@ static uint64_t rc_pick_preferred_target_thread(uint64_t task, int *outClass)
     uint64_t target = activeN ? activeCands[0]
                    : (runN ? runCands[0] : (waitN ? waitCands[0] : 0));
     if (outClass) *outClass = activeN ? 1 : (runN ? 2 : (waitN ? 3 : 0));
-    printf("[RC] pick target: %#llx (class=%s activeN=%d runN=%d waitN=%d)\n",
+    printf("[RemoteCall] [RC] pick target: %#llx (class=%s activeN=%d runN=%d waitN=%d)\n",
            target, activeN ? "cpu-active" : (runN ? "runnable" : (waitN ? "waiting" : "none")),
            activeN, runN, waitN);
     return target;
@@ -6080,6 +6090,11 @@ static int init_remote_call_internal(const char* process, bool useMigFilterBypas
                 printf("[RC] walk: exception action verify FAILED on thread %#llx — "
                        "clearing action and skipping\n", currThread);
                 (void)rc_clear_thread_exception_actions(currThread, "init-arm-verify");
+                // Remember the candidate so the retry walk does not pick the
+                // same thread 3x per attempt again (live 12:54: same thread
+                // retried 9x because verify kept failing on it).
+                if (triedCount < (int)(sizeof(triedThreads) / sizeof(triedThreads[0])))
+                    triedThreads[triedCount++] = currThread;
                 if (!validThreadCount) {
                     printf("[%s:%d] failed on first thread, resetting first thread and currThread\n", __FUNCTION__, __LINE__);
                     firstThread = retry_first_thread(useMigFilterBypass);
