@@ -308,7 +308,17 @@ static struct VMShmem vm_create_shmem_with_object_len(struct VMObject *object, u
         mach_vm_deallocate(mach_task_self_, localAddr, roundedSize);
         return shmem;
     }
-    uint64_t nextAddr        = kread64(shmemVMCopyAddr + off_vm_named_entry_size);
+    // shmemVMCopyAddr is a vm_map_copy (named_entry.backing.copy), NOT a
+    // vm_named_entry. iOS 27 vm_map_copy: first @0x00, last @0x08, offset
+    // @0x10, size @0x20, nentries @0x28 — the profile key
+    // vm_map_copy_first_entry is 0x0. Reading off_vm_named_entry_size (0x20)
+    // returned the copy's SIZE (0xfc000 / 0x84000) as an entry pointer.
+    // Legacy layouts keep the old offset (the field happened to be at 0x20).
+    uint64_t copyFirstEntryOff = vm_ios27_layout()
+        ? (uint64_t)off_vm_map_copy_first_entry
+        : (off_vm_map_copy_first_entry ? (uint64_t)off_vm_map_copy_first_entry
+                                       : (uint64_t)off_vm_named_entry_size);
+    uint64_t nextAddr        = kread64(shmemVMCopyAddr + copyFirstEntryOff);
     if (!is_kaddr_valid(nextAddr)) {
         printf("[%s:%d] invalid copy entry %#llx\n", __FUNCTION__, __LINE__,
                (unsigned long long)nextAddr);
