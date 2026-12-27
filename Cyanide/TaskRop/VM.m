@@ -6,6 +6,7 @@
 //
 
 #import <Foundation/Foundation.h>
+#import <time.h>
 #import "RemoteCall.h"
 #import "vm.h"
 #import "../kexploit/krw.h"
@@ -59,6 +60,67 @@ static uint64_t vm27_decode_object(uint64_t raw, bool *isSubmap, bool *isNull)
     if ((raw & 3ULL) == 3ULL) { if (isSubmap) *isSubmap = true; return 0; }
     if ((raw & 3ULL) != 0) return 0;     // unknown tag
     return raw & ~3ULL;
+}
+
+// iOS 27 range cache (hot path): vm_map_find_entry walks the whole entry list
+// from the head on every call, and each entry read is several 8-byte socket
+// reads. A single battery/plist remote_read maps multiple pages of the same
+// object and used to re-walk the entire SpringBoard vm_map per page (4010
+// kreads / 19 s). Cache the last few entry ranges per map; a hit inside
+// [start,end) needs no walk (validate the range again only if older than
+// 200 ms). Keyed by map pointer, invalidated on mismatch.
+#define VM27_RANGE_CACHE 16
+typedef struct {
+    uint64_t map, start, end, entry;
+    uint64_t object, objectOffs;
+    uint64_t stampNs;
+    bool valid;
+} Vm27RangeCacheEntry;
+static Vm27RangeCacheEntry g_vm27RangeCache[VM27_RANGE_CACHE];
+static int g_vm27RangeCacheNext = 0;
+
+static bool vm27_range_cache_lookup(uint64_t map, uint64_t address,
+                                    struct VMObject *out)
+{
+    uint64_t now = clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW);
+    for (int i = 0; i < VM27_RANGE_CACHE; i++) {
+        Vm27RangeCacheEntry *e = &g_vm27RangeCache[i];
+        if (!e->valid || e->map != map ||
+            address < e->start || address >= e->end) continue;
+        if (now - e->stampNs > 200000000ULL) {
+            uint64_t rng[2] = {0, 0};
+            kreadbuf(e->entry + VM27_ENTRY_START, rng, sizeof(rng));
+            if (rng[0] != e->start || rng[1] != e->end) {
+                e->valid = false;
+                continue;
+            }
+            e->stampNs = now;
+        }
+        if (out) {
+            out->vmAddress = address;
+            out->address = e->object;
+            out->objectOffset = e->objectOffs;
+            out->entryOffset = address - e->start + e->objectOffs;
+        }
+        return true;
+    }
+    return false;
+}
+
+static void vm27_range_cache_insert(uint64_t map, uint64_t start, uint64_t end,
+                                    uint64_t entry, uint64_t object,
+                                    uint64_t objectOffs)
+{
+    Vm27RangeCacheEntry *e =
+        &g_vm27RangeCache[g_vm27RangeCacheNext++ % VM27_RANGE_CACHE];
+    e->map = map;
+    e->start = start;
+    e->end = end;
+    e->entry = entry;
+    e->object = object;
+    e->objectOffs = objectOffs;
+    e->stampNs = clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW);
+    e->valid = true;
 }
 
 uint64_t vm_map_get_header(uint64_t vm_map_ptr)
@@ -167,6 +229,9 @@ struct VMObject vm_get_object(uint64_t map, uint64_t address)
 {
     struct VMObject result = {0};
  
+    if (vm_ios27_layout() && vm27_range_cache_lookup(map, address, &result))
+        return result;
+
     uint64_t entryAddr = vm_map_find_entry(map, address);
     if (!entryAddr) {
         printf("[%s:%d] vm_map_find_entry failed\n", __FUNCTION__, __LINE__);
@@ -174,8 +239,9 @@ struct VMObject vm_get_object(uint64_t map, uint64_t address)
     }
 
     if (vm_ios27_layout()) {
-        uint64_t start = 0, objRaw = 0, offWord = 0;
+        uint64_t start = 0, end = 0, objRaw = 0, offWord = 0;
         kreadbuf(entryAddr + VM27_ENTRY_START, &start, sizeof(start));
+        kreadbuf(entryAddr + VM27_ENTRY_END, &end, sizeof(end));
         kreadbuf(entryAddr + VM27_ENTRY_OBJECT, &objRaw, sizeof(objRaw));
         kreadbuf(entryAddr + VM27_ENTRY_OFFSET, &offWord, sizeof(offWord));
         bool isSub = false, isNull = false;
@@ -187,6 +253,8 @@ struct VMObject vm_get_object(uint64_t map, uint64_t address)
             return result;
         }
         uint64_t objectOffs = offWord & ~0xfffULL;
+        if (end > start)
+            vm27_range_cache_insert(map, start, end, entryAddr, obj, objectOffs);
         result.vmAddress = address;
         result.address = obj;
         result.objectOffset = objectOffs;

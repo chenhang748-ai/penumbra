@@ -1099,6 +1099,18 @@ static void rc_reply_session_state(ExceptionMessage *exc, arm_thread_state64_int
     reply_with_state(exc, state);
 }
 
+// Hot-path reply: the caller knows WHICH thread it is replying to (temp call =
+// trojan thread, stable call = synthetic call thread). Clearing only that
+// thread's TH_IN_MACH_EXCEPTION avoids reading the options qword of every
+// session thread on every reply (26 replies per battery read).
+static void rc_reply_thread_state(ExceptionMessage *exc,
+                                  arm_thread_state64_internal *state,
+                                  uint64_t thread)
+{
+    if (thread) (void)thread_clear_in_mach_exception(thread);
+    reply_with_state(exc, state);
+}
+
 // ---- iOS 27: thread user JOP-disable (thread+0x100 bit0) -------------------
 // lara-f2 REMOTECALL.md §1: with the bit set, exception-reply states use the
 // NO_PTRAUTH conversion path (required for platform tasks such as SpringBoard).
@@ -2945,7 +2957,7 @@ uint64_t do_remote_call_temp_internal(int timeout, const char *name,
     // Re-park the thread with its UNMODIFIED trapped state instead.
     if (!kexploit_krw_ready()) {
         (void)thread_clear_in_mach_exception(g_RC_trojanThreadAddr);
-        rc_reply_session_state(&exc, &exc.threadState);
+        rc_reply_thread_state(&exc, &exc.threadState, g_RC_trojanThreadAddr);
         g_RC_success = false;
         printf("[RC] KRW LOST before dispatching %s on original thread — thread "
                "re-parked unharmed; call aborted\n", name);
@@ -2966,14 +2978,14 @@ uint64_t do_remote_call_temp_internal(int timeout, const char *name,
         // the launchd thread to a garbage PC. Re-park it with its UNMODIFIED
         // trapped state (it re-traps into the port queue, unharmed).
         (void)thread_clear_in_mach_exception(g_RC_trojanThreadAddr);
-        rc_reply_session_state(&exc, &exc.threadState);
+        rc_reply_thread_state(&exc, &exc.threadState, g_RC_trojanThreadAddr);
         g_RC_success = false;
         printf("[RC] self-test: call %s aborted on KRW loss BEFORE dispatch — "
                "thread restored=YES (re-parked with trapped state)\n", name);
         return 0;
     }
     (void)thread_clear_in_mach_exception(g_RC_trojanThreadAddr);
-    rc_reply_session_state(&exc, &exc.threadState);
+    rc_reply_thread_state(&exc, &exc.threadState, g_RC_trojanThreadAddr);
 
     if (timeout < 0) {
         printf("[%s:%d] Trojan thread cleanup\n", __FUNCTION__, __LINE__);
@@ -2998,7 +3010,7 @@ uint64_t do_remote_call_temp_internal(int timeout, const char *name,
     }
     uint64_t retValue = exc2.threadState.__x[0];
     (void)thread_clear_in_mach_exception(g_RC_trojanThreadAddr);
-    rc_reply_session_state(&exc2, &exc2.threadState);
+    rc_reply_thread_state(&exc2, &exc2.threadState, g_RC_trojanThreadAddr);
     if (remote_call_should_log_result(name, false))
         printf("[%s:%d] %s func's retValue = 0x%llx(%llu)\n", __FUNCTION__, __LINE__, name, retValue, retValue);
     if(strcmp(name, "getpid") == 0 && retValue == 0) {
@@ -3130,7 +3142,7 @@ uint64_t do_remote_call_stable_addr_internal(int timeout, uint64_t pcAddr, const
     // or sends the launchd thread to a garbage PC. Re-park unharmed instead.
     if (!kexploit_krw_ready()) {
         (void)thread_clear_in_mach_exception(g_RC_callThreadAddr);
-        rc_reply_session_state(&exc, &exc.threadState);
+        rc_reply_thread_state(&exc, &exc.threadState, g_RC_callThreadAddr);
         g_RC_success = false;
         printf("[RC] KRW LOST before dispatching %s on synthetic thread — thread "
                "re-parked unharmed; call aborted\n", name ?: "(addr-call)");
@@ -3152,7 +3164,7 @@ uint64_t do_remote_call_stable_addr_internal(int timeout, uint64_t pcAddr, const
         // dispatched with PC=-1, killing launchd 25 s later. NEVER dispatch on
         // a failed sign: re-park the thread with its UNMODIFIED trapped state.
         (void)thread_clear_in_mach_exception(g_RC_callThreadAddr);
-        rc_reply_session_state(&exc, &exc.threadState);
+        rc_reply_thread_state(&exc, &exc.threadState, g_RC_callThreadAddr);
         g_RC_success = false;
         printf("[RC] self-test: call %s aborted on KRW loss BEFORE dispatch — "
                "thread restored=YES (re-parked with trapped state)\n",
@@ -3160,7 +3172,7 @@ uint64_t do_remote_call_stable_addr_internal(int timeout, uint64_t pcAddr, const
         return 0;
     }
     (void)thread_clear_in_mach_exception(g_RC_callThreadAddr);
-    rc_reply_session_state(&exc, &exc.threadState);
+    rc_reply_thread_state(&exc, &exc.threadState, g_RC_callThreadAddr);
 
     if (timeout < 0) {
         printf("[%s:%d] Trojan thread cleanup\n", __FUNCTION__, __LINE__);
@@ -3224,7 +3236,7 @@ uint64_t do_remote_call_stable_addr_internal(int timeout, uint64_t pcAddr, const
     }
     uint64_t retValue = exc2.threadState.__x[0];
     (void)thread_clear_in_mach_exception(g_RC_callThreadAddr);
-    rc_reply_session_state(&exc2, &exc2.threadState);
+    rc_reply_thread_state(&exc2, &exc2.threadState, g_RC_callThreadAddr);
     if (remote_call_should_log_result(name, true))
         printf("[%s:%d] %s func's retValue = 0x%llx(%llu)\n", __FUNCTION__, __LINE__, name ?: "(addr-call)", retValue, retValue);
     t_rc_last_call_ok = true;
@@ -4060,12 +4072,12 @@ static bool rc_dispatch_exit_once(uint64_t funcAddr, int waitMS, const char *wha
     if (!sign_state(g_RC_trojanThreadAddr, &st, funcAddr, funcAddr)) {
         // Cannot sign (KRW lost) — re-park unharmed rather than dispatch a
         // garbage PC (the 17:50:30 class).
-        rc_reply_session_state(&exc, &exc.threadState);
+        rc_reply_thread_state(&exc, &exc.threadState, g_RC_callThreadAddr);
         printf("[RC] round22 exit-dispatch (%s): sign failed — thread re-parked\n",
                what);
         return false;
     }
-    rc_reply_session_state(&exc, &st);
+    rc_reply_thread_state(&exc, &st, g_RC_callThreadAddr);
     return true;
 }
 
