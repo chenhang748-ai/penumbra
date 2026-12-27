@@ -1388,6 +1388,9 @@ static void KSLideLogToContext(void *opaque, const char *message) {
 - (BOOL)initializeWithError:(NSError **)error {
     if (self.ready) return YES;
     self.staged = NO;
+    // A previous initialize attempt may have disabled the socket carrier;
+    // allow a fresh re-init to try it again.
+    _socketCarrierDisabled = NO;
     NSString *machine = SysctlString("hw.machine") ?: @"";
     NSString *build = SysctlString("kern.osversion") ?: @"";
     _profile = KRWTargetProfileFind(machine, build);
@@ -5517,8 +5520,10 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     // A successful append raises the receive byte count. Copying the saved
     // high-water word back into the queue and letting the kernel add eight
     // keeps the byte count at eight for the next operation.
-    message->data = _socketCarrierSocket + 0x70;
-    message->extentData = _socketCarrierSocket + 0x70;
+    const uint32_t queueOffset = _profile->carrierSocketRcvQueue ?
+        _profile->carrierSocketRcvQueue : 0x70;
+    message->data = _socketCarrierSocket + queueOffset;
+    message->extentData = _socketCarrierSocket + queueOffset;
     message->extentSize = 8;
     message->length = 0;
     __sync_synchronize();
@@ -5625,8 +5630,10 @@ static void KSLideLogToContext(void *opaque, const char *message) {
         finalQueue[0] = (_socketCarrierSavedQueue[0] &
             UINT64_C(0xffffffff00000000)) |
             (uint32_t)(0U - (uint32_t)sizeof(finalQueue));
-        message->data = _socketCarrierSocket + 0x70;
-        message->extentData = _socketCarrierSocket + 0x70;
+        const uint32_t queueOffset = _profile->carrierSocketRcvQueue ?
+            _profile->carrierSocketRcvQueue : 0x70;
+        message->data = _socketCarrierSocket + queueOffset;
+        message->extentData = _socketCarrierSocket + queueOffset;
         message->extentSize = sizeof(finalQueue);
         message->length = 0;
         __sync_synchronize();

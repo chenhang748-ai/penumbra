@@ -16,14 +16,19 @@ static NSString *const KRWTransportErrorDomain = @"com.0xjohnny.krw.transport";
 // loads). Rotate the daemon connection after 72 successful loads; on refusal
 // back off 350/900/1700 ms and rotate before retrying.
 static const NSUInteger KRWModelPaceLoads = 72;
-static const NSUInteger KRWLoadAttemptLimit = 4;
 static const useconds_t KRWModelRotateAcquireUS = 50 * 1000;
 static const useconds_t KRWModelRotateDelayUS = 100 * 1000;
-static const useconds_t KRWLoadBackoffUS[KRWLoadAttemptLimit] = {
+// File-scope array length must be an integer constant expression, so the
+// table is sized from its initializer and the attempt limit follows it.
+static const useconds_t KRWLoadBackoffUS[] = {
     0, 350 * 1000, 900 * 1000, 1700 * 1000
 };
-static const NSTimeInterval KRWDaemonLoadTimeout = 30.0;
-static const NSTimeInterval KRWDaemonUnloadTimeout = 5.0;
+static const NSUInteger KRWLoadAttemptLimit =
+    sizeof(KRWLoadBackoffUS) / sizeof(KRWLoadBackoffUS[0]);
+// A refused load replies immediately; 10 s bounds a hung XPC reply without
+// pushing one kread past the RemoteCall budget alongside the backoffs.
+static const NSTimeInterval KRWDaemonLoadTimeout = 10.0;
+static const NSTimeInterval KRWDaemonUnloadTimeout = 30.0;
 static const NSUInteger KRWPendingUnloadHighWater = 4;
 static const int64_t KRWUnloadDelayNS = 1500 * NSEC_PER_MSEC;
 static const NSTimeInterval KRWLoadAdmissionTimeout = 30.0;
@@ -665,6 +670,9 @@ static BOOL KRWDirectLoadClonedModel(
     SEL _daemonUnloadSelector;
     id _daemonConnection;
     id _sandboxHelper;
+    // Mirrors lara-f2 krw_rotate_daemon_conn: reopen the ANEDriver user
+    // client alongside the XPC daemon connection on every rotation and log
+    // the outcome in KRW_TRANSPORT CONN (driver=0 is tolerated).
     io_connect_t _driverClient;
     NSUInteger _successfulLoadsSinceRotate;
     NSUInteger _totalSuccessfulLoads;
@@ -706,6 +714,13 @@ static BOOL KRWDirectLoadClonedModel(
         totalLoads = _totalSuccessfulLoads;
         rotation = ++_loadRotationCount;
         useDaemon = _daemonConnection != nil;
+        // A failed unload on the previous connection must not latch the
+        // session closed; the rotation replaces that connection anyway.
+        [_unloadCondition lock];
+        _unloadFailureCount = 0;
+        _lastUnloadFailure = nil;
+        [_unloadCondition broadcast];
+        [_unloadCondition unlock];
     }
     [self logTransport:[NSString stringWithFormat:
         @"KRW_TRANSPORT ROTATE seq=%lu reason=%@ loads=%lu total=%lu rotation=%lu backoff_ms=%u mode=%@",
