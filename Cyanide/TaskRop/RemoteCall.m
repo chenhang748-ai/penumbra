@@ -1332,6 +1332,65 @@ static void rc_excguard_sweep(const char *where)
     }
 }
 
+// Emergency (background forced teardown): restore every registered
+// task_exc_guard entry right now while KRW is still alive, regardless of any
+// in-flight holder still going through abandon/destroy. The holder's later
+// release finds its entry gone and writes nothing (no double restore). Used
+// by the background detach ONLY as a last resort before Terminus teardown, so
+// SpringBoard never keeps MP_DELIVER pointing at dead ports (live 13:32:52
+// crash: carrier torn down while abandon was still between drain and restore).
+static int rc_excguard_force_restore_all(const char *where)
+{
+    struct { uint64_t id; uint64_t task; uint32_t pid; uint32_t orig; } snap[RC_EXCGUARD_MAX];
+    int n = 0;
+    pthread_mutex_lock(&g_rc_excguard_mutex);
+    for (int i = 0; i < RC_EXCGUARD_MAX; i++) {
+        if (!g_rc_excguard[i].taskAddr) continue;
+        snap[n].id = g_rc_excguard[i].id;
+        snap[n].task = g_rc_excguard[i].taskAddr;
+        snap[n].pid = g_rc_excguard[i].pid;
+        snap[n].orig = g_rc_excguard[i].origFlags;
+        n++;
+    }
+    pthread_mutex_unlock(&g_rc_excguard_mutex);
+    if (n == 0) return 0;
+    if (!kexploit_krw_ready()) {
+        printf("[RC] emergency restore (%s): KRW not ready — %d task_exc_guard "
+               "entr%s left pending\n", where ?: "?", n, n == 1 ? "y" : "ies");
+        return 0;
+    }
+    int okn = 0;
+    for (int k = 0; k < n; k++) {
+        RcTaskLiveness live = rc_task_liveness(snap[k].pid, snap[k].task);
+        if (live != RC_TASK_ALIVE) {
+            printf("[RC] emergency restore (%s): task=%#llx pid=%u liveness=%s "
+                   "— not written\n", where ?: "?", snap[k].task, snap[k].pid,
+                   live == RC_TASK_DEAD ? "DEAD" : "UNKNOWN");
+            continue;
+        }
+        if (restore_excguard_kill(snap[k].task, snap[k].orig) == 0) {
+            pthread_mutex_lock(&g_rc_excguard_mutex);
+            int slot = rc_excguard_slot_for_id_locked(snap[k].id);
+            if (slot >= 0 && g_rc_excguard[slot].taskAddr == snap[k].task)
+                memset(&g_rc_excguard[slot], 0, sizeof(g_rc_excguard[slot]));
+            pthread_mutex_unlock(&g_rc_excguard_mutex);
+            okn++;
+        } else {
+            printf("[RC] emergency restore (%s): restore_excguard_kill FAILED "
+                   "task=%#llx — kept pending\n", where ?: "?", snap[k].task);
+        }
+    }
+    printf("[RC] emergency restore (%s): task_exc_guard restored=%d/%d\n",
+           where ?: "?", okn, n);
+    return okn;
+}
+
+int remote_call_emergency_restore(const char *where)
+{
+    rc_liveness_cache_clear();
+    return rc_excguard_force_restore_all(where ?: "emergency");
+}
+
 // The ref `st` holds on entry `id` lost its owner without a release (state
 // freed, or re-inited without teardown). Remove the holder; with no live
 // holder left the entry becomes restorePending — written back only by the
@@ -3276,6 +3335,7 @@ static uint64_t rc_pick_preferred_target_thread(uint64_t task, int *outClass)
         !is_kaddr_valid(first)) return 0;
     uint64_t activeCands[8], runCands[8], waitCands[4];
     int activeN = 0, runN = 0, waitN = 0;
+    int stateDiag = 0;
     uint64_t scan = first;
     for (int i = 0; i < 64 && is_kaddr_valid(scan); i++) {
         uint64_t tro = thread_get_t_tro(scan);
@@ -3301,16 +3361,28 @@ static uint64_t rc_pick_preferred_target_thread(uint64_t task, int *outClass)
                 if (thread_read64_checked(scan + 0x1b8ULL, &cpu) && is_kaddr_valid(cpu))
                     (void)thread_read64_checked(cpu + 0x30ULL, &active);
                 bool kstackValid = kstackOk && is_kaddr_valid(kstack);
-                bool runnable = stateOk && (tstate & 0x04) &&
+                bool stateRunnable = stateOk && (tstate & 0x04) &&
                     !(tstate & (0x01 | 0x02 | 0x08 | 0x10 | 0x20 | 0x80));
                 if (kstackValid) {
-                    if (runnable) {
-                        if (active == scan && activeN < 8) activeCands[activeN++] = scan;
-                        else if (runN < 8) runCands[runN++] = scan;
-                    } else if (i == 0 &&
-                               !(tstate & (0x02 | 0x08 | 0x10 | 0x20 | 0x80)) &&
-                               waitN < 4) {
+                    // A thread that is its CPU's active_thread is runnable by
+                    // definition — accept it even if the state word offset is
+                    // not calibrated for this build.
+                    if (active == scan && activeN < 8) {
+                        activeCands[activeN++] = scan;
+                    } else if (stateRunnable && runN < 8) {
+                        runCands[runN++] = scan;
+                    } else if (waitN < 4) {
+                        // Any remaining valid thread is a fallback candidate;
+                        // keep the first few. (The old i==0 + state-bit gate
+                        // depended on the 24A435 state offset 0x1f0, which is
+                        // uncalibrated on 24B5089g and rejected EVERY thread.)
                         waitCands[waitN++] = scan;
+                    }
+                    if (stateDiag < 3) {
+                        stateDiag++;
+                        printf("[RemoteCall] pick diag thread=%#llx state1f0=%#x "
+                               "cpu=%#llx active=%#llx kstack=%#llx tro_ok=1\n",
+                               scan, tstate, cpu, active, kstack);
                     }
                 }
             }
@@ -4352,16 +4424,19 @@ void abandon_remote_call_internal(void) {
     printf("[RC] abandon: residual traps drained=%d (parked repaired: %d) — no "
            "thread left parked in our ports\n",
            drainedAbandon, parkedAbandonFirst + parkedAbandonSecond);
-    rc_teardown_verify_zero_parked("abandon");
-    // iOS 27: put each recorded user-JOP bit back before the task_exc_guard
-    // restore (same order as destroy). Entries whose task liveness is UNKNOWN
-    // stay in the table for a later retry — never silently dropped.
+    // iOS 27 critical-first ordering (live 13:32:52): thread ASTs were already
+    // cleared by rc_teardown_unarm_all above, so put the task-level
+    // EXC_GUARD-DELIVER flag back IMMEDIATELY while KRW is still alive. The
+    // slower verify pass and per-thread JOP restore follow; the background
+    // detach may tear the KRW carrier down at any moment and a lost
+    // task_exc_guard restore leaves SpringBoard delivering guards into our
+    // dead ports (black screen + respawn).
     rc_liveness_cache_clear();
-    (void)rc_disable_user_jop_restore_all("abandon");
-    // Round 21 (T3): threads un-armed and drained — now put the remote task's
-    // task_exc_guard flags back BEFORE our ports die. KRW is often dead on
-    // this path; the helper then names the residual risk instead of writing.
     rc_restore_task_exc_guard("abandon");
+    rc_teardown_verify_zero_parked("abandon");
+    // iOS 27: put each recorded user-JOP bit back; entries whose task liveness
+    // is UNKNOWN stay in the table for a later retry — never silently dropped.
+    (void)rc_disable_user_jop_restore_all("abandon");
     rc_armed_snapshot_forget();   // round 10: session gone; nothing of ours armed
     rc_livearm_unregister_owner(rc_current_owner());   // round 20
     rc_anomalous_port_clear(g_RC_firstExceptionPort);  // round 20: before the name dies

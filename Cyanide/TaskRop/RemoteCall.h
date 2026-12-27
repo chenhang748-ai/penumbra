@@ -187,6 +187,10 @@ void remote_call_retry_pending_cleanup(void);
 // gate HELD CLOSED once in-flight ops have drained (caller detaches, then
 // releases); returns false with the gate re-opened on timeout (skip detach).
 bool remote_call_detach_gate_acquire(int timeoutMs, const char *reason);
+// Background forced-teardown last resort: restore every registered
+// task_exc_guard entry immediately while KRW is still alive (returns the
+// number restored; -1 when KRW is not ready).
+int remote_call_emergency_restore(const char *where);
 void remote_call_detach_gate_release(const char *reason);
 
 // External hold for composite ops (fastkill: warm-up + kill under ONE hold).

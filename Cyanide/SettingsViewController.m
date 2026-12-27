@@ -2747,6 +2747,16 @@ static BOOL settings_has_active_termination_live_tweak(void)
     return active;
 }
 
+// iOS 27 keep-warm: while the app is in the foreground the SpringBoard
+// RemoteCall session is reused across tools instead of being destroyed and
+// re-armed after every single action (each re-arm costs 19-25 s of first-trap
+// wait). Backgrounding / termination / explicit target switches still tear the
+// session down through their own calls.
+static BOOL settings_keep_springboard_session_warm(void)
+{
+    return !g_app_in_background && !settings_cleanup_in_progress();
+}
+
 static BOOL settings_has_persistent_springboard_remote_call_user(void)
 {
     if (settings_has_active_termination_live_tweak()) {
@@ -4014,7 +4024,20 @@ void settings_detach_krw_for_background(void)
     // primitive survives backgrounding in-process, and the in-flight op keeps
     // the sockets it needs to put launchd's thread back.
     remote_call_request_stop("background KRW detach");
-    if (remote_call_detach_gate_acquire(4000, "background KRW detach")) {
+    BOOL detachGateHeld = remote_call_detach_gate_acquire(4000, "background KRW detach");
+    if (!detachGateHeld) {
+        // iOS 27: the in-flight op is usually an init/abandon teardown that
+        // itself restores task_exc_guard + JOP and needs KRW alive. Tearing the
+        // carrier down under it leaves SpringBoard with EXC_GUARD-DELIVER
+        // pointing at our dead ports (live 13:32:52: SB crashed + respawned).
+        // Give it up to 8 s more to finish before any forced teardown.
+        printf("[SETTINGS] background: RemoteCall still in flight after 4 s — "
+               "waiting up to 8 s more for teardown to finish before any KRW "
+               "teardown\n");
+        detachGateHeld = remote_call_detach_gate_acquire(8000,
+            "background KRW detach (extended)");
+    }
+    if (detachGateHeld) {
         if (krw_persistence_detach_for_background()) {
             printf("[SETTINGS] background: KRW sockets detached to launchd\n");
         } else {
@@ -4042,15 +4065,19 @@ void settings_detach_krw_for_background(void)
         remote_call_detach_gate_release("background KRW detach (done)");
     } else {
         bool parked = kexploit_krw_park_filter_safe();
-        printf("[SETTINGS] background: RemoteCall STILL in flight after 4 s — "
+        printf("[SETTINGS] background: RemoteCall STILL in flight after 12 s — "
                "SKIPPING detach (parked=%d); forcing Terminus socket-carrier "
                "teardown so a swipe-kill cannot panic sbflush\n", parked);
-        // A RemoteCall op never acquired the gate within 4 s (likely stuck).
-        // destroy_remote_call() would block on its in-flight mutex, so leave
-        // the RemoteCall state alone and at least restore the carrier socket
-        // queue, close its fds and unmap the page. The in-flight worker
-        // aborts on its next KRW call (socket carrier inactive).
+        // A RemoteCall op never acquired the gate within 12 s (stuck).
+        // destroy_remote_call() would block on its in-flight mutex. Before
+        // tearing KRW down, force-restore any registered task_exc_guard while
+        // KRW is still alive (SpringBoard must never keep MP_DELIVER pointing
+        // at our dead ports); then restore the carrier socket queue, close its
+        // fds and unmap the page.
         if (terminus_backend_active()) {
+            int restored = remote_call_emergency_restore("background-forced-teardown");
+            printf("[SETTINGS] background: emergency RemoteCall restore rc=%d "
+                   "before forced Terminus teardown\n", restored);
             int rc = terminus_bridge_deinit();
             printf("[SETTINGS] background: Terminus forced teardown rc=%d "
                    "socket_carrier_closed=%d elapsed_ms=%d\n", rc,
@@ -5577,7 +5604,7 @@ static long settings_automation_banners_action(SettingsAutomationBannersOp op)
             // Close the channel now, while KRW is live, as a finished run does;
             // left open it would have to be torn down at app exit, after the
             // idle detach has parked KRW.
-            if (!settings_has_persistent_springboard_remote_call_user() && g_springboard_rc_ready)
+            if (!settings_has_persistent_springboard_remote_call_user() && !settings_keep_springboard_session_warm() && g_springboard_rc_ready)
                 settings_destroy_springboard_remote_call_locked_internal_ex("Automation Banners done", YES, YES);
         }
     } @finally {
@@ -7514,7 +7541,7 @@ void settings_location_services_set_async(int desired, BOOL allowFullExploit,
                             }
                         }
                     }
-                    if (!settings_has_persistent_springboard_remote_call_user() && g_springboard_rc_ready) {
+                    if (!settings_has_persistent_springboard_remote_call_user() && !settings_keep_springboard_session_warm() && g_springboard_rc_ready) {
                         settings_destroy_springboard_remote_call_locked_internal_ex("location services toggle",
                                                                                    YES, YES);
                     }
@@ -7663,7 +7690,7 @@ void settings_unlock_filesystem_async(BOOL allowFullExploit,
                     }
                     sbx = escape_sbx_demo2_in_session();
                     g_springboard_sandbox_escaped = (sbx == 0);
-                    if (!settings_has_persistent_springboard_remote_call_user() && g_springboard_rc_ready) {
+                    if (!settings_has_persistent_springboard_remote_call_user() && !settings_keep_springboard_session_warm() && g_springboard_rc_ready) {
                         settings_destroy_springboard_remote_call_locked_internal_ex("file browser unlock",
                                                                                    YES, YES);
                     }
@@ -7896,7 +7923,7 @@ void settings_springboard_tool_async(const char *tag, BOOL (^work)(void),
                     return;
                 }
                 ok = work ? work() : YES;
-                if (!settings_has_persistent_springboard_remote_call_user() && g_springboard_rc_ready)
+                if (!settings_has_persistent_springboard_remote_call_user() && !settings_keep_springboard_session_warm() && g_springboard_rc_ready)
                     settings_destroy_springboard_remote_call_locked_internal_ex(tag ?: "tool", YES, YES);
             }
             if (!ok && !message) message = @"It didn't work on this device. Check the log.";
@@ -8157,7 +8184,7 @@ void settings_battery_info_async(BOOL allowFullExploit,
                             } else {
                                 battery = settings_battery_props_springboard_locked();
                                 if (!battery) message = @"The battery information could not be read. Check the log.";
-                                if (opened && !settings_has_persistent_springboard_remote_call_user() && g_springboard_rc_ready)
+                                if (opened && !settings_has_persistent_springboard_remote_call_user() && !settings_keep_springboard_session_warm() && g_springboard_rc_ready)
                                     settings_destroy_springboard_remote_call_locked_internal_ex("battery info", YES, YES);
                             }
                         }
@@ -10591,11 +10618,13 @@ static void settings_run_actions_internal(BOOL pendingOnly, NSSet<NSString *> *r
                 stagestrip_start_control_loop();
             }
 
-            if (!settings_has_persistent_springboard_remote_call_user()) {
+            if (!settings_has_persistent_springboard_remote_call_user() &&
+                !settings_keep_springboard_session_warm()) {
                 BOOL closedNonLiveRemoteCall = NO;
                 settings_stage_open("SpringBoard channel teardown");
                 @synchronized (settings_rc_lock()) {
                     if (!settings_has_persistent_springboard_remote_call_user() &&
+                        !settings_keep_springboard_session_warm() &&
                         g_springboard_rc_ready) {
                         // Closing the synthetic-call channel does not undo
                         // one-shot SpringBoard patches like SBCustomizer's
