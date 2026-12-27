@@ -28,6 +28,9 @@ static const NSUInteger KRWLoadAttemptLimit =
 // pushing one kread past the RemoteCall budget alongside the backoffs.
 static const NSTimeInterval KRWDaemonLoadTimeout = 10.0;
 static const NSTimeInterval KRWDaemonUnloadTimeout = 30.0;
+// Stop hammering aned when every attempt is refused (observed: error 54
+// "no ANE resources" on the daemon-connection path, 63 refusals/rotations).
+static const NSUInteger KRWMaxConsecutiveRefusals = 8;
 static const NSUInteger KRWPendingUnloadHighWater = 4;
 static const int64_t KRWUnloadDelayNS = 1500 * NSEC_PER_MSEC;
 static const NSTimeInterval KRWLoadAdmissionTimeout = 30.0;
@@ -230,6 +233,20 @@ static void KRWAppendLoadJournal(NSString *line) {
 
 
 static NSError *KRWTransportError(NSInteger code, NSString *description);
+
+// _ANEDaemonConnection load path is opt-in: on iOS 27.2 (24B5089g) it
+// returned error 54 "Program load failed - no ANE resources" for every load
+// while the _ANEClient synchronous path loads fine. Enable with launch arg
+// --krw-daemon-connection or KRW_DAEMON_CONNECTION=1.
+static BOOL KRWDaemonConnectionOptIn(void) {
+    if ([NSProcessInfo.processInfo.arguments
+            containsObject:@"--krw-daemon-connection"]) return YES;
+    NSString *value = NSProcessInfo.processInfo.environment[
+        @"KRW_DAEMON_CONNECTION"];
+    return [value isEqualToString:@"1"] ||
+        [value.lowercaseString isEqualToString:@"yes"] ||
+        [value.lowercaseString isEqualToString:@"true"];
+}
 
 static id KRWAcquireANEDaemonConnection(void) {
     Class connectionClass = NSClassFromString(@"_ANEDaemonConnection");
@@ -724,6 +741,7 @@ static BOOL KRWDirectLoadClonedModel(
     NSUInteger _successfulLoadsSinceRotate;
     NSUInteger _totalSuccessfulLoads;
     NSUInteger _loadRotationCount;
+    NSUInteger _consecutiveRefusals;
 }
 @end
 
@@ -973,7 +991,8 @@ static BOOL KRWDirectLoadClonedModel(
         _unloadFailureCount = 0;
         _lastUnloadFailure = nil;
         BOOL daemonAvailable = NO;
-        if (!_useH12CloneTransport && _daemonConnectionClass &&
+        BOOL daemonOptIn = KRWDaemonConnectionOptIn();
+        if (daemonOptIn && !_useH12CloneTransport && _daemonConnectionClass &&
             _sandboxHelperClass) {
             id connection = KRWAcquireANEDaemonConnection();
             id helper = (id)_sandboxHelperClass;
@@ -991,11 +1010,13 @@ static BOOL KRWDirectLoadClonedModel(
             }
         }
         if (daemonAvailable) _driverClient = KRWOpenANEDriverClient();
+        _consecutiveRefusals = 0;
         [self logTransport:[NSString stringWithFormat:
-            @"KRW_TRANSPORT PROBE daemon_conn=%d sandbox_helper=%d driver=%d mode=%@",
+            @"KRW_TRANSPORT PROBE daemon_conn=%d sandbox_helper=%d driver=%d mode=%@ opt_in=%d",
             daemonAvailable, _sandboxHelper != nil,
             _driverClient != MACH_PORT_NULL,
-            daemonAvailable ? @"daemon-connection" : @"aneclient"]];
+            daemonAvailable ? @"daemon-connection" : @"aneclient",
+            daemonOptIn ? 1 : 0]];
         KRWResetLoadJournal();
         KRWAppendLoadJournal([NSString stringWithFormat:
             @"TRANSPORT_START qos=%u mode=%@", _qos,
@@ -1638,6 +1659,7 @@ static BOOL KRWDirectLoadClonedModel(
                 if (accepted) {
                     _successfulLoadsSinceRotate += 1;
                     _totalSuccessfulLoads += 1;
+                    _consecutiveRefusals = 0;
                 }
                 if (loaded || caught ||
                     !KRWIsTransientResourceError(loadError) ||
@@ -1647,9 +1669,12 @@ static BOOL KRWDirectLoadClonedModel(
                 useconds_t backoff = KRWLoadBackoffUS[
                     attempt < KRWLoadAttemptLimit ? attempt :
                         KRWLoadAttemptLimit - 1];
+                _consecutiveRefusals += 1;
+                BOOL refusedOnDaemon = (connection != nil);
                 [self logTransport:[NSString stringWithFormat:
-                    @"KRW_TRANSPORT LOAD_REFUSED tag=%@ attempt=%lu err=%@ backoff_ms=%u",
+                    @"KRW_TRANSPORT LOAD_REFUSED tag=%@ attempt=%lu consecutive=%lu err=%@ backoff_ms=%u",
                     tag, (unsigned long)attempt,
+                    (unsigned long)_consecutiveRefusals,
                     caught ? caught.description : KRWErrorChain(loadError),
                     (unsigned int)(backoff / 1000)]];
                 KRWAppendLoadJournal([NSString stringWithFormat:
@@ -1657,13 +1682,35 @@ static BOOL KRWDirectLoadClonedModel(
                     (unsigned long)_sequence, (unsigned long)attempt,
                     (unsigned long)(attempt + 1),
                     (unsigned int)(backoff / 1000)]);
+                if (refusedOnDaemon) {
+                    // The opt-in daemon path refused a model the _ANEClient
+                    // path can load; drop it for the rest of this session.
+                    @synchronized (self) {
+                        _daemonConnection = nil;
+                    }
+                    [self logTransport:[NSString stringWithFormat:
+                        @"KRW_TRANSPORT DAEMON_FALLBACK tag=%@ consecutive=%lu mode=aneclient",
+                        tag, (unsigned long)_consecutiveRefusals]];
+                    @synchronized (self) {
+                        daemonMode = NO;
+                    }
+                }
+                if (_consecutiveRefusals >= KRWMaxConsecutiveRefusals) {
+                    [self logTransport:[NSString stringWithFormat:
+                        @"KRW_TRANSPORT REFUSAL_LIMIT consecutive=%lu tag=%@ mode=%@ — stopping retries",
+                        (unsigned long)_consecutiveRefusals, tag,
+                        refusedOnDaemon ? @"daemon-connection" : @"aneclient"]];
+                    break;
+                }
                 usleep(backoff);
-                [self rotateConnectionWithReason:@"refusal"
-                                       backoffMs:(unsigned)(backoff / 1000)
-                                           drain:NO];
-                @synchronized (self) {
-                    daemonMode = _daemonConnection != nil &&
-                        _sandboxHelper != nil;
+                if (!refusedOnDaemon) {
+                    [self rotateConnectionWithReason:@"refusal"
+                                           backoffMs:(unsigned)(backoff / 1000)
+                                               drain:NO];
+                    @synchronized (self) {
+                        daemonMode = _daemonConnection != nil &&
+                            _sandboxHelper != nil;
+                    }
                 }
             }
             if (modelCreationFailed && !caught) {

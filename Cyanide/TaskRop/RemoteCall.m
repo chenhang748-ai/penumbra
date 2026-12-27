@@ -2576,12 +2576,6 @@ bool sign_state(uint64_t signingThread, arm_thread_state64_internal *state, uint
         state->__flags = flags;
         if (pc) state->__pc = native_strip(pc);
         if (lr) state->__lr = native_strip(lr);
-        static int rawSignLogs = 0;
-        int rawIdx = __atomic_fetch_add(&rawSignLogs, 1, __ATOMIC_RELAXED);
-        if (rawIdx < 4)
-            printf("[RC] sign_state: NO_PTRAUTH raw reply thread=%#llx pc=%#llx "
-                   "lr=%#llx flags=%#x\n",
-                   signingThread, state->__pc, state->__lr, state->__flags);
         return true;
     }
 
