@@ -228,5 +228,30 @@
     "mbuf_m_ext_refflags": "0x40",
     "pmap_root_tte": "0x0",
     "pmap_root_ttep": "0x8"
+  },
+  "va_layout": {
+    "active_band": "classic",
+    "bits": 39,
+    "canonical_top_byte": 255,
+    "kernel_va_ranges": [
+      [
+        18446743523953737728,
+        18446744069414584320
+      ],
+      [
+        18446741874686296064,
+        18446742424442109952
+      ]
+    ],
+    "kind": "kernel_va_layout",
+    "preserve_tag": false,
+    "schema": 1,
+    "sign_bit": 274877906944,
+    "sign_extend_mask": 18446743523953737728,
+    "tag_bits": 8,
+    "tag_mask": 18374686479671623680,
+    "tag_shift": 56,
+    "top_byte_tag": false,
+    "va_mask": 549755813887
   }
 }
