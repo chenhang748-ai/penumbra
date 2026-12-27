@@ -3964,6 +3964,7 @@ BOOL settings_krw_reattach_suppressed(void)
 void settings_detach_krw_for_background(void)
 {
     if (!g_kexploit_done) return;
+    CFAbsoluteTime detachStart = CFAbsoluteTimeGetCurrent();
     // Round 25 (A): hold the exception-port teardown bypass for the WHOLE
     // background-detach episode — the fastkill teardown below, the stop
     // request, the gate drain-wait, and the detach itself. The bypass is
@@ -4020,12 +4021,42 @@ void settings_detach_krw_for_background(void)
             bool parked = kexploit_krw_park_filter_safe();
             printf("[SETTINGS] background: detach unavailable; filter park=%d\n", parked);
         }
+        // Terminus has no persistence: a suspended app killed while the
+        // socket carrier is live leaves the fake mbuf in the queue and the
+        // kernel panics in sbflush. Tear RemoteCall/KRW down before
+        // suspension and re-init on the next foreground access (slide cache
+        // hit, ~4-6 s). The detach gate is held, so no RemoteCall op is in
+        // flight here.
+        if (terminus_backend_active()) {
+            if (remote_call_has_local_state()) {
+                int destroyed = destroy_remote_call();
+                printf("[SETTINGS] background: RemoteCall destroyed rc=%d "
+                       "before Terminus teardown\n", destroyed);
+            }
+            int rc = terminus_bridge_deinit();
+            printf("[SETTINGS] background: Terminus torn down rc=%d "
+                   "socket_carrier_closed=%d elapsed_ms=%d\n", rc,
+                   rc == 0 ? 1 : 0,
+                   (int)((CFAbsoluteTimeGetCurrent() - detachStart) * 1000.0));
+        }
         remote_call_detach_gate_release("background KRW detach (done)");
     } else {
         bool parked = kexploit_krw_park_filter_safe();
         printf("[SETTINGS] background: RemoteCall STILL in flight after 4 s — "
-               "SKIPPING detach (parked=%d); KRW stays in-process so the "
-               "hijacked launchd thread can be restored\n", parked);
+               "SKIPPING detach (parked=%d); forcing Terminus socket-carrier "
+               "teardown so a swipe-kill cannot panic sbflush\n", parked);
+        // A RemoteCall op never acquired the gate within 4 s (likely stuck).
+        // destroy_remote_call() would block on its in-flight mutex, so leave
+        // the RemoteCall state alone and at least restore the carrier socket
+        // queue, close its fds and unmap the page. The in-flight worker
+        // aborts on its next KRW call (socket carrier inactive).
+        if (terminus_backend_active()) {
+            int rc = terminus_bridge_deinit();
+            printf("[SETTINGS] background: Terminus forced teardown rc=%d "
+                   "socket_carrier_closed=%d elapsed_ms=%d\n", rc,
+                   rc == 0 ? 1 : 0,
+                   (int)((CFAbsoluteTimeGetCurrent() - detachStart) * 1000.0));
+        }
     }
     excport_teardown_bypass_end("background-detach");
 }

@@ -62,6 +62,13 @@ typedef struct {
 /// eight bytes, with write readback and rollback on failure.
 FOUNDATION_EXPORT int krw_init(krw_log_block_t _Nullable logger);
 FOUNDATION_EXPORT int krw_deinit(void);
+/// Close only the stable socket carrier: restore the receive queue, verify it
+/// is empty, close both fds, unlock and unmap the 16 KiB page. No-op when no
+/// socket carrier is active.
+FOUNDATION_EXPORT int krw_socket_close(void);
+/// Async-signal-safe socket carrier teardown used by the fatal-signal handler
+/// (queue restore -> fd close -> unmap; leaks rather than closes on failure).
+FOUNDATION_EXPORT void KRWSocketCarrierSignalClose(void);
 FOUNDATION_EXPORT int krw_kreadbuf(uint64_t kaddr,
                                    void *output,
                                    size_t size);

@@ -18,6 +18,7 @@
 #import <sys/mman.h>
 #import <sys/sysctl.h>
 #import <sys/time.h>
+#import <signal.h>
 #import <stdlib.h>
 #import <string.h>
 #import <unistd.h>
@@ -225,6 +226,69 @@ _Static_assert(offsetof(KRWSocketMessageHeader, data) == 0x10,
                "socket message data offset");
 _Static_assert(offsetof(KRWSocketMessageHeader, extentReference) == 0x40,
                "socket message reference offset");
+
+// Raw copy of the active carrier state so a fatal-signal handler can restore
+// the socket receive queue, close both fds and release the locked page using
+// only async-signal-safe syscalls (no ObjC, no locks). Ordering matches
+// closeStableSocketCarrierWithError: restore queue -> verify empty -> close
+// fds -> munmap. If the queue restore cannot be sent we leak the fd/page on
+// purpose instead of closing a socket that still holds the fake mbuf.
+typedef struct {
+    volatile sig_atomic_t active;
+    int fds[2];
+    void *page;
+    size_t pageSize;
+    uint64_t socketAddress;
+    uint64_t savedQueue[6];
+    uint32_t queueOffset;
+} KRWEmergencySocketCarrier;
+
+static KRWEmergencySocketCarrier gKRWEmergencySocketCarrier = {
+    .active = 0, .fds = {-1, -1}, .page = NULL, .pageSize = 0,
+    .socketAddress = 0, .savedQueue = {0}, .queueOffset = 0x70,
+};
+
+void KRWSocketCarrierSignalClose(void) {
+    if (!__sync_bool_compare_and_swap(&gKRWEmergencySocketCarrier.active,
+                                      1, 0)) {
+        return;
+    }
+    int fd0 = gKRWEmergencySocketCarrier.fds[0];
+    int fd1 = gKRWEmergencySocketCarrier.fds[1];
+    void *page = gKRWEmergencySocketCarrier.page;
+    size_t pageSize = gKRWEmergencySocketCarrier.pageSize;
+    uint64_t socketAddress = gKRWEmergencySocketCarrier.socketAddress;
+    uint32_t queueOffset = gKRWEmergencySocketCarrier.queueOffset;
+    if (fd0 < 0 || fd1 < 0 || page == NULL || pageSize == 0) return;
+    KRWSocketMessageHeader *message =
+        (KRWSocketMessageHeader *)((uint8_t *)page + 0x100);
+    uint64_t finalQueue[6];
+    memcpy(finalQueue, gKRWEmergencySocketCarrier.savedQueue,
+           sizeof(finalQueue));
+    finalQueue[0] = (finalQueue[0] & UINT64_C(0xffffffff00000000)) |
+        (uint32_t)(0U - (uint32_t)sizeof(finalQueue));
+    message->data = socketAddress + queueOffset;
+    message->extentData = socketAddress + queueOffset;
+    message->extentSize = sizeof(finalQueue);
+    message->length = 0;
+    __sync_synchronize();
+    if (send(fd0, finalQueue, sizeof(finalQueue), MSG_DONTWAIT) !=
+        (ssize_t)sizeof(finalQueue)) {
+        return;  // keep fd/page alive rather than closing with a fake mbuf
+    }
+    uint8_t unused = 0;
+    if (recv(fd1, &unused, 1, MSG_DONTWAIT) != -1 &&
+        errno != EAGAIN && errno != EWOULDBLOCK) {
+        return;
+    }
+    close(fd0);
+    close(fd1);
+    munlock(page, pageSize);
+    munmap(page, pageSize);
+    gKRWEmergencySocketCarrier.fds[0] = -1;
+    gKRWEmergencySocketCarrier.fds[1] = -1;
+    gKRWEmergencySocketCarrier.page = NULL;
+}
 
 // One physical-aperture entry maps pageCount consecutive 16 KiB physical
 // pages from physicalStart to kernel addresses from virtualStart. XNU owns
@@ -5447,6 +5511,19 @@ static void KSLideLogToContext(void *opaque, const char *message) {
             _socketCarrierSocket = socketAddress;
             memcpy(_socketCarrierSavedQueue, savedQueue, sizeof(savedQueue));
             _socketCarrierActive = YES;
+            gKRWEmergencySocketCarrier.active = 0;
+            gKRWEmergencySocketCarrier.fds[0] = _socketCarrierFDs[0];
+            gKRWEmergencySocketCarrier.fds[1] = _socketCarrierFDs[1];
+            gKRWEmergencySocketCarrier.page = (void *)_socketCarrierPage;
+            gKRWEmergencySocketCarrier.pageSize = kKernelPageSize;
+            gKRWEmergencySocketCarrier.socketAddress = _socketCarrierSocket;
+            memcpy(gKRWEmergencySocketCarrier.savedQueue,
+                   _socketCarrierSavedQueue, sizeof(_socketCarrierSavedQueue));
+            gKRWEmergencySocketCarrier.queueOffset =
+                _profile->carrierSocketRcvQueue ?
+                    _profile->carrierSocketRcvQueue : 0x70;
+            __sync_synchronize();
+            gKRWEmergencySocketCarrier.active = 1;
         } else {
         // This final short send is the proposed ANE-free teardown. Its
         // destination spans the queue byte count, limits, and three links.
@@ -5735,6 +5812,9 @@ static void KSLideLogToContext(void *opaque, const char *message) {
                              code:93 error:error];
         }
         _socketCarrierQueueRestored = YES;
+        // Queue is restored: the carrier socket no longer holds the fake
+        // mbuf, so a fatal signal from here on cannot panic sbflush.
+        gKRWEmergencySocketCarrier.active = 0;
     }
 
     // Both receive-limit getters take the socket's normal kernel path.
@@ -5794,6 +5874,10 @@ static void KSLideLogToContext(void *opaque, const char *message) {
         _socketCarrierQueueRestored = NO;
         _socketCarrierANEStopped = NO;
         _socketCarrierFaulted = NO;
+        gKRWEmergencySocketCarrier.active = 0;
+        gKRWEmergencySocketCarrier.page = NULL;
+        gKRWEmergencySocketCarrier.fds[0] = -1;
+        gKRWEmergencySocketCarrier.fds[1] = -1;
     }
     if (releaseErrors.count || retained) {
         return [self fail:[NSString stringWithFormat:
