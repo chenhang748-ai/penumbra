@@ -3,7 +3,6 @@
 #import <dlfcn.h>
 #import <errno.h>
 #import <fcntl.h>
-#import <IOKit/IOKitLib.h>
 #import <mach/mach.h>
 #import <mach/mach_time.h>
 #import <objc/message.h>
@@ -278,14 +277,62 @@ static id KRWIssueSandboxExtension(id helper, id model, NSString *path) {
     return nil;
 }
 
-static io_connect_t KRWOpenANEDriverClient(void) {
-    io_service_t service = IOServiceGetMatchingService(
-        kIOMainPortDefault, IOServiceMatching("ANEDriver"));
-    if (!service) return MACH_PORT_NULL;
-    io_connect_t client = MACH_PORT_NULL;
-    kern_return_t opened = IOServiceOpen(service, mach_task_self(), 1, &client);
-    IOObjectRelease(service);
+// IOKit is not linked into the Cyanide target. Resolve the ANEDriver user
+// client symbols through dlopen/dlsym, matching tweaks/statbar.m and
+// SettingsViewController.m. The driver client only mirrors lara-f2's
+// rotation, so any failure simply leaves driver=0 in KRW_TRANSPORT CONN.
+typedef uint32_t (*KRWIOServiceGetMatchingServiceFn)(uint32_t options,
+                                                     void *dictionary);
+typedef void *(*KRWIOServiceMatchingFn)(const char *name);
+typedef int (*KRWIOServiceOpenFn)(uint32_t service, uint32_t owningTask,
+                                  uint32_t type, uint32_t *connection);
+typedef int (*KRWIOServiceCloseFn)(uint32_t connection);
+typedef void (*KRWIOObjectReleaseFn)(uint32_t object);
+
+static void *KRWIOKitHandle(void) {
+    static dispatch_once_t onceToken;
+    static void *handle;
+    dispatch_once(&onceToken, ^{
+        handle = dlopen(
+            "/System/Library/Frameworks/IOKit.framework/IOKit",
+            RTLD_LAZY | RTLD_GLOBAL);
+    });
+    return handle;
+}
+
+static uint32_t KRWOpenANEDriverClient(void) {
+    void *handle = KRWIOKitHandle();
+    if (!handle) return MACH_PORT_NULL;
+    KRWIOServiceGetMatchingServiceFn getService =
+        (KRWIOServiceGetMatchingServiceFn)dlsym(
+            handle, "IOServiceGetMatchingService");
+    KRWIOServiceMatchingFn matching =
+        (KRWIOServiceMatchingFn)dlsym(handle, "IOServiceMatching");
+    KRWIOServiceOpenFn openService =
+        (KRWIOServiceOpenFn)dlsym(handle, "IOServiceOpen");
+    KRWIOObjectReleaseFn releaseObject =
+        (KRWIOObjectReleaseFn)dlsym(handle, "IOObjectRelease");
+    if (!getService || !matching || !openService || !releaseObject) {
+        return MACH_PORT_NULL;
+    }
+    void *dictionary = matching("ANEDriver");
+    if (!dictionary) return MACH_PORT_NULL;
+    /* kIOMainPortDefault is MACH_PORT_NULL (0). */
+    uint32_t service = getService(0, dictionary);
+    if (service == MACH_PORT_NULL) return MACH_PORT_NULL;
+    uint32_t client = MACH_PORT_NULL;
+    int opened = openService(service, (uint32_t)mach_task_self(), 1, &client);
+    releaseObject(service);
     return opened == KERN_SUCCESS ? client : MACH_PORT_NULL;
+}
+
+static void KRWCloseANEDriverClient(uint32_t client) {
+    if (client == MACH_PORT_NULL) return;
+    void *handle = KRWIOKitHandle();
+    if (!handle) return;
+    KRWIOServiceCloseFn closeService =
+        (KRWIOServiceCloseFn)dlsym(handle, "IOServiceClose");
+    if (closeService) closeService(client);
 }
 
 // _ANEDaemonConnection -loadModel:sandboxExtension:options:qos:withReply:
@@ -673,7 +720,7 @@ static BOOL KRWDirectLoadClonedModel(
     // Mirrors lara-f2 krw_rotate_daemon_conn: reopen the ANEDriver user
     // client alongside the XPC daemon connection on every rotation and log
     // the outcome in KRW_TRANSPORT CONN (driver=0 is tolerated).
-    io_connect_t _driverClient;
+    uint32_t _driverClient;
     NSUInteger _successfulLoadsSinceRotate;
     NSUInteger _totalSuccessfulLoads;
     NSUInteger _loadRotationCount;
@@ -730,7 +777,7 @@ static BOOL KRWDirectLoadClonedModel(
         useDaemon ? @"daemon-connection" : @"aneclient"]];
     usleep(KRWModelRotateAcquireUS);
     id newConnection = nil;
-    io_connect_t newDriver = MACH_PORT_NULL;
+    uint32_t newDriver = MACH_PORT_NULL;
     if (useDaemon) {
         newConnection = KRWAcquireANEDaemonConnection();
         if (newConnection &&
@@ -740,13 +787,13 @@ static BOOL KRWDirectLoadClonedModel(
         }
         if (newConnection) newDriver = KRWOpenANEDriverClient();
     }
-    io_connect_t oldDriver = MACH_PORT_NULL;
+    uint32_t oldDriver = MACH_PORT_NULL;
     @synchronized (self) {
         _daemonConnection = newConnection;
         oldDriver = _driverClient;
         _driverClient = newDriver;
     }
-    if (oldDriver != MACH_PORT_NULL) IOServiceClose(oldDriver);
+    KRWCloseANEDriverClient(oldDriver);
     [self logTransport:[NSString stringWithFormat:
         @"KRW_TRANSPORT CONN rotation=%lu daemon=%d driver=%d",
         (unsigned long)rotation, newConnection != nil,
@@ -765,10 +812,8 @@ static BOOL KRWDirectLoadClonedModel(
 }
 
 - (void)dealloc {
-    if (_driverClient != MACH_PORT_NULL) {
-        IOServiceClose(_driverClient);
-        _driverClient = MACH_PORT_NULL;
-    }
+    KRWCloseANEDriverClient(_driverClient);
+    _driverClient = MACH_PORT_NULL;
 }
 
 - (void)beginBufferedJournal {
