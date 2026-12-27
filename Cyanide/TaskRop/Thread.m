@@ -113,37 +113,57 @@ bool inject_guard_exception(uint64_t thread, uint64_t code)
         printf("[%s:%d] got invalid tro of thread, not injecting exception since thread is dead\n", __FUNCTION__, __LINE__);
         return false;
     }
-    if (!off_thread_ast || !off_thread_mach_exc_info_os_reason ||
-        !off_thread_mach_exc_info_code) {
-        printf("[%s:%d] guard offsets missing (ast=%#x os_reason=%#x code=%#x) — "
-               "refusing to write\n", __FUNCTION__, __LINE__,
+    bool ios184 = SYSTEM_VERSION_GREATER_THAN_OR_EQUAL_TO(@"18.4");
+    if (!off_thread_ast ||
+        (ios184 ? (!off_thread_mach_exc_info_os_reason || !off_thread_mach_exc_info_code)
+                : !off_thread_guard_exc_info_code)) {
+        printf("[%s:%d] guard offsets missing (ast=%#x os_reason=%#x code=%#x "
+               "guard_code=%#x) — refusing to write\n", __FUNCTION__, __LINE__,
                off_thread_ast, off_thread_mach_exc_info_os_reason,
-               off_thread_mach_exc_info_code);
+               off_thread_mach_exc_info_code, off_thread_guard_exc_info_code);
         return false;
     }
 
-    // Snapshot the whole guard record first so a partial write can be rolled
-    // back (thread freed mid-arm, KRW dropped mid-write, ...).
+    // Snapshot the guard record first so a partial write can be rolled back
+    // (thread freed mid-arm, KRW dropped mid-write, ...).
     uint64_t oldInfo = 0, oldCode = 0, oldSub = 0;
     uint32_t oldAst = 0;
-    if (!thread_read64_checked(thread + off_thread_mach_exc_info_os_reason, &oldInfo) ||
-        !thread_read64_checked(thread + off_thread_mach_exc_info_code, &oldCode) ||
-        !thread_read64_checked(thread + off_thread_mach_exc_info_code + 8, &oldSub) ||
-        !thread_read_u32_checked(thread + off_thread_ast, &oldAst)) {
-        printf("[%s:%d] guard snapshot read failed on thread %#llx — NOT writing\n",
-               __FUNCTION__, __LINE__, thread);
-        return false;
+    if (ios184) {
+        if (!thread_read64_checked(thread + off_thread_mach_exc_info_os_reason, &oldInfo) ||
+            !thread_read64_checked(thread + off_thread_mach_exc_info_code, &oldCode) ||
+            !thread_read64_checked(thread + off_thread_mach_exc_info_code + 8, &oldSub) ||
+            !thread_read_u32_checked(thread + off_thread_ast, &oldAst)) {
+            printf("[%s:%d] guard snapshot read failed on thread %#llx — NOT writing\n",
+                   __FUNCTION__, __LINE__, thread);
+            return false;
+        }
+    } else {
+        if (!thread_read64_checked(thread + off_thread_guard_exc_info_code, &oldCode) ||
+            !thread_read_u32_checked(thread + off_thread_ast, &oldAst)) {
+            printf("[%s:%d] legacy guard snapshot read failed on thread %#llx — "
+                   "NOT writing\n", __FUNCTION__, __LINE__, thread);
+            return false;
+        }
     }
 
-    // os_reason = OS_REASON_GUARD (low 32), exception_type = EXC_GUARD (high 32):
-    // one 8-byte aligned write, value (12<<32)|23.
+    // 18.4+: os_reason = OS_REASON_GUARD (low 32), exception_type = EXC_GUARD
+    // (high 32) — one 8-byte aligned write, value (12<<32)|23; code+8 = 0.
+    // < 18.4: the old single guard_exc_info_code word.
     uint64_t osType = ((uint64_t)RC_EXC_GUARD_TYPE << 32) | (uint64_t)OS_REASON_GUARD;
     uint32_t newAst = oldAst | AST_GUARD;
 
-    bool ok = thread_write64_checked(thread + off_thread_mach_exc_info_os_reason, osType)
-           && thread_write64_checked(thread + off_thread_mach_exc_info_code, code)
-           && thread_write64_checked(thread + off_thread_mach_exc_info_code + 8, 0)
-           && thread_write_u32_checked(thread + off_thread_ast, newAst);
+    bool ok;
+    if (ios184) {
+        // Each write helper read-back-verifies its own field, so "all true"
+        // is the full readback proof (no extra re-read pass — saves ANE budget).
+        ok = thread_write64_checked(thread + off_thread_mach_exc_info_os_reason, osType)
+          && thread_write64_checked(thread + off_thread_mach_exc_info_code, code)
+          && thread_write64_checked(thread + off_thread_mach_exc_info_code + 8, 0)
+          && thread_write_u32_checked(thread + off_thread_ast, newAst);
+    } else {
+        ok = thread_write64_checked(thread + off_thread_guard_exc_info_code, code)
+          && thread_write_u32_checked(thread + off_thread_ast, newAst);
+    }
 
     // If this thread is the CPU's current thread, raise its pending AST too so
     // the exception is taken on return to user mode immediately instead of
@@ -151,7 +171,7 @@ bool inject_guard_exception(uint64_t thread, uint64_t code)
     uint64_t cpu = 0, active = 0;
     bool cpuTouched = false;
     uint32_t oldCpuAst = 0;
-    if (ok && thread_read64_checked(thread + RC_THREAD_CPU_OFF, &cpu) &&
+    if (ios184 && ok && thread_read64_checked(thread + RC_THREAD_CPU_OFF, &cpu) &&
         is_kaddr_valid(cpu) &&
         thread_read64_checked(cpu + RC_CPU_ACTIVE_THREAD_OFF, &active) &&
         active == thread) {
@@ -166,32 +186,18 @@ bool inject_guard_exception(uint64_t thread, uint64_t code)
         }
     }
 
-    if (ok) {
-        uint64_t vInfo = 0, vCode = 0, vSub = 0;
-        uint32_t vAst = 0;
-        ok = thread_read64_checked(thread + off_thread_mach_exc_info_os_reason, &vInfo) &&
-             vInfo == osType &&
-             thread_read64_checked(thread + off_thread_mach_exc_info_code, &vCode) &&
-             vCode == code &&
-             thread_read64_checked(thread + off_thread_mach_exc_info_code + 8, &vSub) &&
-             vSub == 0 &&
-             thread_read_u32_checked(thread + off_thread_ast, &vAst) &&
-             (vAst & AST_GUARD);
-        if (ok && cpuTouched) {
-            uint32_t vCpu = 0;
-            ok = thread_read_u32_checked(cpu + RC_CPU_PENDING_AST_OFF, &vCpu) &&
-                 (vCpu & AST_GUARD);
-        }
-    }
-
     if (!ok) {
         printf("[%s:%d] PARTIAL-WRITE ROLLBACK on thread %#llx — guard verify "
                "failed (thread freed mid-arm / KRW lost?); pre-write state restored\n",
                __FUNCTION__, __LINE__, thread);
         (void)thread_write_u32_checked(thread + off_thread_ast, oldAst);
-        (void)thread_write64_checked(thread + off_thread_mach_exc_info_os_reason, oldInfo);
-        (void)thread_write64_checked(thread + off_thread_mach_exc_info_code, oldCode);
-        (void)thread_write64_checked(thread + off_thread_mach_exc_info_code + 8, oldSub);
+        if (ios184) {
+            (void)thread_write64_checked(thread + off_thread_mach_exc_info_os_reason, oldInfo);
+            (void)thread_write64_checked(thread + off_thread_mach_exc_info_code, oldCode);
+            (void)thread_write64_checked(thread + off_thread_mach_exc_info_code + 8, oldSub);
+        } else {
+            (void)thread_write64_checked(thread + off_thread_guard_exc_info_code, oldCode);
+        }
         if (cpuTouched)
             (void)thread_write_u32_checked(cpu + RC_CPU_PENDING_AST_OFF, oldCpuAst);
         return false;
