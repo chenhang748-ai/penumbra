@@ -10,6 +10,15 @@
 
 #import "RemoteCall.h"
 
+// iOS 27 checked primitives (Thread.m): double-read verify for reads, read-back
+// verify for writes; u32 write is an 8-byte aligned RMW (adjacent 4 bytes kept).
+bool thread_read64_checked(uint64_t addr, uint64_t *out);
+bool thread_write64_checked(uint64_t addr, uint64_t value);
+bool thread_read_u32_checked(uint64_t addr, uint32_t *out);
+bool thread_write_u32_checked(uint64_t addr, uint32_t value);
+// Clear TH_IN_MACH_EXCEPTION (thread+0xc8 bit15) before replying a state.
+bool thread_clear_in_mach_exception(uint64_t thread);
+
 bool inject_guard_exception(uint64_t thread, uint64_t code);
 // Un-arms a thread we armed. Returns true when the thread is verifiably NOT
 // armed afterwards (cleared, or already unarmed); false when it could not be
