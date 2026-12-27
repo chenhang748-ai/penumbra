@@ -17953,7 +17953,7 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
                                                                      message:@"Run a chain once, then come back to share the latest diagnostic log."
                                                               preferredStyle:UIAlertControllerStyleAlert];
         [ac addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
-        [self presentViewController:ac animated:YES completion:nil];
+        [[self logTopPresenter] presentViewController:ac animated:YES completion:nil];
         return;
     }
 
@@ -17967,16 +17967,18 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
 
     UIActivityViewController *vc = [[UIActivityViewController alloc] initWithActivityItems:@[summary, logURL]
                                                                      applicationActivities:nil];
+    UIViewController *host = [self logTopPresenter];
     UIPopoverPresentationController *popover = vc.popoverPresentationController;
     if (popover) {
-        popover.sourceView = self.view;
-        popover.sourceRect = CGRectMake(CGRectGetMidX(self.view.bounds),
-                                        CGRectGetMidY(self.view.bounds),
+        UIView *anchor = host.view;
+        popover.sourceView = anchor;
+        popover.sourceRect = CGRectMake(CGRectGetMidX(anchor.bounds),
+                                        CGRectGetMidY(anchor.bounds),
                                         1.0,
                                         1.0);
         popover.permittedArrowDirections = 0;
     }
-    [self presentViewController:vc animated:YES completion:nil];
+    [host presentViewController:vc animated:YES completion:nil];
 }
 
 // About -> "Share Live Log" opens the live log screen. It replaces the old
@@ -18020,15 +18022,24 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
     [self.navigationController pushViewController:vc animated:YES];
 }
 
+// The log actions can run from a screen pushed on top of Settings (the live
+// log viewer); alerts and share sheets must come from the top view
+// controller, whose view is in the window hierarchy.
+- (UIViewController *)logTopPresenter
+{
+    return self.navigationController.topViewController ?: self;
+}
+
 - (void)liveLogShareTapped:(UIBarButtonItem *)sender
 {
+    UIViewController *host = [self logTopPresenter];
     UIAlertController *ac = [UIAlertController
         alertControllerWithTitle:@"Share Live Log"
                          message:nil
                   preferredStyle:UIAlertControllerStyleActionSheet];
     __weak typeof(self) weakSelf = self;
     [ac addAction:[UIAlertAction actionWithTitle:@"Share Live Log" style:UIAlertActionStyleDefault handler:^(UIAlertAction *a) {
-        [weakSelf shareLiveLogSnapshotFrom:weakSelf.view];
+        [weakSelf shareLiveLogSnapshotFrom:weakSelf.logTopPresenter.view];
     }]];
     [ac addAction:[UIAlertAction actionWithTitle:@"Share Log" style:UIAlertActionStyleDefault handler:^(UIAlertAction *a) {
         [weakSelf openShareLog];
@@ -18039,7 +18050,7 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
         popover.barButtonItem = sender;
         popover.permittedArrowDirections = 0;
     }
-    [self presentViewController:ac animated:YES completion:nil];
+    [host presentViewController:ac animated:YES completion:nil];
 }
 
 // Shares <Documents>/live.log, the continuous log of every line across runs
@@ -18059,7 +18070,7 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
                                                                      message:@"The live log is empty. Use Penumbra once, then come back to share it."
                                                               preferredStyle:UIAlertControllerStyleAlert];
         [ac addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
-        [self presentViewController:ac animated:YES completion:nil];
+        [[self logTopPresenter] presentViewController:ac animated:YES completion:nil];
         return;
     }
 
@@ -18090,13 +18101,14 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
 
     UIActivityViewController *vc = [[UIActivityViewController alloc] initWithActivityItems:items
                                                                      applicationActivities:nil];
+    UIViewController *host = [self logTopPresenter];
     UIPopoverPresentationController *popover = vc.popoverPresentationController;
     if (popover) {
-        UIView *anchor = sourceView ?: self.view;
+        UIView *anchor = sourceView ?: host.view;
         popover.sourceView = anchor;
         popover.sourceRect = anchor.bounds;
     }
-    [self presentViewController:vc animated:YES completion:nil];
+    [host presentViewController:vc animated:YES completion:nil];
 }
 
 // Contact owner (zeroxjf) with the diagnostic log inline in the body. Build
