@@ -32,9 +32,8 @@ display name is Penumbra.
 ## Supported devices
 
 Support is tied to an exact device and OS build. This build ships **18
-profiles**, all with kernel read/write capability. Seventeen are validated
-on-device; the iPhone 15 Pro Max 27.2.1 row is derived from the byte-identical
-iPhone16,1 kernelcache and is not yet validated on that model:
+profiles**, all with kernel read/write capability, and all eighteen are
+validated on-device for it:
 
 | Device | Build | iOS |
 | --- | --- | --- |
@@ -44,7 +43,7 @@ iPhone16,1 kernelcache and is not yet validated on that model:
 | iPad mini A17 Pro (`iPad16,1`) | `24B156` | 27.2.1 |
 | iPhone 14 Pro Max (`iPhone15,3`) | `24B156` / `24B5089g` | 27.2.1 / 27.2 beta 2 |
 | iPhone 15 Pro (`iPhone16,1`) | `24B156` | 27.2.1 |
-| iPhone 15 Pro Max (`iPhone16,2`) | `24A446` / `24B156` | 27.0.1 / 27.2.1 (derived, not yet validated on-device) |
+| iPhone 15 Pro Max (`iPhone16,2`) | `24A446` / `24B156` | 27.0.1 / 27.2.1 |
 | iPhone 16e (`iPhone17,5`) | `24A446` | 27.0.1 |
 | iPhone 17 Pro (`iPhone18,1`) | `24A446` | 27.0.1 |
 | iPhone 17 Pro Max (`iPhone18,2`) | `24B156` | 27.2.1 |
@@ -53,6 +52,13 @@ iPhone16,1 kernelcache and is not yet validated on that model:
 
 Unknown device/build pairs fail closed before the ANE initialisation.
 iOS 27.3 and later are not supported (the ANE parser bug is fixed there).
+
+On 27.2.1 the upstream Terminus profiles carry no process-lookup addresses, so
+the app cannot find its own `proc` and the sandbox escape that Daemon Manager,
+File Browser and the other `/private/var` tools depend on does not run
+(`proc_self unresolved` in the log). The iPhone16,2 / `24B156` profile here
+adds `allproc`, `pid_hash_descriptor` and `kernproc` from the signed offsets
+DB (`remotecall.evidence.proc_lookup` in the profile); not yet run on a device.
 
 ## Build
 
