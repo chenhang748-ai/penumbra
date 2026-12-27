@@ -2621,6 +2621,13 @@ static void KSLideLogToContext(void *opaque, const char *message) {
         Write32(model, low + 8, (uint32_t)(value >> 32));
     }
     Write64(model, 0x5158, 0);
+    // The max carrier is an unsigned 64-bit max of the whole target qword, so
+    // it stores only values numerically greater than the current content. A
+    // value with a zero 32-bit lane is NOT rejected (upstream Terminus seeds
+    // values 1 and 10 through this carrier on H12, and this build freezes the
+    // bulk cache with value=0x100); it simply cannot lower a larger qword.
+    // Exact writes therefore go zero64 -> max on composed profiles, which is
+    // exact only because the zero step stores a true zero (zero_template here).
     uint64_t operationStart = mach_absolute_time();
     if (!_suppressLogging) {
         [self emit:[NSString stringWithFormat:@"write64_max begin target=%@ value=%@",
@@ -3026,8 +3033,19 @@ static void KSLideLogToContext(void *opaque, const char *message) {
         return [self fail:@"write64_exact target window overflow"
                          code:29 error:error];
     }
-    const BOOL h12DirectZero = UsesH12NativeReadCarrier(_profile) && value == 0;
-    if (UsesComposedExactWrite(_profile) && !h12DirectZero) {
+    const BOOL usesH12Native = UsesH12NativeReadCarrier(_profile);
+    const BOOL h12DirectZero = usesH12Native && value == 0;
+    // On H12 the native zero graph can republish parser residue instead of
+    // zero, so the zero half of zero+max is only trustworthy for values both
+    // of whose 32-bit lanes are nonzero. Zero and zero-lane values go through
+    // the prepared exact graph instead. On 24B5089g the zero_template zero is
+    // a true zero (verified by bulk readback), so composed writes stay exact.
+    const BOOL zeroLaneValue = (uint32_t)value == 0 ||
+        (uint32_t)(value >> 32) == 0;
+    const BOOL h12ZeroLaneExact = usesH12Native && value != UINT64_MAX &&
+        zeroLaneValue;
+    if (UsesComposedExactWrite(_profile) && !h12DirectZero &&
+        !h12ZeroLaneExact) {
         // Clear the target first so the unsigned-max carrier produces the
         // requested value exactly. UINT64_MAX needs no destructive clear.
         const BOOL transientTargetZero = value != UINT64_MAX;
@@ -6506,6 +6524,43 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     [self emit:[NSString stringWithFormat:
         @"KWRITE PASS %@ size=0x%zx unaligned=1 cross_qword=1 neighbors=preserved restore=exact elapsed_ms=%llu",
         Hex64(target), sizeof(marker), ElapsedMilliseconds(proofStart)]];
+
+    // Explicit zero-lane exact write proof: V = 0x100 has a zero high 32-bit
+    // lane. On composed profiles this runs zero64 -> max and must read back
+    // exactly; it catches the case where the max step no-ops after the zero.
+    uint64_t laneAddress = envelopeAddress + 0x18;
+    uint64_t laneBaseline = 0, laneObserved = 0, laneRestored = 0;
+    NSError *laneError = nil;
+    BOOL laneRead = [self publicReadAtAddress:laneAddress
+                                       output:&laneBaseline
+                                         size:sizeof(laneBaseline)
+                                        error:&laneError];
+    BOOL laneWritten = laneRead &&
+        [self write64ExactAtAddress:laneAddress value:0x100ULL
+                              error:&laneError];
+    BOOL laneVerified = laneWritten &&
+        [self publicReadAtAddress:laneAddress output:&laneObserved
+                              size:sizeof(laneObserved)
+                             error:&laneError] &&
+        laneObserved == 0x100ULL;
+    BOOL laneRestoredOK = laneRead &&
+        [self write64ExactAtAddress:laneAddress value:laneBaseline
+                              error:&laneError] &&
+        [self publicReadAtAddress:laneAddress output:&laneRestored
+                              size:sizeof(laneRestored)
+                             error:&laneError] &&
+        laneRestored == laneBaseline;
+    [self emit:[NSString stringWithFormat:
+        @"WRITE_LANE zero_lane_exact=%d restored=%d address=%@ observed=%@ elapsed_ms=%llu",
+        laneVerified, laneRestoredOK, Hex64(laneAddress),
+        Hex64(laneObserved), ElapsedMilliseconds(proofStart)]];
+    if (!laneVerified || !laneRestoredOK) {
+        return [self fail:[NSString stringWithFormat:
+            @"zero-lane exact write proof failed: verified=%d restored=%d error=%@",
+            laneVerified, laneRestoredOK,
+            laneError.localizedDescription ?: @"mismatch"]
+                     code:83 error:error];
+    }
     [self emit:[NSString stringWithFormat:@"KRW PROOF PASS total_ms=%llu",
         ElapsedMilliseconds(proofStart)]];
     return YES;
