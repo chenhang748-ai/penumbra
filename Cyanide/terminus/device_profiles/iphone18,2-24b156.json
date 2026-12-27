@@ -54,6 +54,11 @@
     "remote_call_cleanup": "state, fields and task guard restored; boot-scoped exception handler retained; full reboot before another RemoteCall attempt"
   },
   "remotecall": {
+    "allproc": "0xfffffe000b7f4940",
+    "kernproc": "0xfffffe0007f08fa8",
+    "pid_hash_descriptor": "0xfffffe000b8ab7f8",
+    "proc_pid_hash_link": "0xa0",
+    "vm_map_page_shift": "0x2c",
     "proc_ro": "0x18",
     "proc_ro_pr_task": "0x8",
     "proc_ro_ucred": "0x30",
@@ -114,7 +119,8 @@
     "vm_map_entry_wired_count": "0x3c",
     "vm_map_copy_first_entry": "0x0",
     "evidence": {
-      "lara_offsets_db": "Ping-2o/ios-offsets-db profiles/lara/iphone18,2-24b156.json (Ed25519-signed, profile sha256 91b2d0f5f724d2592e0d2d793c956fea2624c7c483f8870b8a84a663eeeabc5f, generated 2026-12-26T19:39:33Z, completeness 68/68)"
+      "lara_offsets_db": "Ping-2o/ios-offsets-db profiles/lara/iphone18,2-24b156.json (Ed25519-signed, profile sha256 91b2d0f5f724d2592e0d2d793c956fea2624c7c483f8870b8a84a663eeeabc5f, generated 2026-12-26T19:39:33Z, completeness 68/68)",
+      "proc_lookup": "allproc, pid_hash_descriptor and kernproc are the unslid 24B156 addresses. allproc 0xfffffe000b7f4940 and pid_hash_descriptor 0xfffffe000b8ab7f8 come from the iPhone18,2/24B156 research profile (XPF kernelSymbol.allproc + Ghidra xrefs 0xfffffe000b14f838 / 0xfffffe000b14be70; pid hash load at 0xfffffe000b148248). kernproc 0xfffffe0007f08fa8 comes from the lara-f2 signed offsets DB (Ping-2o/ios-offsets-db, iphone18,2-24b156). proc_pid_hash_link 0xa0 from the same Ghidra function (pid compare at link-0x40, proc = link-0xa0). Other struct offsets follow the same signed lara offsets DB (68/68); va_layout is wide 42-bit."
     }
   },
   "va_layout": {
