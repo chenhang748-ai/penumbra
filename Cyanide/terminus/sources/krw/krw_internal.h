@@ -1,7 +1,16 @@
 #import "terminus_krw.h"
 #import "transport.h"
+#import "target_profile.h"
 
 NS_ASSUME_NONNULL_BEGIN
+
+// Signed profile va_layout driven address checks. The check may mask tag bits
+// on a copy; callers must pass the original pointer to kread/kwrite.
+FOUNDATION_EXPORT void KRWSetAddressLayoutProfile(
+    const KRWTargetProfile * _Nullable profile);
+FOUNDATION_EXPORT BOOL KRWIsCanonicalKernelAddress(uint64_t address);
+FOUNDATION_EXPORT BOOL KRWIsCanonicalKernelAddressForProfile(
+    uint64_t address, const KRWTargetProfile * _Nullable profile);
 
 @interface KRWContext : NSObject
 

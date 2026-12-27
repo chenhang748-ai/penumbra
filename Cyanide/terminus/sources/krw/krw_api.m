@@ -18,11 +18,9 @@ static NSRecursiveLock *GlobalLock(void) {
 }
 
 static BOOL IsCanonicalKernelAddress(uint64_t address) {
-    // Accept real kernel logical addresses carrying an MTE tag in bits 59:56.
-    // The unmodified tagged address is passed to the primitive.
-    uint64_t normalized = address | 0x0f00000000000000ULL;
-    return (normalized & 0xffff800000000000ULL) ==
-        0xffff800000000000ULL;
+    // Profile va_layout driven. The tagged address itself is left untouched
+    // and passed to the primitive.
+    return KRWIsCanonicalKernelAddress(address);
 }
 
 static NSString *Hex64(uint64_t value) {
@@ -186,6 +184,31 @@ static int RunStableAPIRegressionLocked(void) {
     return KRWStatusOK;
 }
 
+static int RunReadStressLocked(void) {
+    const NSUInteger total = 200;
+    uint64_t address = gContext.runtimeKernelBase;
+    NSUInteger passed = 0;
+    [gContext recordAPIEvent:[NSString stringWithFormat:
+        @"KRW_API READ_STRESS begin count=%lu address=0x%016llx route=ane-read",
+        (unsigned long)total, (unsigned long long)address]];
+    for (NSUInteger index = 0; index < total; ++index) {
+        uint64_t value = 0;
+        if (krw_kreadbuf(address, &value, sizeof(value)) == KRWStatusOK) {
+            ++passed;
+        }
+    }
+    BOOL ok = passed == total;
+    [gContext recordAPIEvent:[NSString stringWithFormat:
+        @"KRW_API READ_STRESS %@ count=%lu passed=%lu ok=%d",
+        ok ? @"PASS" : @"FAIL", (unsigned long)total,
+        (unsigned long)passed, ok]];
+    if (!ok) {
+        return SetError(KRWStatusVerificationFailed,
+            @"rw read stress did not complete 200 reads");
+    }
+    return KRWStatusOK;
+}
+
 int krw_init(krw_log_block_t logger) {
     uint64_t start = mach_absolute_time();
     NSRecursiveLock *lock = GlobalLock();
@@ -226,13 +249,20 @@ int krw_init(krw_log_block_t logger) {
             }
             [gContext recordAPIEvent:@"KRW_API BULK_PROBE PASS"];
         }
+        if ([NSProcessInfo.processInfo.arguments
+                containsObject:@"--krw-read-stress"]) {
+            int stressStatus = RunReadStressLocked();
+            if (stressStatus != KRWStatusOK) return stressStatus;
+        }
         if ([gContext supportsStableSocketCarrier]) {
             NSError *carrierError = nil;
             if (![gContext openStableSocketCarrierWithError:&carrierError]) {
-                return SetError(KRWStatusVerificationFailed,
-                    carrierError.localizedDescription ?: gContext.lastError);
-            }
-            if (![gContext quiesceTransportWithTimeout:
+                // Fail open to the ANE transport (with load rotation and
+                // backoff) instead of losing kernel access for the session.
+                [gContext recordAPIEvent:[NSString stringWithFormat:
+                    @"KRW_API SOCKET_CARRIER FALLBACK reason=%@ mode=ane",
+                    carrierError.localizedDescription ?: @"unknown"]];
+            } else if (![gContext quiesceTransportWithTimeout:
                     KRWDeinitQuiesceTimeout error:&carrierError]) {
                 NSError *closeError = nil;
                 [gContext closeStableSocketCarrierWithError:&closeError];
@@ -240,10 +270,11 @@ int krw_init(krw_log_block_t logger) {
                     [NSString stringWithFormat:@"ANE stop failed: %@; socket cleanup: %@",
                     carrierError.localizedDescription ?: @"unknown",
                     closeError.localizedDescription ?: @"complete"]);
+            } else {
+                [gContext markStableSocketCarrierANEStopped];
+                [gContext recordAPIEvent:
+                    @"KRW_API SOCKET_CARRIER ready ane_stopped=1"];
             }
-            [gContext markStableSocketCarrierANEStopped];
-            [gContext recordAPIEvent:
-                @"KRW_API SOCKET_CARRIER ready ane_stopped=1"];
         }
         gLastError = @"";
         [gContext recordAPIEvent:[NSString stringWithFormat:

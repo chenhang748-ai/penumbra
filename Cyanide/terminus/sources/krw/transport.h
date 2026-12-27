@@ -19,6 +19,10 @@ NS_ASSUME_NONNULL_BEGIN
 
 @property(nonatomic, readonly) unsigned int qos;
 
+// Live-log callback. Called for KRW_TRANSPORT lines even while the KRW
+// context's own transcript logging is suppressed during a bulk session.
+@property(nonatomic, copy, nullable) void (^logLine)(NSString *line);
+
 - (BOOL)startWithError:(NSError **)error;
 - (nullable KRWModelLoadResult *)loadModelData:(NSData *)data
                                            tag:(NSString *)tag

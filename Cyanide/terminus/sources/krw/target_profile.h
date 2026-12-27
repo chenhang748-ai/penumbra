@@ -57,6 +57,38 @@ typedef struct {
     size_t zeroTemplateSize;
     const char *zeroTemplateSHA256;
     uint32_t zeroMapCount;
+
+    // Carrier object offsets, read from the signed profile's carrier_offsets.
+    // Zero falls back to the legacy 24B156 constants in the socket probe.
+    uint32_t carrierProcRO;
+    uint32_t carrierProcROPrTask;
+    uint32_t carrierTaskMap;
+    uint32_t carrierVMMapPmap;
+    uint32_t carrierProcFdOfiles;
+    uint32_t carrierFileprocFpGlob;
+    uint32_t carrierFileglobSocket;
+    uint32_t carrierSocketRcvQueue;
+    uint32_t carrierSocketRcvTail;
+    uint32_t carrierSocketRcvFlags;
+    uint32_t carrierPmapRootTte;
+    uint32_t carrierPmapRootTtep;
+
+    // va_layout from the signed profile. vaBits == 0 keeps the legacy
+    // 39-bit canonical check; range checks normalize a copy and never
+    // rewrite the address handed to kread/kwrite.
+    uint8_t vaBits;
+    uint8_t vaTagBits;
+    uint8_t vaTagShift;
+    uint8_t vaPreserveTag;
+    uint8_t vaTopByteTag;
+    uint64_t vaMask;
+    uint64_t vaSignBit;
+    uint64_t vaSignExtendMask;
+    uint64_t vaTagMask;
+    uint64_t vaRangeStart0;
+    uint64_t vaRangeEnd0;
+    uint64_t vaRangeStart1;
+    uint64_t vaRangeEnd1;
 } KRWTargetProfile;
 
 FOUNDATION_EXPORT const KRWTargetProfile *_Nullable

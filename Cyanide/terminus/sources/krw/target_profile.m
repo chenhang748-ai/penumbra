@@ -145,6 +145,20 @@ static const KRWTargetProfile kProfiles[] = {
         .zeroTemplateSHA256 =
             "f2bd0dbb4838a10763c8ba381cbedc551528b7c7dc40f285e0e1fd6e2fad16dc",
         .zeroMapCount = 1,
+        // va_layout (signed offsets DB): 39-bit VA, tag 8 bits @56, preserve_tag=0
+        .vaBits = 39,
+        .vaTagBits = 8,
+        .vaTagShift = 56,
+        .vaPreserveTag = 0,
+        .vaTopByteTag = 0,
+        .vaMask = 0x7fffffffffULL,
+        .vaSignBit = 0x4000000000ULL,
+        .vaSignExtendMask = 0xffffff8000000000ULL,
+        .vaTagMask = 0xff00000000000000ULL,
+        .vaRangeStart0 = 0xffffff8000000000ULL,
+        .vaRangeEnd0 = 0xffffffff00000000ULL,
+        .vaRangeStart1 = 0xfffffe0000000000ULL,
+        .vaRangeEnd1 = 0xfffffe8000000000ULL,
     },
     {
         // iPhone 11 Pro (d421ap). Addresses come from its exact 24B156
@@ -206,6 +220,20 @@ static const KRWTargetProfile kProfiles[] = {
         .zeroTemplateSHA256 =
             "f2bd0dbb4838a10763c8ba381cbedc551528b7c7dc40f285e0e1fd6e2fad16dc",
         .zeroMapCount = 1,
+        // va_layout (signed offsets DB): 39-bit VA, tag 8 bits @56, preserve_tag=0
+        .vaBits = 39,
+        .vaTagBits = 8,
+        .vaTagShift = 56,
+        .vaPreserveTag = 0,
+        .vaTopByteTag = 0,
+        .vaMask = 0x7fffffffffULL,
+        .vaSignBit = 0x4000000000ULL,
+        .vaSignExtendMask = 0xffffff8000000000ULL,
+        .vaTagMask = 0xff00000000000000ULL,
+        .vaRangeStart0 = 0xffffff8000000000ULL,
+        .vaRangeEnd0 = 0xffffffff00000000ULL,
+        .vaRangeStart1 = 0xfffffe0000000000ULL,
+        .vaRangeEnd1 = 0xfffffe8000000000ULL,
     },
     {
         // A13 (iPhone12,8) on 27.2.1.  The exact-build ANE driver is
@@ -283,6 +311,20 @@ static const KRWTargetProfile kProfiles[] = {
         .zeroTemplateSHA256 =
             "f2bd0dbb4838a10763c8ba381cbedc551528b7c7dc40f285e0e1fd6e2fad16dc",
         .zeroMapCount = 1,
+        // va_layout (signed offsets DB): 39-bit VA, tag 8 bits @56, preserve_tag=0
+        .vaBits = 39,
+        .vaTagBits = 8,
+        .vaTagShift = 56,
+        .vaPreserveTag = 0,
+        .vaTopByteTag = 0,
+        .vaMask = 0x7fffffffffULL,
+        .vaSignBit = 0x4000000000ULL,
+        .vaSignExtendMask = 0xffffff8000000000ULL,
+        .vaTagMask = 0xff00000000000000ULL,
+        .vaRangeStart0 = 0xffffff8000000000ULL,
+        .vaRangeEnd0 = 0xffffffff00000000ULL,
+        .vaRangeStart1 = 0xfffffe0000000000ULL,
+        .vaRangeEnd1 = 0xfffffe8000000000ULL,
     },
     {
         // A13 (iPhone12,8). Same H12 ANE generation as iPhone12,1; all
@@ -418,6 +460,20 @@ static const KRWTargetProfile kProfiles[] = {
         .zeroTemplateSHA256 =
             "c12e9328a4a7a0c16a402ad9a9706ba77c3a480853ebaab8f4db116c8747b83d",
         .zeroMapCount = 2,
+        // va_layout (signed offsets DB): 42-bit VA, tag 8 bits @56, preserve_tag=1
+        .vaBits = 42,
+        .vaTagBits = 8,
+        .vaTagShift = 56,
+        .vaPreserveTag = 1,
+        .vaTopByteTag = 1,
+        .vaMask = 0x3ffffffffffULL,
+        .vaSignBit = 0x20000000000ULL,
+        .vaSignExtendMask = 0xfffffc0000000000ULL,
+        .vaTagMask = 0xff00000000000000ULL,
+        .vaRangeStart0 = 0xffffff8000000000ULL,
+        .vaRangeEnd0 = 0xffffffff00000000ULL,
+        .vaRangeStart1 = 0xfffffe0000000000ULL,
+        .vaRangeEnd1 = 0xfffffe8000000000ULL,
     },
     {
         .identifier = "iphone19,4-24A94425",
@@ -484,6 +540,20 @@ static const KRWTargetProfile kProfiles[] = {
         .zeroTemplateSHA256 =
             "c12e9328a4a7a0c16a402ad9a9706ba77c3a480853ebaab8f4db116c8747b83d",
         .zeroMapCount = 2,
+        // va_layout (signed offsets DB): 42-bit VA, tag 8 bits @56, preserve_tag=1
+        .vaBits = 42,
+        .vaTagBits = 8,
+        .vaTagShift = 56,
+        .vaPreserveTag = 1,
+        .vaTopByteTag = 1,
+        .vaMask = 0x3ffffffffffULL,
+        .vaSignBit = 0x20000000000ULL,
+        .vaSignExtendMask = 0xfffffc0000000000ULL,
+        .vaTagMask = 0xff00000000000000ULL,
+        .vaRangeStart0 = 0xffffff8000000000ULL,
+        .vaRangeEnd0 = 0xffffffff00000000ULL,
+        .vaRangeStart1 = 0xfffffe0000000000ULL,
+        .vaRangeEnd1 = 0xfffffe8000000000ULL,
     },
     {
         .identifier = "iphone15,3-24B5089g",
@@ -546,6 +616,32 @@ static const KRWTargetProfile kProfiles[] = {
         .zeroTemplateSHA256 =
             "2b75edc7f48c90260ede274c2934d835d4e3f9b918fd11e82a9aca9c5af44d63",
         .zeroMapCount = 1,
+        // va_layout (signed offsets DB): 39-bit VA, tag 8 bits @56, preserve_tag=0
+        .vaBits = 39,
+        .vaTagBits = 8,
+        .vaTagShift = 56,
+        .vaPreserveTag = 0,
+        .vaTopByteTag = 0,
+        .vaMask = 0x7fffffffffULL,
+        .vaSignBit = 0x4000000000ULL,
+        .vaSignExtendMask = 0xffffff8000000000ULL,
+        .vaTagMask = 0xff00000000000000ULL,
+        .vaRangeStart0 = 0xffffff8000000000ULL,
+        .vaRangeEnd0 = 0xffffffff00000000ULL,
+        .vaRangeStart1 = 0xfffffe0000000000ULL,
+        .vaRangeEnd1 = 0xfffffe8000000000ULL,
+        .carrierProcRO = 0x18,
+        .carrierProcROPrTask = 0x8,
+        .carrierTaskMap = 0x28,
+        .carrierVMMapPmap = 0x58,
+        .carrierProcFdOfiles = 0xf8,
+        .carrierFileprocFpGlob = 0x10,
+        .carrierFileglobSocket = 0x38,
+        .carrierSocketRcvQueue = 0x70,
+        .carrierSocketRcvTail = 0x90,
+        .carrierSocketRcvFlags = 0xf0,
+        .carrierPmapRootTte = 0x0,
+        .carrierPmapRootTtep = 0x8,
     },
     {
         // iPhone 11 (n104ap) on 27.2. Every address below comes from the
@@ -612,6 +708,20 @@ static const KRWTargetProfile kProfiles[] = {
         .zeroTemplateSHA256 =
             "f2bd0dbb4838a10763c8ba381cbedc551528b7c7dc40f285e0e1fd6e2fad16dc",
         .zeroMapCount = 1,
+        // va_layout (signed offsets DB): 39-bit VA, tag 8 bits @56, preserve_tag=0
+        .vaBits = 39,
+        .vaTagBits = 8,
+        .vaTagShift = 56,
+        .vaPreserveTag = 0,
+        .vaTopByteTag = 0,
+        .vaMask = 0x7fffffffffULL,
+        .vaSignBit = 0x4000000000ULL,
+        .vaSignExtendMask = 0xffffff8000000000ULL,
+        .vaTagMask = 0xff00000000000000ULL,
+        .vaRangeStart0 = 0xffffff8000000000ULL,
+        .vaRangeEnd0 = 0xffffffff00000000ULL,
+        .vaRangeStart1 = 0xfffffe0000000000ULL,
+        .vaRangeEnd1 = 0xfffffe8000000000ULL,
     },
     {
         .identifier = "iphone16,1-24B156",
@@ -675,6 +785,20 @@ static const KRWTargetProfile kProfiles[] = {
         .zeroTemplateSHA256 =
             "2b75edc7f48c90260ede274c2934d835d4e3f9b918fd11e82a9aca9c5af44d63",
         .zeroMapCount = 1,
+        // va_layout (signed offsets DB): 39-bit VA, tag 8 bits @56, preserve_tag=0
+        .vaBits = 39,
+        .vaTagBits = 8,
+        .vaTagShift = 56,
+        .vaPreserveTag = 0,
+        .vaTopByteTag = 0,
+        .vaMask = 0x7fffffffffULL,
+        .vaSignBit = 0x4000000000ULL,
+        .vaSignExtendMask = 0xffffff8000000000ULL,
+        .vaTagMask = 0xff00000000000000ULL,
+        .vaRangeStart0 = 0xffffff8000000000ULL,
+        .vaRangeEnd0 = 0xffffffff00000000ULL,
+        .vaRangeStart1 = 0xfffffe0000000000ULL,
+        .vaRangeEnd1 = 0xfffffe8000000000ULL,
     },
     {
         // iPhone 15 Pro Max (D84AP, A17 Pro, AppleH16ANEInterface) on 27.0.1.
@@ -742,6 +866,20 @@ static const KRWTargetProfile kProfiles[] = {
         .zeroTemplateSHA256 =
             "c12e9328a4a7a0c16a402ad9a9706ba77c3a480853ebaab8f4db116c8747b83d",
         .zeroMapCount = 2,
+        // va_layout (signed offsets DB): 39-bit VA, tag 8 bits @56, preserve_tag=0
+        .vaBits = 39,
+        .vaTagBits = 8,
+        .vaTagShift = 56,
+        .vaPreserveTag = 0,
+        .vaTopByteTag = 0,
+        .vaMask = 0x7fffffffffULL,
+        .vaSignBit = 0x4000000000ULL,
+        .vaSignExtendMask = 0xffffff8000000000ULL,
+        .vaTagMask = 0xff00000000000000ULL,
+        .vaRangeStart0 = 0xffffff8000000000ULL,
+        .vaRangeEnd0 = 0xffffffff00000000ULL,
+        .vaRangeStart1 = 0xfffffe0000000000ULL,
+        .vaRangeEnd1 = 0xfffffe8000000000ULL,
     },
     {
         .identifier = "iphone17,5-24A446",
@@ -801,6 +939,20 @@ static const KRWTargetProfile kProfiles[] = {
         .zeroTemplateSHA256 =
             "f47201b1cd41ebaa054c83a67688a7b49670194b7fd34c2721673653a415dd6f",
         .zeroMapCount = 2,
+        // va_layout (signed offsets DB): 39-bit VA, tag 8 bits @56, preserve_tag=0
+        .vaBits = 39,
+        .vaTagBits = 8,
+        .vaTagShift = 56,
+        .vaPreserveTag = 0,
+        .vaTopByteTag = 0,
+        .vaMask = 0x7fffffffffULL,
+        .vaSignBit = 0x4000000000ULL,
+        .vaSignExtendMask = 0xffffff8000000000ULL,
+        .vaTagMask = 0xff00000000000000ULL,
+        .vaRangeStart0 = 0xffffff8000000000ULL,
+        .vaRangeEnd0 = 0xffffffff00000000ULL,
+        .vaRangeStart1 = 0xfffffe0000000000ULL,
+        .vaRangeEnd1 = 0xfffffe8000000000ULL,
     },
     {
         // iPhone 17 Pro (iPhone18,1) on 27.0.1.  The address fields below
@@ -869,6 +1021,20 @@ static const KRWTargetProfile kProfiles[] = {
         .zeroTemplateSHA256 =
             "c12e9328a4a7a0c16a402ad9a9706ba77c3a480853ebaab8f4db116c8747b83d",
         .zeroMapCount = 2,
+        // va_layout (signed offsets DB): 42-bit VA, tag 8 bits @56, preserve_tag=1
+        .vaBits = 42,
+        .vaTagBits = 8,
+        .vaTagShift = 56,
+        .vaPreserveTag = 1,
+        .vaTopByteTag = 1,
+        .vaMask = 0x3ffffffffffULL,
+        .vaSignBit = 0x20000000000ULL,
+        .vaSignExtendMask = 0xfffffc0000000000ULL,
+        .vaTagMask = 0xff00000000000000ULL,
+        .vaRangeStart0 = 0xffffff8000000000ULL,
+        .vaRangeEnd0 = 0xffffffff00000000ULL,
+        .vaRangeStart1 = 0xfffffe0000000000ULL,
+        .vaRangeEnd1 = 0xfffffe8000000000ULL,
     },
     {
         // Exact iPhone18,2 / 24B156 kernelcache profile. KASLR, mapped
@@ -927,6 +1093,20 @@ static const KRWTargetProfile kProfiles[] = {
         .zeroTemplateSHA256 =
             "2b75edc7f48c90260ede274c2934d835d4e3f9b918fd11e82a9aca9c5af44d63",
         .zeroMapCount = 1,
+        // va_layout (signed offsets DB): 42-bit VA, tag 8 bits @56, preserve_tag=1
+        .vaBits = 42,
+        .vaTagBits = 8,
+        .vaTagShift = 56,
+        .vaPreserveTag = 1,
+        .vaTopByteTag = 1,
+        .vaMask = 0x3ffffffffffULL,
+        .vaSignBit = 0x20000000000ULL,
+        .vaSignExtendMask = 0xfffffc0000000000ULL,
+        .vaTagMask = 0xff00000000000000ULL,
+        .vaRangeStart0 = 0xffffff8000000000ULL,
+        .vaRangeEnd0 = 0xffffffff00000000ULL,
+        .vaRangeStart1 = 0xfffffe0000000000ULL,
+        .vaRangeEnd1 = 0xfffffe8000000000ULL,
     },
     {
         // iPhone Duo (iPhone19,4) on the factory-preinstalled 27.1 build
@@ -1047,6 +1227,20 @@ static const KRWTargetProfile kProfiles[] = {
         .zeroTemplateSize = 65536,
         .zeroTemplateSHA256 = "2b75edc7f48c90260ede274c2934d835d4e3f9b918fd11e82a9aca9c5af44d63",
         .zeroMapCount = 1,
+        // va_layout (signed offsets DB): 42-bit VA, tag 8 bits @56, preserve_tag=1
+        .vaBits = 42,
+        .vaTagBits = 8,
+        .vaTagShift = 56,
+        .vaPreserveTag = 1,
+        .vaTopByteTag = 1,
+        .vaMask = 0x3ffffffffffULL,
+        .vaSignBit = 0x20000000000ULL,
+        .vaSignExtendMask = 0xfffffc0000000000ULL,
+        .vaTagMask = 0xff00000000000000ULL,
+        .vaRangeStart0 = 0xffffff8000000000ULL,
+        .vaRangeEnd0 = 0xffffffff00000000ULL,
+        .vaRangeStart1 = 0xfffffe0000000000ULL,
+        .vaRangeEnd1 = 0xfffffe8000000000ULL,
     },
     {
         // iPhone 14 Pro Max (d74ap), A16, on 27.2.1 24B156.  Validated on
@@ -1145,6 +1339,20 @@ static const KRWTargetProfile kProfiles[] = {
         .zeroTemplateSHA256 =
             "2b75edc7f48c90260ede274c2934d835d4e3f9b918fd11e82a9aca9c5af44d63",
         .zeroMapCount = 1,
+        // va_layout (signed offsets DB): 39-bit VA, tag 8 bits @56, preserve_tag=0
+        .vaBits = 39,
+        .vaTagBits = 8,
+        .vaTagShift = 56,
+        .vaPreserveTag = 0,
+        .vaTopByteTag = 0,
+        .vaMask = 0x7fffffffffULL,
+        .vaSignBit = 0x4000000000ULL,
+        .vaSignExtendMask = 0xffffff8000000000ULL,
+        .vaTagMask = 0xff00000000000000ULL,
+        .vaRangeStart0 = 0xffffff8000000000ULL,
+        .vaRangeEnd0 = 0xffffffff00000000ULL,
+        .vaRangeStart1 = 0xfffffe0000000000ULL,
+        .vaRangeEnd1 = 0xfffffe8000000000ULL,
     },
 };
 

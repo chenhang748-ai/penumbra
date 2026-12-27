@@ -3,6 +3,8 @@
 #import <dlfcn.h>
 #import <errno.h>
 #import <fcntl.h>
+#import <IOKit/IOKitLib.h>
+#import <mach/mach.h>
 #import <mach/mach_time.h>
 #import <objc/message.h>
 #import <stdio.h>
@@ -10,9 +12,19 @@
 #import <unistd.h>
 
 static NSString *const KRWTransportErrorDomain = @"com.0xjohnny.krw.transport";
-static const NSUInteger KRWLoadRetryLimit = 5;
+// lara-f2 v1.0.11: aned enforces a per-connection model-load budget (~125
+// loads). Rotate the daemon connection after 72 successful loads; on refusal
+// back off 350/900/1700 ms and rotate before retrying.
+static const NSUInteger KRWModelPaceLoads = 72;
+static const NSUInteger KRWLoadAttemptLimit = 4;
+static const useconds_t KRWModelRotateAcquireUS = 50 * 1000;
+static const useconds_t KRWModelRotateDelayUS = 100 * 1000;
+static const useconds_t KRWLoadBackoffUS[KRWLoadAttemptLimit] = {
+    0, 350 * 1000, 900 * 1000, 1700 * 1000
+};
+static const NSTimeInterval KRWDaemonLoadTimeout = 30.0;
+static const NSTimeInterval KRWDaemonUnloadTimeout = 5.0;
 static const NSUInteger KRWPendingUnloadHighWater = 4;
-static const useconds_t KRWLoadRetryDelayUS = 400 * 1000;
 static const int64_t KRWUnloadDelayNS = 1500 * NSEC_PER_MSEC;
 static const NSTimeInterval KRWLoadAdmissionTimeout = 30.0;
 static const NSTimeInterval KRWCloneLoadTimeout = 60.0;
@@ -213,6 +225,200 @@ static void KRWAppendLoadJournal(NSString *line) {
 }
 
 
+static NSError *KRWTransportError(NSInteger code, NSString *description);
+
+static id KRWAcquireANEDaemonConnection(void) {
+    Class connectionClass = NSClassFromString(@"_ANEDaemonConnection");
+    if (!connectionClass) return nil;
+    SEL selectors[2] = {
+        NSSelectorFromString(@"daemonConnection"),
+        NSSelectorFromString(@"userDaemonConnection"),
+    };
+    for (NSUInteger index = 0; index < 2; ++index) {
+        SEL selector = selectors[index];
+        if (![(id)connectionClass respondsToSelector:selector]) continue;
+        @try {
+            id connection = ((id (*)(id, SEL))objc_msgSend)(
+                (id)connectionClass, selector);
+            if (connection) return connection;
+        } @catch (__unused NSException *exception) {
+        }
+    }
+    return nil;
+}
+
+static id KRWIssueSandboxExtension(id helper, id model, NSString *path) {
+    if (!helper) return nil;
+    NSError *extensionError = nil;
+    SEL modelSelector =
+        NSSelectorFromString(@"issueSandboxExtensionForModel:error:");
+    if (model && [helper respondsToSelector:modelSelector]) {
+        @try {
+            id extension = ((id (*)(id, SEL, id, NSError **))objc_msgSend)(
+                helper, modelSelector, model, &extensionError);
+            if ([extension isKindOfClass:NSString.class]) return extension;
+        } @catch (__unused NSException *exception) {
+        }
+    }
+    SEL pathSelector =
+        NSSelectorFromString(@"issueSandboxExtensionForPath:error:");
+    if (path.length && [helper respondsToSelector:pathSelector]) {
+        @try {
+            id extension = ((id (*)(id, SEL, id, NSError **))objc_msgSend)(
+                helper, pathSelector, path, &extensionError);
+            if ([extension isKindOfClass:NSString.class]) return extension;
+        } @catch (__unused NSException *exception) {
+        }
+    }
+    return nil;
+}
+
+static io_connect_t KRWOpenANEDriverClient(void) {
+    io_service_t service = IOServiceGetMatchingService(
+        kIOMainPortDefault, IOServiceMatching("ANEDriver"));
+    if (!service) return MACH_PORT_NULL;
+    io_connect_t client = MACH_PORT_NULL;
+    kern_return_t opened = IOServiceOpen(service, mach_task_self(), 1, &client);
+    IOObjectRelease(service);
+    return opened == KERN_SUCCESS ? client : MACH_PORT_NULL;
+}
+
+// _ANEDaemonConnection -loadModel:sandboxExtension:options:qos:withReply:
+// replies with (ok, attributes, programHandle, intermediateHandle, queueDepth,
+// inputs, outputs, cacheIdentifier, error). The error is the same NSError the
+// _ANEClient synchronous wrapper returns, so post-store-reject codes and
+// _ANEErrorUnderlyingStatus/_ANEErrorLoadStage stay available.
+static BOOL KRWDaemonLoadModel(id connection, id model, id extension,
+                               NSDictionary *options, unsigned int qos,
+                               NSError **resultError,
+                               NSException **resultException,
+                               uint64_t *resultHandle,
+                               uint32_t *resultInputs,
+                               uint32_t *resultOutputs) {
+    SEL selector = NSSelectorFromString(
+        @"loadModel:sandboxExtension:options:qos:withReply:");
+    if (!connection || !model || ![connection respondsToSelector:selector]) {
+        if (resultError) *resultError = KRWTransportError(
+            30, @"ANEDaemonConnection lacks the direct-load selector");
+        return NO;
+    }
+    __block BOOL replied = NO;
+    __block BOOL success = NO;
+    __block uint64_t programHandle = 0;
+    __block uint32_t numInputs = 0;
+    __block uint32_t numOutputs = 0;
+    __block NSError *replyError = nil;
+    dispatch_semaphore_t done = dispatch_semaphore_create(0);
+    void (^reply)(BOOL, NSDictionary *, uint64_t, uint64_t, char,
+                  unsigned int, unsigned int, NSString *, NSError *) =
+        ^(BOOL ok, NSDictionary *attributes, uint64_t handle,
+          uint64_t intermediateHandle, char queueDepth,
+          unsigned int inputs, unsigned int outputs,
+          NSString *cacheIdentifier, NSError *error) {
+            (void)attributes;
+            (void)intermediateHandle;
+            (void)queueDepth;
+            (void)cacheIdentifier;
+            replied = YES;
+            success = ok;
+            programHandle = handle;
+            numInputs = inputs;
+            numOutputs = outputs;
+            replyError = error;
+            dispatch_semaphore_signal(done);
+        };
+    NSException *caught = nil;
+    @try {
+        ((void (*)(id, SEL, id, id, NSDictionary *, unsigned int, id))
+            objc_msgSend)(connection, selector, model, extension, options,
+                          qos, reply);
+    } @catch (NSException *exception) {
+        caught = exception;
+    }
+    long waited = caught ? 0 : dispatch_semaphore_wait(done,
+        dispatch_time(DISPATCH_TIME_NOW,
+            (int64_t)(KRWDaemonLoadTimeout * NSEC_PER_SEC)));
+    if (caught) {
+        if (resultException) *resultException = caught;
+        return NO;
+    }
+    if (waited != 0) {
+        if (resultError) *resultError = KRWTransportError(22,
+            @"timed out waiting for the ANE daemon load reply");
+        return NO;
+    }
+    if (!replied) {
+        if (resultError) *resultError = KRWTransportError(31,
+            @"ANE daemon load produced no reply");
+        return NO;
+    }
+    if (resultHandle) *resultHandle = programHandle;
+    if (resultInputs) *resultInputs = numInputs;
+    if (resultOutputs) *resultOutputs = numOutputs;
+    if (!success) {
+        if (replyError) {
+            if (resultError) *resultError = replyError;
+        } else if (resultError) {
+            // A refusal without an error object is the transient daemon
+            // budget rejection lara-f2 reports as replied=1 suc=0.
+            *resultError = [NSError errorWithDomain:
+                @"com.apple.appleneuralengine" code:6
+                userInfo:@{NSLocalizedDescriptionKey:
+                    @"ANEDaemonConnection refused the model load"}];
+        }
+        return NO;
+    }
+    return YES;
+}
+
+static BOOL KRWDaemonUnloadModel(id connection, id model,
+                                 NSDictionary *options, unsigned int qos,
+                                 NSError **resultError) {
+    SEL selector = NSSelectorFromString(
+        @"unloadModel:options:qos:withReply:");
+    if (!connection || !model || ![connection respondsToSelector:selector]) {
+        if (resultError) *resultError = KRWTransportError(
+            33, @"ANEDaemonConnection lacks the unload selector");
+        return NO;
+    }
+    __block BOOL replied = NO;
+    __block BOOL success = NO;
+    dispatch_semaphore_t done = dispatch_semaphore_create(0);
+    void (^reply)(BOOL, id) = ^(BOOL ok, id error) {
+        (void)error;
+        replied = YES;
+        success = ok;
+        dispatch_semaphore_signal(done);
+    };
+    NSException *caught = nil;
+    @try {
+        ((void (*)(id, SEL, id, id, unsigned int, id))objc_msgSend)(
+            connection, selector, model, options, qos, reply);
+    } @catch (NSException *exception) {
+        caught = exception;
+    }
+    long waited = caught ? 0 : dispatch_semaphore_wait(done,
+        dispatch_time(DISPATCH_TIME_NOW,
+            (int64_t)(KRWDaemonUnloadTimeout * NSEC_PER_SEC)));
+    if (caught) {
+        if (resultError) *resultError = KRWTransportError(34,
+            [NSString stringWithFormat:@"ANE daemon unload raised %@",
+                caught.description ?: @"unknown exception"]);
+        return NO;
+    }
+    if (waited != 0 || !replied) {
+        if (resultError) *resultError = KRWTransportError(35,
+            @"timed out waiting for the ANE daemon unload reply");
+        return NO;
+    }
+    if (!success) {
+        if (resultError) *resultError = KRWTransportError(36,
+            @"ANEDaemonConnection refused the model unload");
+        return NO;
+    }
+    return YES;
+}
+
 @interface KRWModelUnloadTicket : NSObject
 @property(nonatomic, strong) id model;
 @property(nonatomic, strong) NSDictionary *options;
@@ -221,6 +427,8 @@ static void KRWAppendLoadJournal(NSString *line) {
 @property(nonatomic) NSUInteger sequence;
 @property(nonatomic, copy) NSString *tag;
 @property(nonatomic) BOOL claimed;
+@property(nonatomic, strong, nullable) id connection;
+@property(nonatomic) BOOL usesDaemonConnection;
 @end
 
 @implementation KRWModelUnloadTicket
@@ -451,6 +659,16 @@ static BOOL KRWDirectLoadClonedModel(
     BOOL _useH12CloneTransport;
     BOOL _stopReadRetriesAfterObservedStore;
     BOOL _started;
+    Class _daemonConnectionClass;
+    Class _sandboxHelperClass;
+    SEL _daemonLoadSelector;
+    SEL _daemonUnloadSelector;
+    id _daemonConnection;
+    id _sandboxHelper;
+    io_connect_t _driverClient;
+    NSUInteger _successfulLoadsSinceRotate;
+    NSUInteger _totalSuccessfulLoads;
+    NSUInteger _loadRotationCount;
 }
 @end
 
@@ -458,6 +676,84 @@ static BOOL KRWDirectLoadClonedModel(
 
 - (unsigned int)qos {
     return _qos;
+}
+
+- (void)logTransport:(NSString *)line {
+    void (^logLine)(NSString *) = self.logLine;
+    if (logLine && line.length) logLine(line);
+}
+
+- (void)rotateConnectionWithReason:(NSString *)reason
+                         backoffMs:(unsigned)backoffMs
+                             drain:(BOOL)drain {
+    if (drain) {
+        NSError *drainError = nil;
+        if (![self drainPendingUnloadsWithTimeout:KRWLoadAdmissionTimeout
+                                             error:&drainError]) {
+            [self logTransport:[NSString stringWithFormat:
+                @"KRW_TRANSPORT ROTATE reason=%@ drain=0 error=%@",
+                reason ?: @"unknown",
+                drainError.localizedDescription ?: @"unknown"]];
+        }
+    }
+    NSUInteger rotation = 0;
+    NSUInteger loadsAtRotation = 0;
+    NSUInteger totalLoads = 0;
+    BOOL useDaemon = NO;
+    @synchronized (self) {
+        loadsAtRotation = _successfulLoadsSinceRotate;
+        _successfulLoadsSinceRotate = 0;
+        totalLoads = _totalSuccessfulLoads;
+        rotation = ++_loadRotationCount;
+        useDaemon = _daemonConnection != nil;
+    }
+    [self logTransport:[NSString stringWithFormat:
+        @"KRW_TRANSPORT ROTATE seq=%lu reason=%@ loads=%lu total=%lu rotation=%lu backoff_ms=%u mode=%@",
+        (unsigned long)_sequence, reason ?: @"unknown",
+        (unsigned long)loadsAtRotation, (unsigned long)totalLoads,
+        (unsigned long)rotation, backoffMs,
+        useDaemon ? @"daemon-connection" : @"aneclient"]];
+    usleep(KRWModelRotateAcquireUS);
+    id newConnection = nil;
+    io_connect_t newDriver = MACH_PORT_NULL;
+    if (useDaemon) {
+        newConnection = KRWAcquireANEDaemonConnection();
+        if (newConnection &&
+            (![newConnection respondsToSelector:_daemonLoadSelector] ||
+             ![newConnection respondsToSelector:_daemonUnloadSelector])) {
+            newConnection = nil;
+        }
+        if (newConnection) newDriver = KRWOpenANEDriverClient();
+    }
+    io_connect_t oldDriver = MACH_PORT_NULL;
+    @synchronized (self) {
+        _daemonConnection = newConnection;
+        oldDriver = _driverClient;
+        _driverClient = newDriver;
+    }
+    if (oldDriver != MACH_PORT_NULL) IOServiceClose(oldDriver);
+    [self logTransport:[NSString stringWithFormat:
+        @"KRW_TRANSPORT CONN rotation=%lu daemon=%d driver=%d",
+        (unsigned long)rotation, newConnection != nil,
+        newDriver != MACH_PORT_NULL]];
+    usleep(KRWModelRotateDelayUS);
+}
+
+- (void)rotateForBudgetIfNeeded {
+    BOOL needed = NO;
+    @synchronized (self) {
+        needed = _successfulLoadsSinceRotate >= KRWModelPaceLoads;
+    }
+    if (needed) {
+        [self rotateConnectionWithReason:@"budget" backoffMs:0 drain:YES];
+    }
+}
+
+- (void)dealloc {
+    if (_driverClient != MACH_PORT_NULL) {
+        IOServiceClose(_driverClient);
+        _driverClient = MACH_PORT_NULL;
+    }
 }
 
 - (void)beginBufferedJournal {
@@ -546,6 +842,12 @@ static BOOL KRWDirectLoadClonedModel(
         _loadSelector = NSSelectorFromString(@"loadModel:options:qos:error:");
         _unloadSelector =
             NSSelectorFromString(@"unloadModel:options:qos:error:");
+        _daemonConnectionClass = NSClassFromString(@"_ANEDaemonConnection");
+        _sandboxHelperClass = NSClassFromString(@"_ANESandboxingHelper");
+        _daemonLoadSelector = NSSelectorFromString(
+            @"loadModel:sandboxExtension:options:qos:withReply:");
+        _daemonUnloadSelector = NSSelectorFromString(
+            @"unloadModel:options:qos:withReply:");
         _handleSelector = NSSelectorFromString(@"programHandle");
         _inputsSelector = NSSelectorFromString(@"numInputs");
         _outputsSelector = NSSelectorFromString(@"numOutputs");
@@ -610,6 +912,30 @@ static BOOL KRWDirectLoadClonedModel(
         _pendingUnloads = 0;
         _unloadFailureCount = 0;
         _lastUnloadFailure = nil;
+        BOOL daemonAvailable = NO;
+        if (!_useH12CloneTransport && _daemonConnectionClass &&
+            _sandboxHelperClass) {
+            id connection = KRWAcquireANEDaemonConnection();
+            id helper = (id)_sandboxHelperClass;
+            BOOL helperReady =
+                [helper respondsToSelector:NSSelectorFromString(
+                    @"issueSandboxExtensionForModel:error:")] ||
+                [helper respondsToSelector:NSSelectorFromString(
+                    @"issueSandboxExtensionForPath:error:")];
+            if (connection && helperReady &&
+                [connection respondsToSelector:_daemonLoadSelector] &&
+                [connection respondsToSelector:_daemonUnloadSelector]) {
+                _daemonConnection = connection;
+                _sandboxHelper = helper;
+                daemonAvailable = YES;
+            }
+        }
+        if (daemonAvailable) _driverClient = KRWOpenANEDriverClient();
+        [self logTransport:[NSString stringWithFormat:
+            @"KRW_TRANSPORT PROBE daemon_conn=%d sandbox_helper=%d driver=%d mode=%@",
+            daemonAvailable, _sandboxHelper != nil,
+            _driverClient != MACH_PORT_NULL,
+            daemonAvailable ? @"daemon-connection" : @"aneclient"]];
         KRWResetLoadJournal();
         KRWAppendLoadJournal([NSString stringWithFormat:
             @"TRANSPORT_START qos=%u mode=%@", _qos,
@@ -635,10 +961,17 @@ static BOOL KRWDirectLoadClonedModel(
         NSString *journalLine = nil;
         @try {
             @synchronized (self) {
-                unloaded = ((BOOL (*)(id, SEL, id, id, unsigned int,
-                                      NSError **))objc_msgSend)(
-                    _client, _unloadSelector, ticket.model, ticket.options,
-                    _qos, &unloadError);
+                if (ticket.usesDaemonConnection && ticket.connection &&
+                    [ticket.connection respondsToSelector:
+                        _daemonUnloadSelector]) {
+                    unloaded = KRWDaemonUnloadModel(ticket.connection,
+                        ticket.model, ticket.options, _qos, &unloadError);
+                } else {
+                    unloaded = ((BOOL (*)(id, SEL, id, id, unsigned int,
+                                          NSError **))objc_msgSend)(
+                        _client, _unloadSelector, ticket.model,
+                        ticket.options, _qos, &unloadError);
+                }
                 handleAfter = ((uint64_t (*)(id, SEL))objc_msgSend)(
                     ticket.model, _handleSelector);
                 journalLine = [NSString stringWithFormat:
@@ -1010,7 +1343,7 @@ static BOOL KRWDirectLoadClonedModel(
     // error while zero-carrier programs are still inside their post-load
     // unload window, so retry the same clone after a short delay.
     for (NSUInteger attempt = 1;
-         attempt <= KRWLoadRetryLimit; ++attempt) {
+         attempt <= KRWLoadAttemptLimit; ++attempt) {
         loadError = nil;
         caught = nil;
         programHandle = 0;
@@ -1021,15 +1354,18 @@ static BOOL KRWDirectLoadClonedModel(
             &programHandle, &numInputs, &numOutputs);
         if (loaded || caught ||
             !KRWIsTransientResourceError(loadError) ||
-            attempt == KRWLoadRetryLimit) {
+            attempt == KRWLoadAttemptLimit) {
             break;
         }
+        useconds_t backoff = KRWLoadBackoffUS[
+            attempt < KRWLoadAttemptLimit ? attempt :
+                KRWLoadAttemptLimit - 1];
         KRWAppendLoadJournal([NSString stringWithFormat:
             @"CLONE_RETRY seq=%lu completed_attempt=%lu next_attempt=%lu delay_ms=%u tag=%@",
             (unsigned long)sequence, (unsigned long)attempt,
             (unsigned long)(attempt + 1),
-            (unsigned int)(KRWLoadRetryDelayUS / 1000), tag]);
-        usleep(KRWLoadRetryDelayUS);
+            (unsigned int)(backoff / 1000), tag]);
+        usleep(backoff);
     }
     uint64_t loadEnded = mach_continuous_time();
     static mach_timebase_info_data_t timebase;
@@ -1101,6 +1437,7 @@ static BOOL KRWDirectLoadClonedModel(
         }
         if (![self waitForLoadCapacityWithTimeout:KRWLoadAdmissionTimeout
                                              error:error]) return nil;
+        [self rotateForBudgetIfNeeded];
         @synchronized (self) {
             if (!data.length || !tag.length) {
                 if (error) *error = KRWTransportError(4,
@@ -1128,59 +1465,100 @@ static BOOL KRWDirectLoadClonedModel(
                 return nil;
             }
 
-            NSString *key = [NSString stringWithFormat:@"krw-%@", uuid];
-            id model = ((id (*)(id, SEL, id, id))objc_msgSend)(
-                (id)_modelClass, _modelSelector, url, key);
-            if (!model || ![model respondsToSelector:_handleSelector]) {
-                if (error) *error = KRWTransportError(
-                    5, @"_ANEModel creation failed");
-                return nil;
-            }
-            uint64_t preHandle = ((uint64_t (*)(id, SEL))objc_msgSend)(
-                model, _handleSelector);
-            if (preHandle != 0) {
-                if (error) *error = KRWTransportError(
-                    6, @"new model has a nonzero handle");
-                return nil;
-            }
-
             NSDictionary *options = @{
                 @"kANEFModelType": @"kANEFModelPreCompiled",
                 @"kANEFPerformanceStatsMask": @2,
             };
+            NSString *keyBase = [NSString stringWithFormat:@"krw-%@", uuid];
 
-            // Retain every object through the private call and the delayed
-            // unload. A completed malformed model is unloaded only after its
-            // mapped-store visibility window; rejected models are released
-            // immediately below.
-            [_heldObjects addObjectsFromArray:@[url, model, options, data]];
+            BOOL daemonMode = NO;
+            @synchronized (self) {
+                daemonMode = _daemonConnection != nil && _sandboxHelper != nil;
+            }
 
             NSError *loadError = nil;
             BOOL loaded = NO;
             NSException *caught = nil;
             NSUInteger attempts = 0;
+            uint64_t programHandle = 0;
+            uint32_t numInputs = 0;
+            uint32_t numOutputs = 0;
+            id lastModel = nil;
+            id lastConnection = nil;
+            BOOL modelCreationFailed = NO;
             uint64_t loadStarted = mach_continuous_time();
             for (NSUInteger attempt = 1;
-                 attempt <= KRWLoadRetryLimit; ++attempt) {
+                 attempt <= KRWLoadAttemptLimit; ++attempt) {
                 attempts = attempt;
                 loadError = nil;
                 caught = nil;
+                programHandle = 0;
+                numInputs = 0;
+                numOutputs = 0;
+                NSString *key = [NSString stringWithFormat:@"%@-%lu",
+                    keyBase, (unsigned long)attempt];
+                id model = ((id (*)(id, SEL, id, id))objc_msgSend)(
+                    (id)_modelClass, _modelSelector, url, key);
+                if (!model || ![model respondsToSelector:_handleSelector]) {
+                    modelCreationFailed = YES;
+                    break;
+                }
+                uint64_t preHandle = ((uint64_t (*)(id, SEL))objc_msgSend)(
+                    model, _handleSelector);
+                if (preHandle != 0) {
+                    modelCreationFailed = YES;
+                    break;
+                }
+                id connection = nil;
+                @synchronized (self) {
+                    connection = daemonMode ? _daemonConnection : nil;
+                }
+                id extension = nil;
+                if (connection) {
+                    extension = KRWIssueSandboxExtension(_sandboxHelper,
+                                                         model, url.path);
+                }
                 KRWAppendLoadJournal([NSString stringWithFormat:
-                    @"BEGIN seq=%lu attempt=%lu/%lu tag=%@ file=%@",
+                    @"BEGIN seq=%lu attempt=%lu/%lu tag=%@ file=%@ mode=%@",
                     (unsigned long)_sequence, (unsigned long)attempt,
-                    (unsigned long)KRWLoadRetryLimit, tag, filename]);
+                    (unsigned long)KRWLoadAttemptLimit, tag, filename,
+                    connection ? @"daemon" : @"aneclient"]);
                 @try {
-                    loaded = ((BOOL (*)(id, SEL, id, id, unsigned int,
-                                        NSError **))objc_msgSend)(
-                        _client, _loadSelector, model, options, _qos,
-                        &loadError);
+                    if (connection) {
+                        loaded = KRWDaemonLoadModel(connection, model,
+                            extension, options, _qos, &loadError, &caught,
+                            &programHandle, &numInputs, &numOutputs);
+                        if (!loaded && !caught && !loadError) {
+                            loadError = KRWTransportError(32,
+                                @"ANE daemon load failed without an error");
+                        }
+                    } else {
+                        loaded = ((BOOL (*)(id, SEL, id, id, unsigned int,
+                                            NSError **))objc_msgSend)(
+                            _client, _loadSelector, model, options, _qos,
+                            &loadError);
+                    }
                 } @catch (NSException *exception) {
                     caught = exception;
                 }
+                if (!connection && !caught) {
+                    programHandle = ((uint64_t (*)(id, SEL))objc_msgSend)(
+                        model, _handleSelector);
+                    if ([model respondsToSelector:_inputsSelector]) {
+                        numInputs = ((uint32_t (*)(id, SEL))objc_msgSend)(
+                            model, _inputsSelector);
+                    }
+                    if ([model respondsToSelector:_outputsSelector]) {
+                        numOutputs = ((uint32_t (*)(id, SEL))objc_msgSend)(
+                            model, _outputsSelector);
+                    }
+                }
+                lastModel = model;
+                lastConnection = connection;
                 KRWAppendLoadJournal([NSString stringWithFormat:
-                    @"RETURN seq=%lu attempt=%lu tag=%@ loaded=%d exception=%d error=%@",
+                    @"RETURN seq=%lu attempt=%lu tag=%@ loaded=%d exception=%d handle=%llu error=%@",
                     (unsigned long)_sequence, (unsigned long)attempt, tag,
-                    loaded, caught != nil,
+                    loaded, caught != nil, programHandle,
                     caught ? caught.description : KRWErrorChain(loadError)]);
                 // Socket setup accepts this failure only after its own
                 // copyout and exact relay-restore checks. A second ANE load
@@ -1190,20 +1568,47 @@ static BOOL KRWDirectLoadClonedModel(
                     KRWIsReadPostStoreReject(loadError)) {
                     KRWAppendLoadJournal([NSString stringWithFormat:
                         @"READ_POST_STORE seq=%lu attempt=%lu tag=%@",
-                        (unsigned long)_sequence, (unsigned long)attempt, tag]);
+                        (unsigned long)_sequence, (unsigned long)attempt,
+                        tag]);
                     break;
+                }
+                BOOL accepted = loaded ||
+                    (!caught && loadError &&
+                     !KRWIsTransientResourceError(loadError));
+                if (accepted) {
+                    _successfulLoadsSinceRotate += 1;
+                    _totalSuccessfulLoads += 1;
                 }
                 if (loaded || caught ||
                     !KRWIsTransientResourceError(loadError) ||
-                    attempt == KRWLoadRetryLimit) {
+                    attempt == KRWLoadAttemptLimit) {
                     break;
                 }
+                useconds_t backoff = KRWLoadBackoffUS[
+                    attempt < KRWLoadAttemptLimit ? attempt :
+                        KRWLoadAttemptLimit - 1];
+                [self logTransport:[NSString stringWithFormat:
+                    @"KRW_TRANSPORT LOAD_REFUSED tag=%@ attempt=%lu err=%@ backoff_ms=%u",
+                    tag, (unsigned long)attempt,
+                    caught ? caught.description : KRWErrorChain(loadError),
+                    (unsigned int)(backoff / 1000)]];
                 KRWAppendLoadJournal([NSString stringWithFormat:
                     @"RETRY seq=%lu completed_attempt=%lu next_attempt=%lu delay_ms=%u reason=no-ane-resources",
                     (unsigned long)_sequence, (unsigned long)attempt,
                     (unsigned long)(attempt + 1),
-                    (unsigned int)(KRWLoadRetryDelayUS / 1000)]);
-                usleep(KRWLoadRetryDelayUS);
+                    (unsigned int)(backoff / 1000)]);
+                usleep(backoff);
+                [self rotateConnectionWithReason:@"refusal"
+                                       backoffMs:(unsigned)(backoff / 1000)
+                                           drain:NO];
+                @synchronized (self) {
+                    daemonMode = _daemonConnection != nil &&
+                        _sandboxHelper != nil;
+                }
+            }
+            if (modelCreationFailed && !caught) {
+                loadError = KRWTransportError(5,
+                    @"_ANEModel creation failed");
             }
             uint64_t loadEnded = mach_continuous_time();
             static mach_timebase_info_data_t timebase;
@@ -1222,33 +1627,24 @@ static BOOL KRWDirectLoadClonedModel(
             result.loadDurationNS = (loadEnded - loadStarted) *
                 timebase.numer / timebase.denom;
             if (!caught) {
-                result.programHandle =
-                    ((uint64_t (*)(id, SEL))objc_msgSend)(
-                        model, _handleSelector);
-                if ([model respondsToSelector:_inputsSelector]) {
-                    result.numInputs =
-                        ((uint32_t (*)(id, SEL))objc_msgSend)(
-                            model, _inputsSelector);
-                }
-                if ([model respondsToSelector:_outputsSelector]) {
-                    result.numOutputs =
-                        ((uint32_t (*)(id, SEL))objc_msgSend)(
-                            model, _outputsSelector);
-                }
+                result.programHandle = programHandle;
+                result.numInputs = numInputs;
+                result.numOutputs = numOutputs;
             }
             KRWAppendLoadJournal([NSString stringWithFormat:
-                @"END seq=%lu attempts=%lu tag=%@ handle=%llu inputs=%u outputs=%u",
+                @"END seq=%lu attempts=%lu tag=%@ handle=%llu inputs=%u outputs=%u loads_since_rotate=%lu",
                 (unsigned long)_sequence, (unsigned long)attempts, tag,
-                result.programHandle, result.numInputs, result.numOutputs]);
-            NSArray *loadObjects = @[url, model, options, data];
-            if (result.programHandle != 0) {
-                result.unloadTicket = [self scheduleUnloadModel:model
+                result.programHandle, result.numInputs, result.numOutputs,
+                (unsigned long)_successfulLoadsSinceRotate]);
+            if (result.programHandle != 0 && lastModel) {
+                KRWModelUnloadTicket *ticket = [self
+                    scheduleUnloadModel:lastModel
                     options:options data:data url:url sequence:_sequence
                     tag:tag];
+                ticket.connection = lastConnection;
+                ticket.usesDaemonConnection = lastConnection != nil;
+                result.unloadTicket = ticket;
             } else {
-                for (id object in loadObjects) {
-                    KRWRemoveHeldObject(_heldObjects, object);
-                }
                 [[NSFileManager defaultManager] removeItemAtURL:url
                                                            error:nil];
             }
