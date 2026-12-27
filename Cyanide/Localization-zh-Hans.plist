@@ -6281,6 +6281,8 @@ Credits: ported from the Passcode implementation created for Lara by ruter and n
 		<string>2796 · 14 Pro Max、15 Plus、15 Pro Max、16 Plus</string>
 		<key>2868 · iPhone 16 Pro Max</key>
 		<string>2868 · iPhone 16 Pro Max</string>
+		<key>Live Log</key>
+		<string>实时日志</string>
 	</dict>
 </dict>
 </plist>

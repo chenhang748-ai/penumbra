@@ -15748,7 +15748,7 @@ UIViewController *settings_make_daemons_viewer(void)
         case RootSectionInDev:         return (NSInteger)self.inDevBundleRows.count;
         case RootSectionSystemBundles:  return (NSInteger)self.systemBundleRows.count;
         case RootSectionLara:           return settings_device_supported() ? (NSInteger)self.laraRows.count : 0;
-        case RootSectionAbout:          return 6;
+        case RootSectionAbout:          return 4;
         case RootSectionWarning:        return 0;
         case RootSectionCount:          return 0;
     }
@@ -16202,14 +16202,6 @@ UIViewController *settings_make_daemons_viewer(void)
             cell.textLabel.text = @"Tweak SDK";
             break;
         case 2:
-            cell.imageView.image = [SettingsViewController iconBadgeWithSymbol:@"doc.text.magnifyingglass" color:UIColor.systemGrayColor size:29.0];
-            cell.textLabel.text = @"View Log";
-            break;
-        case 3:
-            cell.imageView.image = [SettingsViewController iconBadgeWithSymbol:@"square.and.arrow.up" color:UIColor.systemGreenColor size:29.0];
-            cell.textLabel.text = @"Share Log";
-            break;
-        case 4:
             cell.imageView.image = [SettingsViewController iconBadgeWithSymbol:@"dot.radiowaves.left.and.right" color:UIColor.systemBlueColor size:29.0];
             cell.textLabel.text = @"Share Live Log";
             break;
@@ -17987,12 +17979,75 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
     [self presentViewController:vc animated:YES completion:nil];
 }
 
+// About -> "Share Live Log" opens the live log screen. It replaces the old
+// View Log and Share Log rows: the screen streams the live buffer and its
+// navigation bar carries the session log viewer plus a share menu for both
+// the live log and the latest session log.
+- (void)openShareLiveLogFrom:(UIView *)sourceView
+{
+    [self presentLiveLogViewer];
+}
+
+- (void)presentLiveLogViewer
+{
+    UIViewController *vc = [[UIViewController alloc] init];
+    vc.title = @"Live Log";
+    vc.view.backgroundColor = [UIColor colorWithRed:0.04 green:0.05 blue:0.07 alpha:1.0];
+
+    LogTextView *logView = [[LogTextView alloc] initWithFrame:CGRectZero];
+    logView.translatesAutoresizingMaskIntoConstraints = NO;
+    [vc.view addSubview:logView];
+    [NSLayoutConstraint activateConstraints:@[
+        [logView.topAnchor      constraintEqualToAnchor:vc.view.safeAreaLayoutGuide.topAnchor],
+        [logView.bottomAnchor   constraintEqualToAnchor:vc.view.bottomAnchor],
+        [logView.leadingAnchor  constraintEqualToAnchor:vc.view.leadingAnchor],
+        [logView.trailingAnchor constraintEqualToAnchor:vc.view.trailingAnchor],
+    ]];
+
+    UIBarButtonItem *share = [[UIBarButtonItem alloc]
+        initWithImage:[UIImage systemImageNamed:@"square.and.arrow.up"]
+                style:UIBarButtonItemStylePlain
+               target:self
+               action:@selector(liveLogShareTapped:)];
+    share.accessibilityLabel = @"Share Live Log";
+    UIBarButtonItem *session = [[UIBarButtonItem alloc]
+        initWithImage:[UIImage systemImageNamed:@"doc.text.magnifyingglass"]
+                style:UIBarButtonItemStylePlain
+               target:self
+               action:@selector(openViewLog)];
+    session.accessibilityLabel = @"View Log";
+    vc.navigationItem.rightBarButtonItems = @[ share, session ];
+    [self.navigationController pushViewController:vc animated:YES];
+}
+
+- (void)liveLogShareTapped:(UIBarButtonItem *)sender
+{
+    UIAlertController *ac = [UIAlertController
+        alertControllerWithTitle:@"Share Live Log"
+                         message:nil
+                  preferredStyle:UIAlertControllerStyleActionSheet];
+    __weak typeof(self) weakSelf = self;
+    [ac addAction:[UIAlertAction actionWithTitle:@"Share Live Log" style:UIAlertActionStyleDefault handler:^(UIAlertAction *a) {
+        [weakSelf shareLiveLogSnapshotFrom:weakSelf.view];
+    }]];
+    [ac addAction:[UIAlertAction actionWithTitle:@"Share Log" style:UIAlertActionStyleDefault handler:^(UIAlertAction *a) {
+        [weakSelf openShareLog];
+    }]];
+    [ac addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+    UIPopoverPresentationController *popover = ac.popoverPresentationController;
+    if (popover) {
+        popover.barButtonItem = sender;
+        popover.permittedArrowDirections = 0;
+    }
+    [self presentViewController:ac animated:YES completion:nil];
+}
+
 // Shares <Documents>/live.log, the continuous log of every line across runs
 // and launches, through the share sheet (AirDrop, Files, Mail, ...). It is
 // flushed first and copied to a dated file, so the receiver gets a
 // meaningful name and a snapshot that doesn't grow while it is sent. The
 // previous rotated file (live.log.1) is included when it exists.
-- (void)openShareLiveLogFrom:(UIView *)sourceView
+- (void)shareLiveLogSnapshotFrom:(UIView *)sourceView
 {
     log_live_flush();
     NSFileManager *fm = NSFileManager.defaultManager;
@@ -19926,14 +19981,12 @@ void cyanide_present_contact(UIViewController *host)
                         [self.navigationController pushViewController:docs animated:YES];
                         break;
                     }
-                    case 2: [self openViewLog]; break;
-                    case 3: [self openShareLog]; break;
-                    case 4: {
+                    case 2: {
                         UITableViewCell *cell = [tableView cellForRowAtIndexPath:indexPath];
                         [self openShareLiveLogFrom:cell];
                         break;
                     }
-                    case 5: [self presentLanguagePicker]; break;
+                    case 3: [self presentLanguagePicker]; break;
                 }
                 return;
             }
