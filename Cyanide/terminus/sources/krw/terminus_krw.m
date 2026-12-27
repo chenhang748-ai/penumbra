@@ -3668,7 +3668,12 @@ static void KSLideLogToContext(void *opaque, const char *message) {
             @"KREAD DIAGNOSTIC_POISON relay=%@ decoded=%@",
             Hex64(relay), Hex64(0xfeedfacedeadbeefULL)]];
     }
-    BOOL beforeSaved = DurableWriteData(
+    // During socket-carrier setup (_stopReadRetriesAfterObservedStore) the
+    // relay artifacts are only written when a read fails; writes are pure
+    // diagnostics and their fsyncs cost time on every one of the 25 setup
+    // reads.
+    const BOOL deferRelayArtifacts = _stopReadRetriesAfterObservedStore;
+    BOOL beforeSaved = deferRelayArtifacts || DurableWriteData(
         [self relayArtifactURL:@"krw-relay-before.bin"], relayBefore);
 
     [self emit:[NSString stringWithFormat:
@@ -3692,8 +3697,8 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     kern_return_t copyoutReturn = KERN_FAILURE;
     mach_msg_type_number_t copyoutCount = 0;
     NSData *relayAfter = HostVMInfo64Copy(1, &copyoutReturn, &copyoutCount);
-    BOOL afterSaved = relayAfter && DurableWriteData(
-        [self relayArtifactURL:@"krw-relay-after.bin"], relayAfter);
+    BOOL afterSaved = relayAfter && (deferRelayArtifacts || DurableWriteData(
+        [self relayArtifactURL:@"krw-relay-after.bin"], relayAfter));
     uint64_t decoded = relayAfter ?
         ((uint64_t)Read32(relayAfter, 0x90) << 32) |
             Read32(relayAfter, 0x48) : 0;
@@ -3747,10 +3752,40 @@ static void KSLideLogToContext(void *opaque, const char *message) {
         // first composed restore batch. Waiting before any restore prevents
         // that cleanup from republishing owned relay bytes.
         if (needsAsyncReadSettle) {
-            usleep(900 * 1000);
+            // Adaptive settle: wait until two consecutive host_statistics64
+            // snapshots agree on the six restore qwords (cap 900 ms). Sync
+            // post-store-reject profiles exit after ~20 ms; H18/H12 async
+            // late writes still hold the full window.
+            uint64_t settleStart = mach_absolute_time();
+            NSData *settlePrev = HostVMInfo64Copy(1, &hostReturn, &hostCount);
+            BOOL settleStable = NO;
+            while (settlePrev &&
+                   ElapsedMilliseconds(settleStart) < 900) {
+                usleep(20 * 1000);
+                NSData *settleCur =
+                    HostVMInfo64Copy(1, &hostReturn, &hostCount);
+                if (!settleCur) break;
+                BOOL same = YES;
+                for (NSUInteger i = 0;
+                     i < sizeof(restoreOffsets) / sizeof(restoreOffsets[0]);
+                     ++i) {
+                    NSUInteger offset = restoreOffsets[i];
+                    if (Read64(settleCur, offset) !=
+                        Read64(settlePrev, offset)) {
+                        same = NO;
+                        break;
+                    }
+                }
+                settlePrev = settleCur;
+                if (same) {
+                    settleStable = YES;
+                    break;
+                }
+            }
             [self emit:[NSString stringWithFormat:
-                @"KREAD RESTORE_SETTLE profile=%s pre_restore_ms=900",
-                _profile->identifier]];
+                @"KREAD RESTORE_SETTLE profile=%s pre_restore_ms=%llu stable=%d",
+                _profile->identifier, ElapsedMilliseconds(settleStart),
+                settleStable]];
         }
         for (NSUInteger i = 0;
              i < sizeof(restoreOffsets) / sizeof(restoreOffsets[0]); ++i) {
@@ -3782,15 +3817,32 @@ static void KSLideLogToContext(void *opaque, const char *message) {
         // issued, but +0x48/+0x90 are last and need their own completion
         // window before comparing the frozen snapshot.
         if (needsAsyncReadSettle) {
-            usleep(900 * 1000);
+            // Adaptive: poll until the restored snapshot equals relayBefore
+            // (cap 900 ms), then reuse that snapshot for verification.
+            uint64_t postStart = mach_absolute_time();
+            relayRestored = nil;
+            while (restoreIssued) {
+                relayRestored =
+                    HostVMInfo64Copy(1, &hostReturn, &hostCount);
+                if (relayRestored &&
+                    RelayBytesEqual(relayBefore, relayRestored,
+                                    _profile->hostVMInfo64Size)) break;
+                if (ElapsedMilliseconds(postStart) >= 900) break;
+                usleep(20 * 1000);
+            }
+            restoreVerified = restoreIssued && relayRestored &&
+                RelayBytesEqual(relayBefore, relayRestored,
+                                _profile->hostVMInfo64Size);
             [self emit:[NSString stringWithFormat:
-                @"KREAD RESTORE_SETTLE profile=%s post_restore_ms=900",
-                _profile->identifier]];
+                @"KREAD RESTORE_SETTLE profile=%s post_restore_ms=%llu verified=%d",
+                _profile->identifier, ElapsedMilliseconds(postStart),
+                restoreVerified]];
+        } else {
+            relayRestored = HostVMInfo64Copy(1, &hostReturn, &hostCount);
+            restoreVerified = restoreIssued && relayRestored &&
+                RelayBytesEqual(relayBefore, relayRestored,
+                                _profile->hostVMInfo64Size);
         }
-        relayRestored = HostVMInfo64Copy(1, &hostReturn, &hostCount);
-        restoreVerified = restoreIssued && relayRestored &&
-            RelayBytesEqual(relayBefore, relayRestored,
-                            _profile->hostVMInfo64Size);
         // A completed read can republish owned lanes after the first restore
         // batch. Compare the snapshot, reapply only differing qwords, and
         // bound the retry count.
@@ -3891,8 +3943,9 @@ static void KSLideLogToContext(void *opaque, const char *message) {
         }
     }
     uint64_t restoreMs = ElapsedMilliseconds(restoreStart);
-    BOOL restoredSaved = relayRestored && DurableWriteData(
-        [self relayArtifactURL:@"krw-relay-restored.bin"], relayRestored);
+    BOOL restoredSaved = relayRestored && (deferRelayArtifacts ||
+        DurableWriteData([self relayArtifactURL:@"krw-relay-restored.bin"],
+                         relayRestored));
 
     [self emit:[NSString stringWithFormat:
         @"kread64 copyout observed=%@ low=0x%08x high=0x%08x after_saved=%d restore_mode=%@ restore_issued=%d restore_verified=%d restored_saved=%d controls_rearmed=%d carrier_ms=%llu restore_ms=%llu total_ms=%llu",
@@ -3903,7 +3956,17 @@ static void KSLideLogToContext(void *opaque, const char *message) {
         restoreIssued, restoreVerified, restoredSaved, controlsRearmed,
         carrierMs, restoreMs, ElapsedMilliseconds(readStart)]];
 
+    void (^flushDeferredRelayArtifacts)(void) = ^{
+        if (!deferRelayArtifacts) return;
+        if (relayBefore) DurableWriteData(
+            [self relayArtifactURL:@"krw-relay-before.bin"], relayBefore);
+        if (relayAfter) DurableWriteData(
+            [self relayArtifactURL:@"krw-relay-after.bin"], relayAfter);
+        if (relayRestored) DurableWriteData(
+            [self relayArtifactURL:@"krw-relay-restored.bin"], relayRestored);
+    };
     if (!restoreIssued) {
+        flushDeferredRelayArtifacts();
         return [self fail:[NSString stringWithFormat:
             @"relay %@ failed: %@",
             _readPrimeOnly ? @"natural refresh" : @"restore",
@@ -3911,12 +3974,14 @@ static void KSLideLogToContext(void *opaque, const char *message) {
                          code:38 error:error];
     }
     if (!restoreVerified) {
+        flushDeferredRelayArtifacts();
         return [self fail:_readPrimeOnly ?
             @"relay natural-refresh verification failed" :
             @"relay exact-restore verification failed"
                          code:39 error:error];
     }
     if (!resetCurrent || !resetLast || !controlsRearmed) {
+        flushDeferredRelayArtifacts();
         NSError *resetError = resetCurrentError ?: resetLastError;
         return [self fail:[NSString stringWithFormat:
             @"relay control reset failed: %@",
@@ -3924,11 +3989,13 @@ static void KSLideLogToContext(void *opaque, const char *message) {
                          code:40 error:error];
     }
     if (!result) {
+        flushDeferredRelayArtifacts();
         return [self fail:[NSString stringWithFormat:@"read transport failure: %@",
             transportError.localizedDescription ?: @"unknown"]
                          code:41 error:error];
     }
     if (!relayAfter) {
+        flushDeferredRelayArtifacts();
         return [self fail:[NSString stringWithFormat:
             @"HOST_VM_INFO64 copyout failed kr=0x%x count=%u",
             copyoutReturn, copyoutCount] code:42 error:error];
@@ -3960,6 +4027,7 @@ static void KSLideLogToContext(void *opaque, const char *message) {
         [result.loadError.domain isEqualToString:
             @"com.apple.appleneuralengine"] && knownReject;
     if (!completedLoad && !expectedPostStoreReject) {
+        flushDeferredRelayArtifacts();
         return [self fail:[NSString stringWithFormat:
             @"kread64 rejected: loaded=%d handle=%llu low=0x%08x high=0x%08x metadata=%u/%u error=%@",
             result.loaded, result.programHandle, Read32(relayAfter, 0x48),
