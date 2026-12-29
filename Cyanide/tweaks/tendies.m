@@ -17,6 +17,7 @@
 #import "../LogTextView.h"
 #import "../SBLArchiveExtractor.h"
 #import "../utils/process.h"
+#import "../utils/file_access.h"
 #import <signal.h>
 
 static NSString * const kTDPosterBoardID   = @"com.apple.PosterBoard";
@@ -48,6 +49,12 @@ static void td_set_added(NSArray<NSDictionary *> *list)
 }
 
 #pragma mark - PosterBoard's container
+
+static BOOL td_prepare_access(void)
+{
+    if (file_access_applies()) return file_access_ensure(NULL);
+    return darksword_prepare_var_rw();
+}
 
 static NSString *td_posterboard_container(void)
 {
@@ -221,6 +228,8 @@ static void td_randomize_id(NSString *descriptor)
 // again right away. Same kill as the Process Viewer (KRW identity checks).
 static BOOL td_restart_posterboard(void)
 {
+    // iOS 27: ending another process isn't available there yet.
+    if (file_access_applies()) return NO;
     static procmgr_entry_t entries[2048];
     int n = procmgr_list(entries, 2048);
     if (n < 0) return NO;
@@ -249,7 +258,7 @@ BOOL tendies_install(NSArray<NSURL *> *files, NSUInteger *added, NSString **mess
     __autoreleasing NSString *dummy = nil;
     if (!message) message = &dummy;
     if (added) *added = 0;
-    if (!darksword_prepare_var_rw()) {
+    if (!td_prepare_access()) {
         *message = @"No access to /private/var (the sandbox could not be lifted).";
         return NO;
     }
@@ -344,7 +353,7 @@ BOOL tendies_remove(NSArray<NSString *> *paths, NSString **message)
 {
     __autoreleasing NSString *dummy = nil;
     if (!message) message = &dummy;
-    if (!darksword_prepare_var_rw()) {
+    if (!td_prepare_access()) {
         *message = @"No access to /private/var (the sandbox could not be lifted).";
         return NO;
     }
@@ -381,7 +390,8 @@ BOOL tendies_remove(NSArray<NSString *> *paths, NSString **message)
         }
     }
     td_set_added(keep);
-    if (removed > 0) (void)td_restart_posterboard();
+    if (removed > 0 && !td_restart_posterboard())
+        *message = @"Restart the device for the gallery to update.";
     log_user("[%s] Tendies: removed %lu wallpaper%s%s\n", failed ? "WARN" : "OK", (unsigned long)removed,
              removed == 1 ? "" : "s", failed ? ", some failed (see log)" : "");
     if (failed) *message = @"Some wallpapers couldn't be removed. See the [TENDIES] lines in the log.";

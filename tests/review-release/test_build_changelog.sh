@@ -71,9 +71,9 @@ EOF
 )
 
 # Guard the workflow wiring that makes the same behavior reproducible on CI.
-grep -Fq 'fetch-depth: 0' "$ROOT/.github/workflows/build.yaml"
-grep -Fq 'fetch-tags: true' "$ROOT/.github/workflows/build.yaml"
-grep -Fq 'run: ./build.sh' "$ROOT/.github/workflows/build.yaml"
-! grep -Fq 'run: ./scripts/build.sh' "$ROOT/.github/workflows/build.yaml"
+grep -Fq 'fetch-depth: 0' "$ROOT/.github/workflows/build-ipa.yml"
+grep -Fq 'fetch-tags: true' "$ROOT/.github/workflows/build-ipa.yml"
+grep -Fq 'run: ./build.sh' "$ROOT/.github/workflows/build-ipa.yml"
+! grep -Fq 'run: ./scripts/build.sh' "$ROOT/.github/workflows/build-ipa.yml"
 ! grep -Fq 'scripts/gen-changelog.sh' "$ROOT/build.sh"
 printf '%s\n' 'PASS: build wrapper/direct dry-run and CI changelog wiring'

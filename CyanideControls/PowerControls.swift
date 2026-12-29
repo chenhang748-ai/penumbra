@@ -22,7 +22,7 @@ struct RespringControl: ControlWidget {
             }
         }
         .displayName("Respring")
-        .description("Restarts SpringBoard through Penumbra.")
+        .description("Restarts SpringBoard through Cyanide.")
     }
 }
 
@@ -37,7 +37,7 @@ struct RebootControl: ControlWidget {
             }
         }
         .displayName("Reboot")
-        .description("Reboots the device through Penumbra. Needs kernel access from an earlier run.")
+        .description("Reboots the device through Cyanide. Needs kernel access from an earlier run.")
     }
 }
 

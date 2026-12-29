@@ -123,15 +123,38 @@ uint64_t lockedpreviews_find_bbserver(void)
     return 0;
 }
 
+// iOS 27 removed +[BBServer savedSectionInfo]. Its section-info dictionary is
+// now in the server's _sectionInfoStore (or its own _sectionInfoByID), so use
+// those and only send the old selector when the class still has it.
+// A missing selector on the target thread aborts SpringBoard, so guard it.
+uint64_t lockedpreviews_saved_section_info(uint64_t server)
+{
+    uint64_t serverCls = r_class("BBServer");
+    if (r_responds(serverCls, "savedSectionInfo")) {
+        uint64_t saved = r_msg2(serverCls, "savedSectionInfo", 0, 0, 0, 0);
+        if (r_is_objc_ptr(saved)) return saved;
+    }
+    if (!r_is_objc_ptr(server)) return 0;
+
+    // The store first: iOS 27's server loads, reads and writes section infos
+    // there. Its own _sectionInfoByID isn't what those paths use.
+    uint64_t store = r_ivar_value(server, "_sectionInfoStore");
+    if (r_is_objc_ptr(store) && r_responds(store, "sectionInfoByID")) {
+        uint64_t saved = r_msg2(store, "sectionInfoByID", 0, 0, 0, 0);
+        if (r_is_objc_ptr(saved)) return saved;
+    }
+    uint64_t saved = r_ivar_value(server, "_sectionInfoByID");
+    return r_is_objc_ptr(saved) ? saved : 0;
+}
+
 // Section IDs from the server's saved section infos: with onlyLocked, the
 // ones whose preview setting is the locked value 3; otherwise all of them.
-static uint64_t lp_section_ids(bool onlyLocked, uint64_t *countOut)
+static uint64_t lp_section_ids(uint64_t server, bool onlyLocked, uint64_t *countOut)
 {
     *countOut = 0;
-    uint64_t serverCls = r_class("BBServer");
-    uint64_t saved = r_msg2(serverCls, "savedSectionInfo", 0, 0, 0, 0);
+    uint64_t saved = lockedpreviews_saved_section_info(server);
     if (!r_is_objc_ptr(saved)) {
-        printf("[LOCKPREV] savedSectionInfo unavailable\n");
+        printf("[LOCKPREV] saved section info unavailable\n");
         return 0;
     }
     uint64_t ids = 0;
@@ -191,7 +214,7 @@ bool lockedpreviews_apply_in_session(void)
     gLPApplied = true;
 
     uint64_t count = 0;
-    uint64_t ids = lp_section_ids(true, &count);
+    uint64_t ids = lp_section_ids(server, true, &count);
     printf("[LOCKPREV] isApplicationLocked: patched; %llu locked section(s)\n", count);
     if (count > 0 && !lp_reevaluate(server, ids)) {
         printf("[LOCKPREV] re-evaluation call failed\n");
@@ -223,7 +246,7 @@ bool lockedpreviews_stop_in_session(void)
     // With the real check back, the server sets locked apps to 3 again.
     uint64_t server = lp_find_server();
     uint64_t count = 0;
-    uint64_t ids = server ? lp_section_ids(false, &count) : 0;
+    uint64_t ids = server ? lp_section_ids(server, false, &count) : 0;
     bool ok = count == 0 || lp_reevaluate(server, ids);
     printf("[LOCKPREV] stopped; re-evaluated %llu section(s) ok=%d\n", count, ok);
     if (ok) {

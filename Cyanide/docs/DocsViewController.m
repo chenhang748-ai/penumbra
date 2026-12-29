@@ -474,7 +474,7 @@ static NSString * const kFooterID      = @"DocsFooter";
                       @"Cyanide/tweaks/ for shipped patterns at increasing complexity.",
            @"rows": @[
                @{ @"kind": @"prose",
-                  @"text": @"Penumbra tweaks are app-side drivers. No SpringBoard dylibs, no "
+                  @"text": @"Cyanide tweaks are app-side drivers. No SpringBoard dylibs, no "
                            @"Substrate hooks, no swizzled methods. The app reaches into the "
                            @"target from outside." },
                @{ @"kind": @"prose",
@@ -571,7 +571,7 @@ static NSString * const kFooterID      = @"DocsFooter";
                            @"build/. Sideload, test on device, attach Log-tab output to your "
                            @"PR." },
                @{ @"kind": @"prose",
-                  @"text": @"Source and issues: https://github.com/soci-art/penumbra" },
+                  @"text": @"Source and issues: https://github.com/kolbicz/Cyanide-terminus" },
            ]},
     ];
 }

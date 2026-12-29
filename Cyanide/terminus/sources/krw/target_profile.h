@@ -1,3 +1,8 @@
+// Part of Terminus, https://github.com/Revealer-team/Terminus
+// Copyright (C) 2026 Terminus contributors. License: GPL-3.0.
+// Modified for Cyanide since 2026-12-26. See PROVENANCE.txt and
+// LICENSE-Terminus-GPL-3.0.txt in Cyanide/terminus.
+
 #import <Foundation/Foundation.h>
 
 NS_ASSUME_NONNULL_BEGIN
@@ -57,38 +62,11 @@ typedef struct {
     size_t zeroTemplateSize;
     const char *zeroTemplateSHA256;
     uint32_t zeroMapCount;
-
-    // Carrier object offsets, read from the signed profile's carrier_offsets.
-    // Zero falls back to the legacy 24B156 constants in the socket probe.
-    uint32_t carrierProcRO;
-    uint32_t carrierProcROPrTask;
-    uint32_t carrierTaskMap;
-    uint32_t carrierVMMapPmap;
-    uint32_t carrierProcFdOfiles;
-    uint32_t carrierFileprocFpGlob;
-    uint32_t carrierFileglobSocket;
-    uint32_t carrierSocketRcvQueue;
-    uint32_t carrierSocketRcvTail;
-    uint32_t carrierSocketRcvFlags;
-    uint32_t carrierPmapRootTte;
-    uint32_t carrierPmapRootTtep;
-
-    // va_layout from the signed profile. vaBits == 0 keeps the legacy
-    // 39-bit canonical check; range checks normalize a copy and never
-    // rewrite the address handed to kread/kwrite.
-    uint8_t vaBits;
-    uint8_t vaTagBits;
-    uint8_t vaTagShift;
-    uint8_t vaPreserveTag;
-    uint8_t vaTopByteTag;
-    uint64_t vaMask;
-    uint64_t vaSignBit;
-    uint64_t vaSignExtendMask;
-    uint64_t vaTagMask;
-    uint64_t vaRangeStart0;
-    uint64_t vaRangeEnd0;
-    uint64_t vaRangeStart1;
-    uint64_t vaRangeEnd1;
+    // Low output plane write64_exact uses to reload the caller's procedure
+    // pointer. Zero keeps the default: 163 for the two-map H18 carrier, 165
+    // otherwise. iPhone14,5/24B156 pairs the H18 zero carrier with 165
+    // (main-sp+0xe0). From Terminus PR #27 by @ogt1rth.
+    uint32_t exactCallerProcedureLowPlane;
 } KRWTargetProfile;
 
 FOUNDATION_EXPORT const KRWTargetProfile *_Nullable

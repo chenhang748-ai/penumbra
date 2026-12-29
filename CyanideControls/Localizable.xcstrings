@@ -353,90 +353,90 @@
         }
       }
     },
-    "Penumbra couldn't take the request.": {
+    "Cyanide couldn't take the request.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تعذّر على Penumbra استلام الطلب."
+            "value": "تعذّر على Cyanide استلام الطلب."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Penumbra konnte die Anfrage nicht annehmen."
+            "value": "Cyanide konnte die Anfrage nicht annehmen."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Penumbra no pudo aceptar la solicitud."
+            "value": "Cyanide no pudo aceptar la solicitud."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Penumbra n’a pas pu prendre en charge la demande."
+            "value": "Cyanide n’a pas pu prendre en charge la demande."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Penumbra non è riuscito ad accettare la richiesta."
+            "value": "Cyanide non è riuscito ad accettare la richiesta."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Penumbraはリクエストを受け付けられませんでした。"
+            "value": "Cyanideはリクエストを受け付けられませんでした。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Penumbra가 요청을 받을 수 없었습니다."
+            "value": "Cyanide가 요청을 받을 수 없었습니다."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Penumbra nie mógł przyjąć żądania."
+            "value": "Cyanide nie mógł przyjąć żądania."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Penumbra não conseguiu aceitar a solicitação."
+            "value": "O Cyanide não conseguiu aceitar a solicitação."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Penumbra не смог принять запрос."
+            "value": "Cyanide не смог принять запрос."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "Penumbra ไม่สามารถรับคำขอได้"
+            "value": "Cyanide ไม่สามารถรับคำขอได้"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Penumbra isteği alamadı."
+            "value": "Cyanide isteği alamadı."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Penumbra không thể nhận yêu cầu."
+            "value": "Cyanide không thể nhận yêu cầu."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Penumbra 无法接收此请求。"
+            "value": "Cyanide 无法接收此请求。"
           }
         }
       }
@@ -971,354 +971,354 @@
         }
       }
     },
-    "Opens Penumbra to let CarPlay start while Siri is off, for the current connection.": {
+    "Opens Cyanide to let CarPlay start while Siri is off, for the current connection.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffnet Penumbra, damit CarPlay für die aktuelle Verbindung bei deaktiviertem Siri starten kann."
+            "value": "Öffnet Cyanide, damit CarPlay für die aktuelle Verbindung bei deaktiviertem Siri starten kann."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvre Penumbra pour permettre de lancer CarPlay avec Siri désactivé pour la connexion en cours."
+            "value": "Ouvre Cyanide pour permettre de lancer CarPlay avec Siri désactivé pour la connexion en cours."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "打开 Penumbra，以便在当前连接中关闭 Siri 时启动 CarPlay。"
+            "value": "打开 Cyanide，以便在当前连接中关闭 Siri 时启动 CarPlay。"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abre Penumbra para permitir que CarPlay se inicie con Siri desactivado en la conexión actual."
+            "value": "Abre Cyanide para permitir que CarPlay se inicie con Siri desactivado en la conexión actual."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apre Penumbra per consentire l’avvio di CarPlay con Siri disattivato per la connessione attuale."
+            "value": "Apre Cyanide per consentire l’avvio di CarPlay con Siri disattivato per la connessione attuale."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Penumbraを開き、現在の接続でSiriがオフでもCarPlayを起動できるようにします。"
+            "value": "Cyanideを開き、現在の接続でSiriがオフでもCarPlayを起動できるようにします。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Penumbra를 열어 현재 연결에서 Siri가 꺼져 있어도 CarPlay를 시작할 수 있게 합니다."
+            "value": "Cyanide를 열어 현재 연결에서 Siri가 꺼져 있어도 CarPlay를 시작할 수 있게 합니다."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Otwiera Penumbra, aby umożliwić uruchomienie CarPlay przy wyłączonej Siri dla bieżącego połączenia."
+            "value": "Otwiera Cyanide, aby umożliwić uruchomienie CarPlay przy wyłączonej Siri dla bieżącego połączenia."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abre o Penumbra para permitir que o CarPlay inicie com a Siri desativada na conexão atual."
+            "value": "Abre o Cyanide para permitir que o CarPlay inicie com a Siri desativada na conexão atual."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Открывает Penumbra, чтобы запустить CarPlay с выключенной Siri для текущего подключения."
+            "value": "Открывает Cyanide, чтобы запустить CarPlay с выключенной Siri для текущего подключения."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เปิด Penumbra เพื่อให้ CarPlay เริ่มทำงานขณะปิด Siri สำหรับการเชื่อมต่อปัจจุบัน"
+            "value": "เปิด Cyanide เพื่อให้ CarPlay เริ่มทำงานขณะปิด Siri สำหรับการเชื่อมต่อปัจจุบัน"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geçerli bağlantı için Siri kapalıyken CarPlay’in başlamasını sağlamak üzere Penumbra’ı açar."
+            "value": "Geçerli bağlantı için Siri kapalıyken CarPlay’in başlamasını sağlamak üzere Cyanide’ı açar."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mở Penumbra để cho phép khởi động CarPlay khi Siri tắt đối với kết nối hiện tại."
+            "value": "Mở Cyanide để cho phép khởi động CarPlay khi Siri tắt đối với kết nối hiện tại."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يفتح Penumbra للسماح بتشغيل CarPlay عند إيقاف Siri للاتصال الحالي."
+            "value": "يفتح Cyanide للسماح بتشغيل CarPlay عند إيقاف Siri للاتصال الحالي."
           }
         }
       }
     },
-    "Opens Penumbra to reboot the device. Needs kernel access from an earlier Penumbra run.": {
+    "Opens Cyanide to reboot the device. Needs kernel access from an earlier Cyanide run.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffnet Penumbra, um das Gerät neu zu starten. Benötigt Kernel-Zugriff aus einem früheren Penumbra-Durchlauf."
+            "value": "Öffnet Cyanide, um das Gerät neu zu starten. Benötigt Kernel-Zugriff aus einem früheren Cyanide-Durchlauf."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvre Penumbra pour redémarrer l’appareil. Nécessite un accès au noyau obtenu lors d’une exécution précédente de Penumbra."
+            "value": "Ouvre Cyanide pour redémarrer l’appareil. Nécessite un accès au noyau obtenu lors d’une exécution précédente de Cyanide."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "打开 Penumbra 以重新启动设备。需要先前运行 Penumbra 时获得的内核访问权限。"
+            "value": "打开 Cyanide 以重新启动设备。需要先前运行 Cyanide 时获得的内核访问权限。"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abre Penumbra para reiniciar el dispositivo. Requiere acceso al kernel obtenido en una ejecución anterior de Penumbra."
+            "value": "Abre Cyanide para reiniciar el dispositivo. Requiere acceso al kernel obtenido en una ejecución anterior de Cyanide."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apre Penumbra per riavviare il dispositivo. Richiede l’accesso al kernel ottenuto in un’esecuzione precedente di Penumbra."
+            "value": "Apre Cyanide per riavviare il dispositivo. Richiede l’accesso al kernel ottenuto in un’esecuzione precedente di Cyanide."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Penumbraを開いてデバイスを再起動します。以前のPenumbraの実行で取得したカーネルアクセスが必要です。"
+            "value": "Cyanideを開いてデバイスを再起動します。以前のCyanideの実行で取得したカーネルアクセスが必要です。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Penumbra를 열어 기기를 재시동합니다. 이전 Penumbra 실행에서 얻은 커널 접근 권한이 필요합니다."
+            "value": "Cyanide를 열어 기기를 재시동합니다. 이전 Cyanide 실행에서 얻은 커널 접근 권한이 필요합니다."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Otwiera Penumbra, aby uruchomić ponownie urządzenie. Wymaga dostępu do jądra z wcześniejszego uruchomienia Penumbra."
+            "value": "Otwiera Cyanide, aby uruchomić ponownie urządzenie. Wymaga dostępu do jądra z wcześniejszego uruchomienia Cyanide."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abre o Penumbra para reiniciar o dispositivo. Requer acesso ao kernel obtido em uma execução anterior do Penumbra."
+            "value": "Abre o Cyanide para reiniciar o dispositivo. Requer acesso ao kernel obtido em uma execução anterior do Cyanide."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Открывает Penumbra для перезагрузки устройства. Требуется доступ к ядру, полученный при предыдущем запуске Penumbra."
+            "value": "Открывает Cyanide для перезагрузки устройства. Требуется доступ к ядру, полученный при предыдущем запуске Cyanide."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เปิด Penumbra เพื่อเริ่มการทำงานของอุปกรณ์ใหม่ ต้องใช้สิทธิ์เข้าถึงเคอร์เนลจากการเรียกใช้ Penumbra ก่อนหน้า"
+            "value": "เปิด Cyanide เพื่อเริ่มการทำงานของอุปกรณ์ใหม่ ต้องใช้สิทธิ์เข้าถึงเคอร์เนลจากการเรียกใช้ Cyanide ก่อนหน้า"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aygıtı yeniden başlatmak için Penumbra’ı açar. Önceki bir Penumbra çalıştırmasından kalan çekirdek erişimi gerekir."
+            "value": "Aygıtı yeniden başlatmak için Cyanide’ı açar. Önceki bir Cyanide çalıştırmasından kalan çekirdek erişimi gerekir."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mở Penumbra để khởi động lại thiết bị. Cần quyền truy cập kernel từ một lần chạy Penumbra trước."
+            "value": "Mở Cyanide để khởi động lại thiết bị. Cần quyền truy cập kernel từ một lần chạy Cyanide trước."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يفتح Penumbra لإعادة تشغيل الجهاز. يتطلّب وصولًا إلى النواة من تشغيل سابق لـ Penumbra."
+            "value": "يفتح Cyanide لإعادة تشغيل الجهاز. يتطلّب وصولًا إلى النواة من تشغيل سابق لـ Cyanide."
           }
         }
       }
     },
-    "Opens Penumbra to restart SpringBoard. Live tweaks stop first.": {
+    "Opens Cyanide to restart SpringBoard. Live tweaks stop first.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffnet Penumbra, um SpringBoard neu zu starten. Laufende Tweaks werden zuerst beendet."
+            "value": "Öffnet Cyanide, um SpringBoard neu zu starten. Laufende Tweaks werden zuerst beendet."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvre Penumbra pour redémarrer SpringBoard. Les tweaks en cours s’arrêtent d’abord."
+            "value": "Ouvre Cyanide pour redémarrer SpringBoard. Les tweaks en cours s’arrêtent d’abord."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "打开 Penumbra 以重新启动 SpringBoard。运行中的微调会先停止。"
+            "value": "打开 Cyanide 以重新启动 SpringBoard。运行中的微调会先停止。"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abre Penumbra para reiniciar SpringBoard. Los tweaks activos se detienen primero."
+            "value": "Abre Cyanide para reiniciar SpringBoard. Los tweaks activos se detienen primero."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apre Penumbra per riavviare SpringBoard. I tweak attivi vengono prima arrestati."
+            "value": "Apre Cyanide per riavviare SpringBoard. I tweak attivi vengono prima arrestati."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Penumbraを開いてSpringBoardを再起動します。実行中のTweakは先に停止します。"
+            "value": "Cyanideを開いてSpringBoardを再起動します。実行中のTweakは先に停止します。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Penumbra를 열어 SpringBoard를 재시동합니다. 실행 중인 트윅이 먼저 중지됩니다."
+            "value": "Cyanide를 열어 SpringBoard를 재시동합니다. 실행 중인 트윅이 먼저 중지됩니다."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Otwiera Penumbra, aby uruchomić ponownie SpringBoard. Najpierw zatrzymuje aktywne modyfikacje."
+            "value": "Otwiera Cyanide, aby uruchomić ponownie SpringBoard. Najpierw zatrzymuje aktywne modyfikacje."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abre o Penumbra para reiniciar o SpringBoard. Os tweaks ativos são interrompidos primeiro."
+            "value": "Abre o Cyanide para reiniciar o SpringBoard. Os tweaks ativos são interrompidos primeiro."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Открывает Penumbra для перезапуска SpringBoard. Сначала останавливаются активные твики."
+            "value": "Открывает Cyanide для перезапуска SpringBoard. Сначала останавливаются активные твики."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เปิด Penumbra เพื่อเริ่มการทำงานของ SpringBoard ใหม่ ทวีคที่ทำงานอยู่จะหยุดก่อน"
+            "value": "เปิด Cyanide เพื่อเริ่มการทำงานของ SpringBoard ใหม่ ทวีคที่ทำงานอยู่จะหยุดก่อน"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "SpringBoard’u yeniden başlatmak için Penumbra’ı açar. Etkin ince ayarlar önce durdurulur."
+            "value": "SpringBoard’u yeniden başlatmak için Cyanide’ı açar. Etkin ince ayarlar önce durdurulur."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mở Penumbra để khởi động lại SpringBoard. Các tinh chỉnh đang chạy sẽ dừng trước."
+            "value": "Mở Cyanide để khởi động lại SpringBoard. Các tinh chỉnh đang chạy sẽ dừng trước."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يفتح Penumbra لإعادة تشغيل SpringBoard. تتوقف التعديلات النشطة أولًا."
+            "value": "يفتح Cyanide لإعادة تشغيل SpringBoard. تتوقف التعديلات النشطة أولًا."
           }
         }
       }
     },
-    "Opens Penumbra to turn Location Services on or off.": {
+    "Opens Cyanide to turn Location Services on or off.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffnet Penumbra, um die Ortungsdienste ein- oder auszuschalten."
+            "value": "Öffnet Cyanide, um die Ortungsdienste ein- oder auszuschalten."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvre Penumbra pour activer ou désactiver le service de localisation."
+            "value": "Ouvre Cyanide pour activer ou désactiver le service de localisation."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "打开 Penumbra 以开启或关闭定位服务。"
+            "value": "打开 Cyanide 以开启或关闭定位服务。"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abre Penumbra para activar o desactivar la localización."
+            "value": "Abre Cyanide para activar o desactivar la localización."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apre Penumbra per attivare o disattivare la localizzazione."
+            "value": "Apre Cyanide per attivare o disattivare la localizzazione."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Penumbraを開いて位置情報サービスをオンまたはオフにします。"
+            "value": "Cyanideを開いて位置情報サービスをオンまたはオフにします。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Penumbra를 열어 위치 서비스를 켜거나 끕니다."
+            "value": "Cyanide를 열어 위치 서비스를 켜거나 끕니다."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Otwiera Penumbra, aby włączyć lub wyłączyć usługi lokalizacji."
+            "value": "Otwiera Cyanide, aby włączyć lub wyłączyć usługi lokalizacji."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abre o Penumbra para ativar ou desativar os Serviços de Localização."
+            "value": "Abre o Cyanide para ativar ou desativar os Serviços de Localização."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Открывает Penumbra, чтобы включить или выключить службы геолокации."
+            "value": "Открывает Cyanide, чтобы включить или выключить службы геолокации."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เปิด Penumbra เพื่อเปิดหรือปิดบริการหาตำแหน่งที่ตั้ง"
+            "value": "เปิด Cyanide เพื่อเปิดหรือปิดบริการหาตำแหน่งที่ตั้ง"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Konum Servisleri’ni açmak veya kapatmak için Penumbra’ı açar."
+            "value": "Konum Servisleri’ni açmak veya kapatmak için Cyanide’ı açar."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mở Penumbra để bật hoặc tắt Dịch vụ định vị."
+            "value": "Mở Cyanide để bật hoặc tắt Dịch vụ định vị."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يفتح Penumbra لتشغيل خدمات الموقع أو إيقافها."
+            "value": "يفتح Cyanide لتشغيل خدمات الموقع أو إيقافها."
           }
         }
       }
@@ -1411,90 +1411,90 @@
         }
       }
     },
-    "Reboots the device through Penumbra. Needs kernel access from an earlier run.": {
+    "Reboots the device through Cyanide. Needs kernel access from an earlier run.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Startet das Gerät über Penumbra neu. Benötigt Kernel-Zugriff aus einem früheren Durchlauf."
+            "value": "Startet das Gerät über Cyanide neu. Benötigt Kernel-Zugriff aus einem früheren Durchlauf."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Redémarre l’appareil via Penumbra. Nécessite un accès au noyau obtenu lors d’une exécution précédente."
+            "value": "Redémarre l’appareil via Cyanide. Nécessite un accès au noyau obtenu lors d’une exécution précédente."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "通过 Penumbra 重新启动设备。需要先前运行时获得的内核访问权限。"
+            "value": "通过 Cyanide 重新启动设备。需要先前运行时获得的内核访问权限。"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reinicia el dispositivo a través de Penumbra. Requiere acceso al kernel obtenido en una ejecución anterior."
+            "value": "Reinicia el dispositivo a través de Cyanide. Requiere acceso al kernel obtenido en una ejecución anterior."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Riavvia il dispositivo tramite Penumbra. Richiede l’accesso al kernel ottenuto in un’esecuzione precedente."
+            "value": "Riavvia il dispositivo tramite Cyanide. Richiede l’accesso al kernel ottenuto in un’esecuzione precedente."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Penumbraを使ってデバイスを再起動します。以前の実行で取得したカーネルアクセスが必要です。"
+            "value": "Cyanideを使ってデバイスを再起動します。以前の実行で取得したカーネルアクセスが必要です。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Penumbra를 사용해 기기를 재시동합니다. 이전 실행에서 얻은 커널 접근 권한이 필요합니다."
+            "value": "Cyanide를 사용해 기기를 재시동합니다. 이전 실행에서 얻은 커널 접근 권한이 필요합니다."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uruchamia ponownie urządzenie za pomocą Penumbra. Wymaga dostępu do jądra z wcześniejszego uruchomienia."
+            "value": "Uruchamia ponownie urządzenie za pomocą Cyanide. Wymaga dostępu do jądra z wcześniejszego uruchomienia."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reinicia o dispositivo pelo Penumbra. Requer acesso ao kernel obtido em uma execução anterior."
+            "value": "Reinicia o dispositivo pelo Cyanide. Requer acesso ao kernel obtido em uma execução anterior."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Перезагружает устройство через Penumbra. Требуется доступ к ядру, полученный при предыдущем запуске."
+            "value": "Перезагружает устройство через Cyanide. Требуется доступ к ядру, полученный при предыдущем запуске."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เริ่มการทำงานของอุปกรณ์ใหม่ผ่าน Penumbra ต้องใช้สิทธิ์เข้าถึงเคอร์เนลจากการเรียกใช้ก่อนหน้า"
+            "value": "เริ่มการทำงานของอุปกรณ์ใหม่ผ่าน Cyanide ต้องใช้สิทธิ์เข้าถึงเคอร์เนลจากการเรียกใช้ก่อนหน้า"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aygıtı Penumbra üzerinden yeniden başlatır. Önceki bir çalıştırmadan kalan çekirdek erişimi gerekir."
+            "value": "Aygıtı Cyanide üzerinden yeniden başlatır. Önceki bir çalıştırmadan kalan çekirdek erişimi gerekir."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Khởi động lại thiết bị qua Penumbra. Cần quyền truy cập kernel từ một lần chạy trước."
+            "value": "Khởi động lại thiết bị qua Cyanide. Cần quyền truy cập kernel từ một lần chạy trước."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يعيد تشغيل الجهاز عبر Penumbra. يتطلّب وصولًا إلى النواة من تشغيل سابق."
+            "value": "يعيد تشغيل الجهاز عبر Cyanide. يتطلّب وصولًا إلى النواة من تشغيل سابق."
           }
         }
       }
@@ -1516,7 +1516,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "注销重启"
+            "value": "Respring"
           }
         },
         "es": {
@@ -1587,90 +1587,90 @@
         }
       }
     },
-    "Restarts SpringBoard through Penumbra.": {
+    "Restarts SpringBoard through Cyanide.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Startet SpringBoard über Penumbra neu."
+            "value": "Startet SpringBoard über Cyanide neu."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Redémarre SpringBoard via Penumbra."
+            "value": "Redémarre SpringBoard via Cyanide."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "通过 Penumbra 重新启动 SpringBoard。"
+            "value": "通过 Cyanide 重新启动 SpringBoard。"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reinicia SpringBoard a través de Penumbra."
+            "value": "Reinicia SpringBoard a través de Cyanide."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Riavvia SpringBoard tramite Penumbra."
+            "value": "Riavvia SpringBoard tramite Cyanide."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Penumbraを使ってSpringBoardを再起動します。"
+            "value": "Cyanideを使ってSpringBoardを再起動します。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Penumbra를 사용해 SpringBoard를 재시동합니다."
+            "value": "Cyanide를 사용해 SpringBoard를 재시동합니다."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uruchamia ponownie SpringBoard za pomocą Penumbra."
+            "value": "Uruchamia ponownie SpringBoard za pomocą Cyanide."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reinicia o SpringBoard pelo Penumbra."
+            "value": "Reinicia o SpringBoard pelo Cyanide."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Перезапускает SpringBoard через Penumbra."
+            "value": "Перезапускает SpringBoard через Cyanide."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เริ่มการทำงานของ SpringBoard ใหม่ผ่าน Penumbra"
+            "value": "เริ่มการทำงานของ SpringBoard ใหม่ผ่าน Cyanide"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "SpringBoard’u Penumbra üzerinden yeniden başlatır."
+            "value": "SpringBoard’u Cyanide üzerinden yeniden başlatır."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Khởi động lại SpringBoard qua Penumbra."
+            "value": "Khởi động lại SpringBoard qua Cyanide."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يعيد تشغيل SpringBoard عبر Penumbra."
+            "value": "يعيد تشغيل SpringBoard عبر Cyanide."
           }
         }
       }
@@ -1939,150 +1939,90 @@
         }
       }
     },
-    "Turns Location Services on or off through Penumbra.": {
+    "Turns Location Services on or off through Cyanide.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schaltet die Ortungsdienste über Penumbra ein oder aus."
+            "value": "Schaltet die Ortungsdienste über Cyanide ein oder aus."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Active ou désactive le service de localisation via Penumbra."
+            "value": "Active ou désactive le service de localisation via Cyanide."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "通过 Penumbra 开启或关闭定位服务。"
+            "value": "通过 Cyanide 开启或关闭定位服务。"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Activa o desactiva la localización a través de Penumbra."
+            "value": "Activa o desactiva la localización a través de Cyanide."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Attiva o disattiva la localizzazione tramite Penumbra."
+            "value": "Attiva o disattiva la localizzazione tramite Cyanide."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Penumbraを使って位置情報サービスをオンまたはオフにします。"
+            "value": "Cyanideを使って位置情報サービスをオンまたはオフにします。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Penumbra를 사용해 위치 서비스를 켜거나 끕니다."
+            "value": "Cyanide를 사용해 위치 서비스를 켜거나 끕니다."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Włącza lub wyłącza usługi lokalizacji za pomocą Penumbra."
+            "value": "Włącza lub wyłącza usługi lokalizacji za pomocą Cyanide."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ativa ou desativa os Serviços de Localização pelo Penumbra."
+            "value": "Ativa ou desativa os Serviços de Localização pelo Cyanide."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Включает или выключает службы геолокации через Penumbra."
+            "value": "Включает или выключает службы геолокации через Cyanide."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เปิดหรือปิดบริการหาตำแหน่งที่ตั้งผ่าน Penumbra"
+            "value": "เปิดหรือปิดบริการหาตำแหน่งที่ตั้งผ่าน Cyanide"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Konum Servisleri’ni Penumbra üzerinden açar veya kapatır."
+            "value": "Konum Servisleri’ni Cyanide üzerinden açar veya kapatır."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bật hoặc tắt Dịch vụ định vị qua Penumbra."
+            "value": "Bật hoặc tắt Dịch vụ định vị qua Cyanide."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يشغّل خدمات الموقع أو يوقفها عبر Penumbra."
-          }
-        }
-      }
-    },
-    "Location Services Action": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "定位服务操作"
-          }
-        }
-      }
-    },
-    "Toggle": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "切换"
-          }
-        }
-      }
-    },
-    "Turn On": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "打开"
-          }
-        }
-      }
-    },
-    "Turn Off": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "关闭"
-          }
-        }
-      }
-    },
-    "Action": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "操作"
-          }
-        }
-      }
-    },
-    "Opens Penumbra to turn Location Services on, off, or toggle it.": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "打开 Penumbra 以打开、关闭或切换定位服务。"
+            "value": "يشغّل خدمات الموقع أو يوقفها عبر Cyanide."
           }
         }
       }

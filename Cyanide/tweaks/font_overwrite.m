@@ -188,7 +188,7 @@ static bool fontow_write_file_cache(NSString *path, NSData *data, NSString **why
     struct VMEntryInfo e;
     bool ok = vmMap && fontow_entry_for(vmMap, (uint64_t)(uintptr_t)map, &e) && e.object &&
               e.end - e.start >= ((size + page - 1) & ~(page - 1));
-    if (!ok) *why = @"The font file's object wasn't found in Penumbra's memory map.";
+    if (!ok) *why = @"The font file's object wasn't found in Cyanide's memory map.";
     else printf("[FONTOW] %s: %zu bytes, entry 0x%llx-0x%llx object=0x%llx offset=0x%llx\n",
                 cpath, size, e.start, e.end, e.object, e.offset);
     const uint8_t *src = data.bytes;
@@ -299,7 +299,7 @@ bool fontow_apply(FontOWTarget target, NSString *fontPath, NSString **result)
         printf("[FONTOW] %s is now '%s'\n", path.UTF8String, (family ?: @"?").UTF8String);
         if (!fontow_is_apple_font(current, family)) {
             *result = [NSString stringWithFormat:@"%@ is '%@'%@ right now, not Apple's font, so it isn't backed up as the original. Restart the device, then try again.",
-                       path.lastPathComponent, family ?: @"unknown", fontpatch_is_adapted(current) ? @" from Penumbra" : @""];
+                       path.lastPathComponent, family ?: @"unknown", fontpatch_is_adapted(current) ? @" from Cyanide" : @""];
             log_user("[FONTOW] %s\n", (*result).UTF8String);
             return false;
         }

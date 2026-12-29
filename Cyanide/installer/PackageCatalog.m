@@ -5,6 +5,7 @@
 
 #import "PackageCatalog.h"
 #import "../SettingsViewController.h"
+#import "../ios27_availability.h"
 #import "../tweaks/RepoTweaks.h"
 #import "../tweaks/experimental_tweaks.h"
 
@@ -43,6 +44,12 @@ static BOOL catalog_repo_script_requires_native_bridge(NSString *rawScript)
     return [rawScript containsString:@"nativeCallBuff"] ||
            [rawScript containsString:@"runOnMainEvaluate"] ||
            [rawScript containsString:@"Native.callSymbol"];
+}
+
+// Why a package can't run on this iOS, or nil.
+static NSString *catalog_ios27_reason(Package *pkg)
+{
+    return ios27_unavailable_key(pkg.enabledKey) ?: ios27_unavailable_section(pkg.settingsSection);
 }
 
 + (NSArray<Package *> *)repoPackages
@@ -86,14 +93,15 @@ static BOOL catalog_repo_script_requires_native_bridge(NSString *rawScript)
             NSString *tweakAuthor = catalog_string_or_empty(tweak[@"author"]);
             if (tweakAuthor.length > 0) pkg.author = tweakAuthor;
             NSString *rawScript = [d stringForKey:repotweaks_script_defaults_key(url, tweakID)];
-            NSString *unsupportedReason = repotweaks_unsupported_reason(tweak);
+            NSString *unsupportedReason = repotweaks_unsupported_reason(tweak) ?:
+                ios27_unavailable_key(pkg.repoNativeEnabledKey ?: kSettingsQuickLoaderEnabled);
             if (unsupportedReason.length > 0) {
                 pkg.installDisabledReason = unsupportedReason;
                 pkg.unstableWarning = unsupportedReason;
             } else if (rawScript.length == 0) {
                 pkg.installDisabledReason = @"Refresh this source from the Sources tab before installing.";
             } else if (pkg.repoTweakUsesQuickLoader && catalog_repo_script_requires_native_bridge(rawScript)) {
-                pkg.installDisabledReason = @"This repo tweak needs a dedicated Penumbra native backend before it can install.";
+                pkg.installDisabledReason = @"This repo tweak needs a dedicated Cyanide native backend before it can install.";
             }
             [packages addObject:pkg];
         }
@@ -116,7 +124,6 @@ static const NSInteger kSecNiceBarLite      = SectionNiceBarLite;
 static const NSInteger kSecPowercuff        = SectionPowercuff;
 static const NSInteger kSecDragCoefficient  = SectionDragCoefficient;
 static const NSInteger kSecLayoutExtras     = SectionLayoutExtras;
-static const NSInteger kSecNanoRegistry     = SectionNanoRegistry;
 static const NSInteger kSecSnowBoardLite    = SectionSnowBoardLite;
 static const NSInteger kSecLiveWP           = SectionLiveWP;
 static const NSInteger kSecLocationSim      = SectionLocationSim;
@@ -125,12 +132,8 @@ static const NSInteger kSecFloatingDock     = SectionFloatingDock;
 static const NSInteger kSecFastLockXLite    = SectionFastLockXLite;
 static const NSInteger kSecQuickLoader      = SectionQuickLoader;
 static const NSInteger kSecRepoTweaks       = SectionRepoTweaks;
-static const NSInteger kSecLockScreenDuration = SectionLockScreenDuration;
-static const NSInteger kSecPasscodeTheme    = SectionPasscodeTheme;
-static const NSInteger kSecOTA              = SectionOTA;
 static const NSInteger kSecCarPlay          = SectionCarPlay;
 static const NSInteger kSecSwitcherAutoClose = SectionSwitcherAutoClose;
-static const NSInteger kSecAutomationBanners = SectionAutomationBanners;
 
 + (NSArray<Package *> *)allPackages
 {
@@ -240,7 +243,7 @@ static const NSInteger kSecAutomationBanners = SectionAutomationBanners;
         Package *axon = [[Package alloc] initWithIdentifier:@"com.darksword.axonlite"
                                            name:@"Axon Lite"
                                shortDescription:@"Group Notification Center requests by app"
-                                longDescription:@"Groups visible Notification Center requests by app in a SpringBoard overlay and filters duplicates while Penumbra keeps the RemoteCall session alive.\n\nNo extra configuration."
+                                longDescription:@"Groups visible Notification Center requests by app in a SpringBoard overlay and filters duplicates while Cyanide keeps the RemoteCall session alive.\n\nNo extra configuration."
                                         version:version
                                          author:@"zeroxjf"
                                        category:@"SpringBoard"
@@ -248,7 +251,7 @@ static const NSInteger kSecAutomationBanners = SectionAutomationBanners;
                                            kind:PackageInstallKindToggle
                                      enabledKey:kSettingsAxonLiteEnabled
                                           isNew:NO];
-        axon.unstableWarning = @"⚠️ Experimental: work-in-progress. Expect SpringBoard crashes, dropped notifications, layout glitches, and breakage between Penumbra builds. Don't rely on it for anything important.";
+        axon.unstableWarning = @"⚠️ Experimental: work-in-progress. Expect SpringBoard crashes, dropped notifications, layout glitches, and breakage between Cyanide builds. Don't rely on it for anything important.";
 
 #if CYANIDE_EXPERIMENTAL_TWEAKS_AVAILABLE
 
@@ -265,7 +268,7 @@ static const NSInteger kSecAutomationBanners = SectionAutomationBanners;
             @"• Tap two apps to launch them side-by-side.\n"
             @"• Drag the top bar to move; drag any corner to resize.\n"
             @"• X in the top-left of a window closes it.\n"
-            @"• Gear in the picker tray jumps back to Penumbra settings.\n\n"
+            @"• Gear in the picker tray jumps back to Cyanide settings.\n\n"
             @"First Run is slow. The picker has to enumerate every installed app over RemoteCall and build a tile per app — expect 1-2 minutes on a fresh install. Re-Runs reuse the cache and are fast.\n\n"
             @"Rough edges:\n"
             @"• Touch routing into hosted apps isn't wired — windows are for viewing/switching, not scrolling or typing.\n"
@@ -299,7 +302,7 @@ static const NSInteger kSecAutomationBanners = SectionAutomationBanners;
         Package *snowboardLite = [[Package alloc] initWithIdentifier:@"com.darksword.snowboardlite"
                                            name:@"SnowBoard Lite"
                                shortDescription:@"Local SnowBoard-style icon themes"
-                                longDescription:@"Imports SnowBoard/IconBundles themes into a local library and applies the selected theme through Penumbra's icon replacement pipeline. Supports the bundled iOS 6 theme and local folder imports.\n\nSnowBoard Lite is the main icon-theme entry point in Penumbra.\n\nPorted from d1y/cyanide-ios."
+                                longDescription:@"Imports SnowBoard/IconBundles themes into a local library and applies the selected theme through Cyanide's icon replacement pipeline. Supports the bundled iOS 6 theme and local folder imports.\n\nSnowBoard Lite is the main icon-theme entry point in Cyanide.\n\nPorted from d1y/cyanide-ios."
                                         version:version
                                          author:@"d1y"
                                        category:@"Theming"
@@ -313,7 +316,7 @@ static const NSInteger kSecAutomationBanners = SectionAutomationBanners;
         Package *liveWP = [[Package alloc] initWithIdentifier:@"com.darksword.livewp"
                                            name:@"LiveWP"
                                shortDescription:@"Video wallpaper for Home and Lock Screen"
-                                longDescription:@"Plays a selected MP4/MOV/M4V video behind SpringBoard's home and lock screen windows while Penumbra keeps the RemoteCall session alive.\n\nPorted from d1y/cyanide-ios."
+                                longDescription:@"Plays a selected MP4/MOV/M4V video behind SpringBoard's home and lock screen windows while Cyanide keeps the RemoteCall session alive.\n\nPorted from d1y/cyanide-ios."
                                         version:version
                                          author:@"d1y"
                                        category:@"Theming"
@@ -341,24 +344,6 @@ static const NSInteger kSecAutomationBanners = SectionAutomationBanners;
                 @"iOS 26: layout may reset after rotation or page swipe. Re-run to reapply.",
             ];
         }
-
-        // Lock Screen Duration is a manual tool (DirectTool): it appears in the
-        // tweak list with author/version, but instead of a queued install it
-        // opens its own Settings section whose Apply / Remove / Read buttons
-        // write the SBMinimumLockscreenIdleTime floor and offer a respring. Like
-        // OTA Updates it is not part of the Run queue.
-        Package *lockScreenDuration = [[Package alloc] initWithIdentifier:@"com.darksword.lockscreen-duration"
-                                           name:@"Lock Screen Duration"
-                               shortDescription:@"Keep the lock screen awake longer"
-                                longDescription:@"Extends the lock screen's own dim-then-sleep timer — the short countdown that turns the screen off while you read notifications, separate from Settings > Auto-Lock.\n\nThis is a manual tool, not a queued package. Open Controls, set the number of seconds, then tap Apply Lock Screen Duration. It writes the SpringBoard preference SBMinimumLockscreenIdleTime (a global floor applied to every lock-screen idle state, including after Face ID) and offers a respring to apply it. The value persists across respring and reboot. Use Remove to restore stock timing, or Read Current Value to see what is configured.\n\nMechanism: -[SBIdleTimerDescriptorFactory sanitizeDescriptorForLockscreenDefaults:] floors every lock-screen interval with max(interval, minimumLockscreenIdleTime). Face ID gaze (Attention Aware) can keep the screen on even longer.\n\nRun the chain at least once first so kernel access is active. Takes effect on the next respring."
-                                        version:@"1.0"
-                                         author:@"kolbicz"
-                                       category:@"SpringBoard"
-                                     symbolName:@"lock.rectangle.on.rectangle"
-                                           kind:PackageInstallKindDirectTool
-                                     enabledKey:nil
-                                          isNew:YES];
-        lockScreenDuration.settingsSection = kSecLockScreenDuration;
 
         Package *appSwitcherGrid = [[Package alloc] initWithIdentifier:@"com.darksword.appswitchergrid"
                                            name:@"App Switcher Grid"
@@ -403,7 +388,7 @@ static const NSInteger kSecAutomationBanners = SectionAutomationBanners;
         Package *autoClose = [[Package alloc] initWithIdentifier:@"com.darksword.switcher-autoclose"
                                            name:@"Auto-Close Switcher Cards"
                                shortDescription:@"Remove an app's switcher card when it quits"
-                                longDescription:@"When one of the apps you choose quits, SpringBoard removes its App Switcher card, as if you had swiped it away. It works for any app: the card goes as soon as the app's process ends, whether it quits on its own, crashes or is closed by iOS. Apps that are only in the background keep their card.\n\nUseful for apps that open another app and quit, for example a push receiver that opens a chat, which otherwise leave an empty card behind after every use.\n\nChoose the apps in the tweak's settings. Applied in memory: a respring undoes it until the next Penumbra run."
+                                longDescription:@"When one of the apps you choose quits, SpringBoard removes its App Switcher card, as if you had swiped it away. It works for any app: the card goes as soon as the app's process ends, whether it quits on its own, crashes or is closed by iOS. Apps that are only in the background keep their card.\n\nUseful for apps that open another app and quit, for example a push receiver that opens a chat, which otherwise leave an empty card behind after every use.\n\nChoose the apps in the tweak's settings. Applied in memory: a respring undoes it until the next Cyanide run."
                                         version:version
                                          author:@"kolbicz"
                                        category:@"SpringBoard"
@@ -413,25 +398,10 @@ static const NSInteger kSecAutomationBanners = SectionAutomationBanners;
                                           isNew:YES];
         autoClose.settingsSection = kSecSwitcherAutoClose;
 
-        // A manual tool like OTA Updates: iOS saves the setting, so a
-        // queued package re-applying it every run would add nothing.
-        Package *hideAutoBanners = [[Package alloc] initWithIdentifier:@"com.darksword.hide-automation-banners"
-                                           name:@"Automation Banners"
-                               shortDescription:@"Hide \"Running your automation\""
-                                longDescription:@"Bluetooth, Wi-Fi, Location, Email and Message automations always show a \"Running your automation\" banner, and iOS doesn't list Shortcuts in Settings › Notifications, so it can't be turned off there. This turns Shortcuts' notifications off, as that switch would. The automations still run.\n\nThis is a manual tool, not a queued package. Open Controls, then tap Hide Automation Banners; the change is made immediately, with no Run or Apply step. iOS saves it like any notification setting, so it stays after a respring and a reboot. Show Automation Banners turns the notifications back on, and Read Current Status reports which is set.\n\nIt also hides Shortcuts' other notifications (\"Notify When Run\", errors). Run the chain at least once first so kernel access is active."
-                                        version:version
-                                         author:@"kolbicz"
-                                       category:@"System"
-                                     symbolName:@"bell.slash.fill"
-                                           kind:PackageInstallKindDirectTool
-                                     enabledKey:nil
-                                          isNew:YES];
-        hideAutoBanners.settingsSection = kSecAutomationBanners;
-
         Package *quickLoader = [[Package alloc] initWithIdentifier:@"com.darksword.quickloader"
                                            name:@"QuickLoader"
                                shortDescription:@"Executes custom .js code"
-                                longDescription:@"Select a local JavaScript file from Files, configure any declared parameters, and run it through Penumbra's SpringBoard RemoteCall bridge.\n\nOnly run scripts you trust. JavaScript tweaks can send private SpringBoard messages and destabilize the device if the script is buggy."
+                                longDescription:@"Select a local JavaScript file from Files, configure any declared parameters, and run it through Cyanide's SpringBoard RemoteCall bridge.\n\nOnly run scripts you trust. JavaScript tweaks can send private SpringBoard messages and destabilize the device if the script is buggy."
                                         version:@"1.0"
                                          author:@"Iggy05"
                                        category:@"SpringBoard"
@@ -440,13 +410,13 @@ static const NSInteger kSecAutomationBanners = SectionAutomationBanners;
                                      enabledKey:kSettingsQuickLoaderEnabled
                                           isNew:NO];
         quickLoader.settingsSection = kSecQuickLoader;
-        quickLoader.unstableWarning = @"Runs user-selected JavaScript with access to Penumbra's RemoteCall helpers. Only use scripts you trust; bad scripts can crash SpringBoard.";
+        quickLoader.unstableWarning = @"Runs user-selected JavaScript with access to Cyanide's RemoteCall helpers. Only use scripts you trust; bad scripts can crash SpringBoard.";
 
 #if CYANIDE_EXPERIMENTAL_TWEAKS_AVAILABLE
         Package *fastLockXLite = [[Package alloc] initWithIdentifier:@"com.darksword.fastlockx-lite"
                                            name:@"FastLockX Lite"
                                shortDescription:@"Face ID retry + unlock controls"
-                                longDescription:@"RemoteCall-only port of the usable FastLockX primitives recovered from the iOS 15 tweak by Artem Kasper.\n\nCredits: original FastLockX by Artem Kasper; Penumbra FastLockX Lite port by zeroxjf.\n\nIt can pulse SpringBoard's biometric retry path, ask the iOS 26 biometric coordinator to start a Mesa/Face ID unlock, and send the original Lock Screen unlock request as a fallback. Installing it through Apply Tweaks keeps those retry/unlock requests armed with SpringBoard timers so pickup-to-unlock can work after Penumbra closes. The pulse loop pauses again after unlock.\n\nUse Disable, Clean Up, or a respring to stop the timers."
+                                longDescription:@"RemoteCall-only port of the usable FastLockX primitives recovered from the iOS 15 tweak by Artem Kasper.\n\nCredits: original FastLockX by Artem Kasper; Cyanide FastLockX Lite port by zeroxjf.\n\nIt can pulse SpringBoard's biometric retry path, ask the iOS 26 biometric coordinator to start a Mesa/Face ID unlock, and send the original Lock Screen unlock request as a fallback. Installing it through Apply Tweaks keeps those retry/unlock requests armed with SpringBoard timers so pickup-to-unlock can work after Cyanide closes. The pulse loop pauses again after unlock.\n\nUse Disable, Clean Up, or a respring to stop the timers."
                                         version:version
                                          author:@"Artem Kasper / zeroxjf"
                                        category:@"Beta"
@@ -457,81 +427,6 @@ static const NSInteger kSecAutomationBanners = SectionAutomationBanners;
         fastLockXLite.settingsSection = kSecFastLockXLite;
         fastLockXLite.unstableWarning = @"Beta / unstable: sends private SpringBoard lock-screen and biometric-resource messages. Always On runs SpringBoard timers while the device is locked, so disable it or respring if Face ID feels noisy or unstable.";
 #endif
-
-        Package *nanoRegistry = [[Package alloc] initWithIdentifier:@"com.darksword.nanoregistry"
-                                           name:@"Watch Pairing Override"
-                               shortDescription:@"Pair a newer watch or revive an older one"
-                                longDescription:@"Changes the watchOS pairing range saved on this iPhone.\n\nMost people should use watchOS Range 99/23/10/6 in Settings, then apply the override. These are pairing protocol generations, not Apple Watch model numbers. 99 raises the watchOS pairing ceiling. 23 keeps the generation-23 setup protocol accepted. 10 and 6 leave the legacy chip and multi-watch floors at their normal values.\n\nApple Watch Ultra 3 cannot pair on iOS versions below 26 at this time.\n\nSystem-file warning: this modifies the local NanoRegistry compatibility-index MobileAsset and saves a .cyanide.bak backup beside the original file. Pairing-asset edits can fail, partially apply, require a respring or reboot to settle, or leave pairing state inconsistent. You apply or remove this override at your own risk.\n\nRespring or reboot after installing or removing the override before trying to pair."
-                                        version:version
-                                         author:@"zeroxjf"
-                                       category:@"System"
-                                     symbolName:@"applewatch.radiowaves.left.and.right"
-                                           kind:PackageInstallKindNanoRegistry
-                                     enabledKey:nil
-                                          isNew:NO];
-        nanoRegistry.settingsSection = kSecNanoRegistry;
-        nanoRegistry.unstableWarning = @"Warning: modifies a local NanoRegistry MobileAsset. Penumbra saves a .cyanide.bak backup beside the original, but system-file edits can fail or require a respring/reboot. Apply or remove this override at your own risk.";
-
-        Package *callRecordingSound = [[Package alloc] initWithIdentifier:@"com.darksword.callrecording-sound"
-                                           name:@"Call Recording Sound"
-                               shortDescription:@"Silence disclosure start/stop sounds"
-                                longDescription:@"Replaces the CallServices StartDisclosureWithTone and StopDisclosure audio files with Penumbra's bundled silent payloads.\n\nCredits: YangJiiii (@duongduong0908) for the EnsWilde and Disable Call Recording BookRestore reference tools. @Little_34306 is credited by the original projects for the Disable Call Recording concept. Penumbra port, KRW-backed implementation, and generated replacement silent audio assets by zeroxjf.\n\nSystem-file warning: this modifies files under /var/mobile/Library/CallServices/Greetings/default. Penumbra backs up the first originals into its app container, but system file replacement can fail, partially apply, or require a respring/reboot to settle.\n\nLegal note: call-recording disclosure sounds may exist to satisfy consent, notification, or privacy-law requirements in some places. You are responsible for understanding and following the laws that apply to you.\n\nThis port does not use the old Books/BookRestore/sparserestore path. Penumbra runs KRW, unlocks local /private/var write access, then writes directly to the CallServices files.\n\nUse Restore Original Sounds to write Penumbra's backups back when present. You apply or restore this tweak at your own risk."
-                                        version:version
-                                         author:@"YangJiiii (@duongduong0908) / zeroxjf"
-                                       category:@"System"
-                                     symbolName:@"speaker.slash.fill"
-                                           kind:PackageInstallKindCallRecordingSound
-                                     enabledKey:nil
-                                          isNew:NO];
-        callRecordingSound.experimental = NO;
-        callRecordingSound.unstableWarning = @"Beta: persistent CallServices system-file replacement. Disclosure sounds may be legally required where you live; you are responsible for your use and apply this at your own risk. Use Restore Original Sounds before removing Penumbra if you want Penumbra's backups written back.";
-
-        Package *passcodeTheme = [[Package alloc] initWithIdentifier:@"com.darksword.passcode-theme"
-                                           name:@"Passcode Style"
-                               shortDescription:@"Custom Lock Screen passcode artwork"
-                                longDescription:@"Replaces the Lock Screen keypad artwork under /var/mobile/Library/Caches/TelephonyUI-* with a style you import or build in the Passcode Style panel. A style may cover only some digits; the rest stay stock.\n\nOpen Controls to apply it or restore the saved originals. Lock and unlock (or respring) to see the change.\n\nSystem-file warning: the originals Penumbra saves live in Penumbra's own app container, so reinstalling Penumbra deletes them — export them from the Passcode Style panel first if you plan to reinstall.\n\nCredits: ported from the Passcode implementation created for Lara by ruter and neonmodder123, inherited and extended by leonardob8777-bit in Eagle (https://github.com/leonardob8777-bit/Eagle, AGPL-3.0). Penumbra port by FleetingDreamso."
-                                        version:version
-                                         author:@"ruter / neonmodder123 / leonardob8777-bit / FleetingDreamso"
-                                       category:@"Theming"
-                                     symbolName:@"circle.grid.3x3.fill"
-                                           kind:PackageInstallKindDirectTool
-                                     enabledKey:nil
-                                          isNew:YES];
-        passcodeTheme.settingsSection = kSecPasscodeTheme;
-        passcodeTheme.unstableWarning = @"Warning: rewrites the system keypad artwork the Lock Screen uses. Penumbra verifies every write, but edits can still fail or partially apply. Restore Original Digits puts the saved originals back.";
-
-        Package *hideHomeBar = [[Package alloc] initWithIdentifier:@"com.darksword.hide-home-bar"
-                                           name:@"Hide Home Bar"
-                               shortDescription:@"Hide the bottom home indicator"
-                                longDescription:@"Zeros the first page of /System/Library/PrivateFrameworks/MaterialKit.framework/Assets.car using Penumbra's stable file-page zero path, which hides the bottom home indicator after SpringBoard reloads assets.\n\nRun Hide Home Bar by itself, then respring so SpringBoard refreshes the asset cache. To bring the home indicator back, choose Restore Home Bar and respring again. Other live SpringBoard tweaks, such as App Switcher Grid, should be applied in a separate run after the respring.\n\nCredits: C4ndyF1sh/ZeroCalories for the Home Bar target and jailbreakdotparty/dirtyZero for the original page-zeroing idea. Penumbra port by zeroxjf."
-                                        version:version
-                                         author:@"C4ndyF1sh / jailbreakdotparty / zeroxjf"
-                                       category:@"Home Screen"
-                                     symbolName:@"line.3.horizontal"
-                                           kind:PackageInstallKindHideHomeBar
-                                     enabledKey:nil
-                                          isNew:NO];
-        hideHomeBar.unstableWarning = @"Beta: system asset page zeroing. Run by itself, then respring after hiding. To restore the home indicator, choose Restore Home Bar and respring.";
-
-        // Manual tool (DirectTool), same shape as Lock Screen Duration: the
-        // detail view offers Open Controls, which opens the OTA Updates
-        // section in Settings where Disable / Enable / Read Current Status
-        // act immediately. It was a queued Disable/Enable menu before, which
-        // routed a one-tap system-file edit through the install queue for no
-        // benefit and split the read button off into Settings on its own.
-        Package *otaBlock = [[Package alloc] initWithIdentifier:@"com.darksword.ota-block"
-                                           name:@"OTA Updates"
-                               shortDescription:@"Enable or disable over-the-air system updates"
-                                longDescription:@"Disables or enables the launchd jobs responsible for over-the-air system updates by editing disabled.plist. State persists across reboots.\n\nSystem-file warning: this edits /private/var/db/com.apple.xpc.launchd/disabled.plist. Incorrect or partial writes can affect launchd job state across boot. You disable or re-enable OTA updates at your own risk.\n\nThis is a manual tool, not a queued package. Open Controls, then tap Disable OTA Updates to block them or Enable OTA Updates to restore them; the change is written immediately, with no Run or Apply step. Read Current Status reports whether the update daemons are currently blocked.\n\nRun the chain at least once first so kernel access is active — Read Current Status will not start it on its own.\n\nVersion 1.2 moves the controls into Settings; 1.1 added Read Current Status."
-                                        version:@"1.2"
-                                         author:@"kolbicz"
-                                       category:@"System"
-                                     symbolName:@"icloud.slash.fill"
-                                          kind:PackageInstallKindDirectTool
-                                    enabledKey:nil
-                                         isNew:NO];
-        otaBlock.settingsSection = kSecOTA;
-        otaBlock.unstableWarning = @"Warning: persistent system-file edit. This package modifies launchd disabled.plist to change OTA job state across reboot. Disable or re-enable OTA updates at your own risk.";
 
         Package *disableAppLibrary = [[Package alloc] initWithIdentifier:@"com.darksword.disable-app-library"
                                            name:@"Disable App Library"
@@ -545,6 +440,10 @@ static const NSInteger kSecAutomationBanners = SectionAutomationBanners;
                                      enabledKey:kSettingsDSDisableAppLibrary
                                           isNew:NO];
 
+        // One-shot tweaks are not packages: they write a file or setting once and
+        // have nothing to keep applied, so they live only in Settings › Tweaks
+        // (Lock Screen Duration, Automation Banners, Passcode Style, OTA Updates,
+        // Watch Pairing, Call Recording Sound, Hide Home Bar).
         list = @[
             statBar,
             nsBar,
@@ -569,7 +468,7 @@ static const NSInteger kSecAutomationBanners = SectionAutomationBanners;
 
             [[Package alloc] initWithIdentifier:@"com.lara.springboard-tools"
                                            name:@"SpringBoard Tools"
-                               shortDescription:@"Your dock, folder and Control Center look"
+                               shortDescription:iosMajor >= 27 ? @"Not adapted to iOS 27 yet" : @"Your dock, folder and Control Center look"
                                 longDescription:@"Applies the look set in Settings → Lara → SpringBoard Tools (dock, folders, Control Center, notifications, app switcher) together with the other tweaks, so it comes back with Apply Tweaks after a respring."
                                         version:version
                                          author:@"kolbicz"
@@ -631,7 +530,7 @@ static const NSInteger kSecAutomationBanners = SectionAutomationBanners;
                 Package *drag = [[Package alloc] initWithIdentifier:@"com.darksword.drag-coefficient"
                                                                name:@"Drag Coefficient"
                                                    shortDescription:@"Custom SpringBoard animation speed multiplier"
-                                                    longDescription:@"Overrides _UIAnimationDragCoefficient in SpringBoard to make all UIKit spring animations faster or slower.\n\nSet the coefficient in the Drag Coefficient settings panel. 50% = 0.50× (2× faster), 25% = 0.25× (4× faster), 100% = stock.\n\nImported from kolbicz/DarkSword-Tweaks."
+                                                    longDescription:@"Overrides _UIAnimationDragCoefficient in SpringBoard to make all UIKit spring animations faster or slower.\n\nSet the coefficient in the Drag Coefficient settings panel. 50% = 0.50× (2× faster), 25% = 0.25× (4× faster), 100% = stock.\n\nOriginally from kolbicz/DarkSword-Tweaks."
                                                             version:@"1.1"
                                                              author:@"kolbicz"
                                                            category:@"SpringBoard"
@@ -643,17 +542,11 @@ static const NSInteger kSecAutomationBanners = SectionAutomationBanners;
                 drag;
             }),
 
-            otaBlock,
-            lockScreenDuration,
 
             // Higher-risk/manual packages last so their warnings sit below core tweaks.
 #if CYANIDE_EXPERIMENTAL_TWEAKS_AVAILABLE
 #endif
             axon,
-            nanoRegistry,
-            callRecordingSound,
-            passcodeTheme,
-            hideHomeBar,
 #if CYANIDE_EXPERIMENTAL_TWEAKS_AVAILABLE
             stageStrip,
             fastLockXLite,
@@ -665,10 +558,15 @@ static const NSInteger kSecAutomationBanners = SectionAutomationBanners;
             floatingDock,
             lockedPreviews,
             autoClose,
-            hideAutoBanners,
             carPlayWithoutSiri,
             quickLoader,
         ];
+        for (Package *pkg in list) {
+            NSString *reason = catalog_ios27_reason(pkg);
+            if (!reason) continue;
+            pkg.installDisabledReason = reason;
+            pkg.unstableWarning = reason;   // the banner on the package page
+        }
     });
     NSArray<Package *> *repoPackages = [self repoPackages];
     if (repoPackages.count == 0) return list;

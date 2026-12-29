@@ -41,11 +41,22 @@ static uint64_t drag_strip_fp(void *p)
 
 static bool drag_find(drag_t *o)
 {
-    void *fp = dlsym(RTLD_DEFAULT, "_SetUIAnimationDragCoefficient");
+    // iOS 27 UIKitCore exposes __SetUIAnimationDragCoefficient /
+    // __UISetUIAnimationDragCoefficient and no longer exports the old
+    // _SetUIAnimationDragCoefficient name. Try the 27 names first, then
+    // keep the older spelling for other supported builds.
+    static const char *kSetters[] = {
+        "__SetUIAnimationDragCoefficient",
+        "__UISetUIAnimationDragCoefficient",
+        "_SetUIAnimationDragCoefficient",
+        NULL
+    };
+    void *fp = NULL;
+    for (int i = 0; kSetters[i] && !fp; i++) fp = dlsym(RTLD_DEFAULT, kSetters[i]);
     if (!fp) {
         void *h = dlopen("/System/Library/PrivateFrameworks/UIKitCore.framework/UIKitCore", RTLD_LAZY);
-        if (h) fp = dlsym(h, "_SetUIAnimationDragCoefficient");
-        if (!fp) { printf("[DRAG] _SetUIAnimationDragCoefficient not found\n"); return false; }
+        for (int i = 0; kSetters[i] && !fp; i++) if (h) fp = dlsym(h, kSetters[i]);
+        if (!fp) { printf("[DRAG] UIAnimationDragCoefficient setter not found\n"); return false; }
     }
 
     uint64_t pc = drag_strip_fp(fp);

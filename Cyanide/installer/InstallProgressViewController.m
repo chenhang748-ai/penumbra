@@ -20,6 +20,7 @@
 @property (nonatomic, strong) UIButton *retryButton;
 @property (nonatomic, strong) NSLayoutConstraint *retryButtonWidth;
 @property (nonatomic, assign) BOOL completed;
+@property (nonatomic, assign) BOOL needsRestart;
 @property (nonatomic, assign) BOOL didPromptForHideHomeBarRespring;
 @end
 
@@ -194,8 +195,13 @@
     BOOL canRetry = !success &&
         [message isEqualToString:kSettingsRunKRWFailedMessage] &&
         !remote_call_init_wedged();
-    self.retryButton.hidden = !canRetry;
-    self.retryButtonWidth.constant = canRetry ? 90.0 : 0.0;
+    // Running again can't work until the device was restarted.
+    self.needsRestart = !success && [message isEqualToString:kSettingsRunNeedsRestartMessage];
+    [self.retryButton setTitle:self.needsRestart ? @"Restart…" : @"Run Again"
+                      forState:UIControlStateNormal];
+    BOOL showButton = canRetry || self.needsRestart;
+    self.retryButton.hidden = !showButton;
+    self.retryButtonWidth.constant = showButton ? 90.0 : 0.0;
     if (success &&
         self.promptsForHideHomeBarRespring &&
         settings_hide_home_bar_respring_pending()) {
@@ -203,8 +209,35 @@
     }
 }
 
+// Cyanide's own reboot asks through a SpringBoard session, which is what can't
+// be opened here. A shortcut with Apple's restart action works without one.
+- (void)showRestartOptions
+{
+    UIAlertController *alert = [UIAlertController
+        alertControllerWithTitle:@"Restart Needed"
+                         message:@"An earlier run didn't finish cleanly, so Cyanide can't run again until the device restarts.\n\n"
+                                 @"By hand: Settings → General → Shut Down, then turn the device on again.\n\n"
+                                 @"With one tap: make a shortcut named “Restart Device” with the Shut Down action set to Restart. "
+                                 @"Run Shortcut then starts it from here."
+                  preferredStyle:UIAlertControllerStyleAlert];
+    void (^add)(NSString *, NSString *) = ^(NSString *title, NSString *link) {
+        [alert addAction:[UIAlertAction actionWithTitle:title style:UIAlertActionStyleDefault
+                                                handler:^(UIAlertAction *action) {
+            [UIApplication.sharedApplication openURL:[NSURL URLWithString:link] options:@{} completionHandler:nil];
+        }]];
+    };
+    add(@"Run Shortcut", @"shortcuts://run-shortcut?name=Restart%20Device");
+    add(@"Create Shortcut", @"shortcuts://create-shortcut");
+    [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+    [self presentViewController:alert animated:YES completion:nil];
+}
+
 - (void)didTapRetry
 {
+    if (self.needsRestart) {
+        [self showRestartOptions];
+        return;
+    }
     // Re-arm the progress UI and re-run the chain in the same mode as the
     // last invocation. The next completion notification lands back in
     // didReceiveCompleteNotification: and updates this screen again.

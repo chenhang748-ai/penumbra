@@ -1,8 +1,11 @@
+// Part of Terminus, https://github.com/Revealer-team/Terminus
+// Copyright (C) 2026 Terminus contributors. License: GPL-3.0.
+// Modified for Cyanide since 2026-12-26. See PROVENANCE.txt and
+// LICENSE-Terminus-GPL-3.0.txt in Cyanide/terminus.
+
 #import "krw_internal.h"
 
 #import <mach/mach_time.h>
-#import <signal.h>
-#import <unistd.h>
 
 static KRWContext *gContext;
 static krw_log_block_t gLogger;
@@ -20,9 +23,11 @@ static NSRecursiveLock *GlobalLock(void) {
 }
 
 static BOOL IsCanonicalKernelAddress(uint64_t address) {
-    // Profile va_layout driven. The tagged address itself is left untouched
-    // and passed to the primitive.
-    return KRWIsCanonicalKernelAddress(address);
+    // Accept real kernel logical addresses carrying an MTE tag in bits 59:56.
+    // The unmodified tagged address is passed to the primitive.
+    uint64_t normalized = address | 0x0f00000000000000ULL;
+    return (normalized & 0xffff800000000000ULL) ==
+        0xffff800000000000ULL;
 }
 
 static NSString *Hex64(uint64_t value) {
@@ -186,37 +191,8 @@ static int RunStableAPIRegressionLocked(void) {
     return KRWStatusOK;
 }
 
-static int RunReadStressLocked(void) {
-    const NSUInteger total = 200;
-    uint64_t address = gContext.runtimeKernelBase;
-    NSUInteger passed = 0;
-    [gContext recordAPIEvent:[NSString stringWithFormat:
-        @"KRW_API READ_STRESS begin count=%lu address=0x%016llx route=ane-read",
-        (unsigned long)total, (unsigned long long)address]];
-    for (NSUInteger index = 0; index < total; ++index) {
-        uint64_t value = 0;
-        if (krw_kreadbuf(address, &value, sizeof(value)) == KRWStatusOK) {
-            ++passed;
-        }
-    }
-    BOOL ok = passed == total;
-    [gContext recordAPIEvent:[NSString stringWithFormat:
-        @"KRW_API READ_STRESS %@ count=%lu passed=%lu ok=%d",
-        ok ? @"PASS" : @"FAIL", (unsigned long)total,
-        (unsigned long)passed, ok]];
-    if (!ok) {
-        return SetError(KRWStatusVerificationFailed,
-            @"rw read stress did not complete 200 reads");
-    }
-    return KRWStatusOK;
-}
-
-static void KRWInstallTerminationSignalHandlers(void);
-
 int krw_init(krw_log_block_t logger) {
     uint64_t start = mach_absolute_time();
-    // Fatal signals restore/close the socket carrier before the process dies.
-    KRWInstallTerminationSignalHandlers();
     NSRecursiveLock *lock = GlobalLock();
     [lock lock];
     @try {
@@ -255,20 +231,13 @@ int krw_init(krw_log_block_t logger) {
             }
             [gContext recordAPIEvent:@"KRW_API BULK_PROBE PASS"];
         }
-        if ([NSProcessInfo.processInfo.arguments
-                containsObject:@"--krw-read-stress"]) {
-            int stressStatus = RunReadStressLocked();
-            if (stressStatus != KRWStatusOK) return stressStatus;
-        }
         if ([gContext supportsStableSocketCarrier]) {
             NSError *carrierError = nil;
             if (![gContext openStableSocketCarrierWithError:&carrierError]) {
-                // Fail open to the ANE transport (with load rotation and
-                // backoff) instead of losing kernel access for the session.
-                [gContext recordAPIEvent:[NSString stringWithFormat:
-                    @"KRW_API SOCKET_CARRIER FALLBACK reason=%@ mode=ane",
-                    carrierError.localizedDescription ?: @"unknown"]];
-            } else if (![gContext quiesceTransportWithTimeout:
+                return SetError(KRWStatusVerificationFailed,
+                    carrierError.localizedDescription ?: gContext.lastError);
+            }
+            if (![gContext quiesceTransportWithTimeout:
                     KRWDeinitQuiesceTimeout error:&carrierError]) {
                 NSError *closeError = nil;
                 [gContext closeStableSocketCarrierWithError:&closeError];
@@ -276,11 +245,10 @@ int krw_init(krw_log_block_t logger) {
                     [NSString stringWithFormat:@"ANE stop failed: %@; socket cleanup: %@",
                     carrierError.localizedDescription ?: @"unknown",
                     closeError.localizedDescription ?: @"complete"]);
-            } else {
-                [gContext markStableSocketCarrierANEStopped];
-                [gContext recordAPIEvent:
-                    @"KRW_API SOCKET_CARRIER ready ane_stopped=1"];
             }
+            [gContext markStableSocketCarrierANEStopped];
+            [gContext recordAPIEvent:
+                @"KRW_API SOCKET_CARRIER ready ane_stopped=1"];
         }
         gLastError = @"";
         [gContext recordAPIEvent:[NSString stringWithFormat:
@@ -292,55 +260,6 @@ int krw_init(krw_log_block_t logger) {
     } @finally {
         [lock unlock];
     }
-}
-
-int krw_socket_close(void) {
-    NSRecursiveLock *lock = GlobalLock();
-    [lock lock];
-    @try {
-        if (!gContext) return KRWStatusOK;
-        NSError *error = nil;
-        if (![gContext closeStableSocketCarrierWithError:&error]) {
-            return SetError(KRWStatusPrimitiveFailed,
-                error.localizedDescription ?: @"socket carrier close failed");
-        }
-        gLastError = @"";
-        [gContext recordAPIEvent:@"KRW_API SOCKET_CLOSE PASS"];
-        return KRWStatusOK;
-    } @finally {
-        [lock unlock];
-    }
-}
-
-static volatile sig_atomic_t gKRWSignalTeardownRunning = 0;
-
-static void KRWTerminationSignalHandler(int signalNumber) {
-    if (gKRWSignalTeardownRunning == 0) {
-        gKRWSignalTeardownRunning = 1;
-        // Restore the carrier socket queue, close its fds and unmap the page
-        // before the process dies; without this the kernel can panic in
-        // sbflush on the fake mbuf left in the queue.
-        KRWSocketCarrierSignalClose();
-    }
-    _exit(128 + signalNumber);
-}
-
-static void KRWInstallTerminationSignalHandlers(void) {
-    static dispatch_once_t onceToken;
-    dispatch_once(&onceToken, ^{
-        const int signals[] = {
-            SIGSEGV, SIGBUS, SIGILL, SIGTRAP, SIGABRT, SIGTERM, SIGINT
-        };
-        struct sigaction action;
-        memset(&action, 0, sizeof(action));
-        action.sa_handler = KRWTerminationSignalHandler;
-        sigemptyset(&action.sa_mask);
-        action.sa_flags = SA_RESETHAND;
-        for (NSUInteger i = 0;
-             i < sizeof(signals) / sizeof(signals[0]); ++i) {
-            sigaction(signals[i], &action, NULL);
-        }
-    });
 }
 
 int krw_deinit(void) {
@@ -573,9 +492,10 @@ int krw_kwrite64_exact(uint64_t address, uint64_t value) {
         if (!gContext.ready) {
             return SetError(KRWStatusNotReady, @"kwrite64_exact before krw_init");
         }
-        if ([gContext supportsStableSocketCarrier]) {
-            return krw_kwritebuf(address, &value, sizeof(value));
-        }
+        // Exact writes deliberately bypass the stable-socket carrier: that
+        // carrier performs a baseline read and per-chunk read-back, which is
+        // exactly what this API must avoid for blocked helper/TRO state. The
+        // worker's ownerless-mutex handoff hung in that readback path.
         NSError *error = nil;
         if (![gContext write64ExactAtAddress:address value:value error:&error]) {
             return SetError(KRWStatusPrimitiveFailed,

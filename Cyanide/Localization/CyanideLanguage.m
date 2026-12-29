@@ -9,7 +9,6 @@
 
 NSString * const CyanideLanguageEnglish = @"en";
 NSString * const CyanideLanguageSimplifiedChinese = @"zh-Hans";
-NSString * const CyanideLanguageRussian = @"ru";
 NSString * const CyanideLanguagePreferenceKey = @"CyanideLanguageCode";
 
 static NSString *gLanguageCode;
@@ -17,7 +16,8 @@ static NSDictionary<NSString *, NSString *> *gStrings;
 static NSArray<NSDictionary *> *gPatterns;
 
 NSArray<NSString *> *CyanideLanguageSupportedCodes(void) {
-    return @[ CyanideLanguageEnglish, CyanideLanguageSimplifiedChinese, CyanideLanguageRussian ];
+    return @[ CyanideLanguageEnglish, CyanideLanguageSimplifiedChinese, @"de", @"fr",
+               @"es", @"it", @"ja", @"ko", @"pl", @"pt-BR", @"ru", @"th", @"tr", @"vi", @"ar" ];
 }
 
 static BOOL CyanideLanguageIsSupported(NSString *code) {
@@ -25,9 +25,21 @@ static BOOL CyanideLanguageIsSupported(NSString *code) {
 }
 
 NSString *CyanideLanguageNativeName(NSString *code) {
-    if ([code isEqualToString:CyanideLanguageSimplifiedChinese]) return @"简体中文";
-    if ([code isEqualToString:CyanideLanguageRussian]) return @"Русский";
     if ([code isEqualToString:CyanideLanguageEnglish]) return @"English";
+    if ([code isEqualToString:CyanideLanguageSimplifiedChinese]) return @"简体中文";
+    if ([code isEqualToString:@"de"]) return @"Deutsch";
+    if ([code isEqualToString:@"fr"]) return @"Français";
+    if ([code isEqualToString:@"es"]) return @"Español";
+    if ([code isEqualToString:@"it"]) return @"Italiano";
+    if ([code isEqualToString:@"ja"]) return @"日本語";
+    if ([code isEqualToString:@"ko"]) return @"한국어";
+    if ([code isEqualToString:@"pl"]) return @"Polski";
+    if ([code isEqualToString:@"pt-BR"]) return @"Português (Brasil)";
+    if ([code isEqualToString:@"ru"]) return @"Русский";
+    if ([code isEqualToString:@"th"]) return @"ไทย";
+    if ([code isEqualToString:@"tr"]) return @"Türkçe";
+    if ([code isEqualToString:@"vi"]) return @"Tiếng Việt";
+    if ([code isEqualToString:@"ar"]) return @"العربية";
     return code ?: @"";
 }
 
@@ -37,9 +49,23 @@ static NSString *CyanideLanguageSystemName(void) {
 
 NSString *CyanideLanguageSystemCode(void) {
     for (NSString *preferred in [NSLocale preferredLanguages]) {
+        if ([preferred isEqualToString:@"en"] || [preferred hasPrefix:@"en-"]) {
+            return CyanideLanguageEnglish;
+        }
         if ([preferred hasPrefix:@"zh"]) return CyanideLanguageSimplifiedChinese;
-        if ([preferred hasPrefix:@"ru"]) return CyanideLanguageRussian;
-        if ([preferred isEqualToString:@"en"] || [preferred hasPrefix:@"en-"]) return CyanideLanguageEnglish;
+        if ([preferred hasPrefix:@"de"]) return @"de";
+        if ([preferred hasPrefix:@"fr"]) return @"fr";
+        if ([preferred hasPrefix:@"es"]) return @"es";
+        if ([preferred hasPrefix:@"it"]) return @"it";
+        if ([preferred hasPrefix:@"ja"]) return @"ja";
+        if ([preferred hasPrefix:@"ko"]) return @"ko";
+        if ([preferred hasPrefix:@"pl"]) return @"pl";
+        if ([preferred hasPrefix:@"pt"]) return @"pt-BR";
+        if ([preferred hasPrefix:@"ru"]) return @"ru";
+        if ([preferred hasPrefix:@"th"]) return @"th";
+        if ([preferred hasPrefix:@"tr"]) return @"tr";
+        if ([preferred hasPrefix:@"vi"]) return @"vi";
+        if ([preferred hasPrefix:@"ar"]) return @"ar";
     }
     return CyanideLanguageEnglish;
 }
@@ -94,10 +120,9 @@ static void CyanideLanguageReload(void) {
           code, (unsigned long)gStrings.count, (unsigned long)gPatterns.count);
 }
 
-// Exact key or one pattern. Used directly and, through CyanideLocalized, for
-// each line of composed text.
-static NSString *CyanideLocalizedSingle(NSString *english) {
+NSString *CyanideLocalized(NSString *english) {
     if (![english isKindOfClass:NSString.class] || english.length == 0) return english;
+    if (gStrings.count == 0) return english;
     NSString *exact = gStrings[english];
     if (exact.length) return exact;
 
@@ -113,28 +138,6 @@ static NSString *CyanideLocalizedSingle(NSString *english) {
                                                      range:full
                                               withTemplate:template];
         }
-    }
-    return english;
-}
-
-NSString *CyanideLocalized(NSString *english) {
-    if (![english isKindOfClass:NSString.class] || english.length == 0) return english;
-    if (gStrings.count == 0) return english;
-    NSString *single = CyanideLocalizedSingle(english);
-    if (![single isEqualToString:english]) return single;
-
-    // Composed text such as a table footer joined from status + about + credit
-    // has no single key. Translate the known lines and keep the separators.
-    if ([english rangeOfString:@"\n"].location != NSNotFound) {
-        NSArray<NSString *> *lines = [english componentsSeparatedByString:@"\n"];
-        NSMutableArray<NSString *> *out = [NSMutableArray arrayWithCapacity:lines.count];
-        BOOL changed = NO;
-        for (NSString *line in lines) {
-            NSString *t = line.length ? CyanideLocalizedSingle(line) : line;
-            if (![t isEqualToString:line]) changed = YES;
-            [out addObject:t ?: line];
-        }
-        if (changed) return [out componentsJoinedByString:@"\n"];
     }
     return english;
 }
@@ -249,21 +252,6 @@ static void CYSwizzleClass(Class cls, SEL original, SEL replacement) {
 }
 @end
 
-@implementation UIListContentConfiguration (CyanideLanguage)
-- (void)cy_language_setText:(NSString *)text {
-    [self cy_language_setText:CyanideLocalized(text)];
-}
-- (void)cy_language_setSecondaryText:(NSString *)text {
-    [self cy_language_setSecondaryText:CyanideLocalized(text)];
-}
-@end
-
-@implementation UIButtonConfiguration (CyanideLanguage)
-- (void)cy_language_setTitle:(NSString *)title {
-    [self cy_language_setTitle:CyanideLocalized(title)];
-}
-@end
-
 @implementation UISearchBar (CyanideLanguage)
 - (void)cy_language_setPlaceholder:(NSString *)placeholder {
     [self cy_language_setPlaceholder:CyanideLocalized(placeholder)];
@@ -349,20 +337,6 @@ void CyanideLanguageInstall(void) {
                           @selector(cy_language_setTitle:forSegmentAtIndex:));
         CYSwizzleInstance(UISearchBar.class, @selector(setPlaceholder:),
                           @selector(cy_language_setPlaceholder:));
-        // List-content rows (Settings, Lara, Process Viewer, ...) set their
-        // text on the configuration, not on a UILabel.
-        Class listContent = NSClassFromString(@"UIListContentConfiguration");
-        if (listContent) {
-            CYSwizzleInstance(listContent, @selector(setText:),
-                              @selector(cy_language_setText:));
-            CYSwizzleInstance(listContent, @selector(setSecondaryText:),
-                              @selector(cy_language_setSecondaryText:));
-        }
-        // Filled/plain button configurations (Cleaner actions, Confirm,
-        // Clear Queue) title the button via UIButtonConfiguration, which
-        // never reaches UIButton -setTitle:forState:.
-        CYSwizzleInstance(UIButtonConfiguration.class, @selector(setTitle:),
-                          @selector(cy_language_setTitle:));
         CYSwizzleInstance(UITextField.class, @selector(setPlaceholder:),
                           @selector(cy_language_setPlaceholder:));
         CYSwizzleClass(UIAlertAction.class, @selector(actionWithTitle:style:handler:),

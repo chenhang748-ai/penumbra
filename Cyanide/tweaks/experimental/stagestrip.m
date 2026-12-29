@@ -159,7 +159,7 @@ static uint64_t gStripPickerTopIcon  = 0;       // Top slot UIImageView (icon).
 static uint64_t gStripPickerBottomIcon = 0;     // Bottom slot UIImageView (icon).
 static uint64_t gStripPickerTopChipCard = 0;    // The wrapping card around the top chip (for highlight tinting).
 static uint64_t gStripPickerBottomChipCard = 0; // Same for bottom.
-static uint64_t gStripPickerPendingBidLabel = 0;// Hidden label set by each tile tap; Penumbra reads on poll.
+static uint64_t gStripPickerPendingBidLabel = 0;// Hidden label set by each tile tap; Cyanide reads on poll.
 static volatile int gStripPickerNextSlot = 0;   // 0 = next tap fills top, 1 = next tap fills bottom.
 static uint64_t gStripRows[2]        = {0};
 static uint64_t gStripLives[2]       = {0};
@@ -173,7 +173,7 @@ static int gStripDisplayStatusNotifyToken = NOTIFY_TOKEN_INVALID;
 static volatile int gStripPickerApplyBusy = 0;
 static volatile uint64_t gStripPickerCooldownUntilMS = 0;
 
-// Picker command codes carried in -[gStripPickerPanel tag]. Penumbra polls the
+// Picker command codes carried in -[gStripPickerPanel tag]. Cyanide polls the
 // tag every few ticks; non-zero triggers a dispatch and is then cleared back
 // to 0 by the poller.
 enum {
@@ -362,7 +362,7 @@ static bool stagestrip_launch_suspended(const char *bid)
 }
 
 // Same as stagestrip_launch_suspended but passes suspended=NO, so the target
-// app comes up in the foreground (used by the picker cog to open Penumbra's
+// app comes up in the foreground (used by the picker cog to open Cyanide's
 // own settings app).
 static bool stagestrip_launch_foreground(const char *bid)
 {
@@ -406,7 +406,7 @@ static bool stagestrip_bid_is_user_app(const char *bid)
     if (!bid || !*bid) return false;
 
     static const char *deny_exact[] = {
-        "com.sociart.penumbra",
+        "com.zeroxjf.ios-cyanide1",
         "com.apple.springboard",
         "com.apple.PineBoard",
         "com.apple.InCallService",
@@ -1000,12 +1000,12 @@ static uint64_t stagestrip_make_slot(uint64_t sbApp, uint64_t fallbackIcon, cons
     return slot;
 }
 
-// Probe whether a bundle id is Penumbra itself (we never want to host our
+// Probe whether a bundle id is Cyanide itself (we never want to host our
 // own scene in our own floating window — confirmed cause of the previous
 // black-tile run).
 static bool stagestrip_bid_is_self(const char *bid)
 {
-    return bid && strcmp(bid, "com.sociart.penumbra") == 0;
+    return bid && strcmp(bid, "com.zeroxjf.ios-cyanide1") == 0;
 }
 
 // Get the main display SBSceneManager via SBSceneManagerCoordinator. Used to
@@ -3582,13 +3582,13 @@ static void stagestrip_teardown_slot(int slot)
 
 // Build one row in the picker's app list. The row binds two NSInvocations to
 // each "Top" / "Bottom" button: one updates the hidden bid label (read by
-// Penumbra on Apply), one updates the visible chip text+icon so the user can
-// see their pick. The buttons never reach into Penumbra directly — Apply does.
+// Cyanide on Apply), one updates the visible chip text+icon so the user can
+// see their pick. The buttons never reach into Cyanide directly — Apply does.
 // One horizontal app tile (icon left, name right) — matches the StageDuo
 // picker layout from the iDB article. Whole tile is a tappable UIButton
 // (Custom type so subview layout isn't overridden by system-button styling).
 // Single tap stores the bid in the pending hidden label and sets the panel
-// tag to kStripPickerCmdIconTap; Penumbra reads both on poll.
+// tag to kStripPickerCmdIconTap; Cyanide reads both on poll.
 static void stagestrip_install_picker_app_tile(uint64_t container,
                                                uint64_t commandPanel,
                                                const char *bid,
@@ -3682,7 +3682,7 @@ static void stagestrip_install_picker_app_tile(uint64_t container,
         r_msg2_main(tile, "addSubview:", name, 0, 0, 0);
     }
 
-    // Tap → pending bid then tag. Penumbra's poll consumes both.
+    // Tap → pending bid then tag. Cyanide's poll consumes both.
     uint64_t bidStr = r_nsstr_retained(bid);
     if (r_is_objc_ptr(bidStr)) {
         if (r_is_objc_ptr(pendingBidLabel))
@@ -3912,7 +3912,7 @@ static bool stagestrip_lookup_app_localized_name(const char *bid,
 
 // Process-local cache of the App Library section. The enumerator is the slow
 // part (~272 LSApplicationProxy walks per build); the list rarely changes
-// within a single Penumbra session, so we cache it after the first build and
+// within a single Cyanide session, so we cache it after the first build and
 // reuse it on every subsequent picker construction. Recents are still
 // re-fetched every time so the top section stays current.
 #define kStripPickerCacheMax 256
@@ -4202,7 +4202,7 @@ static bool stagestrip_control_loop_progress_library_build(void)
 
 // Build the picker UI as its own UIWindow above the float window. The picker
 // is hidden until the hot-corner gesture summons it. All user picks happen
-// inside SpringBoard via NSInvocations; Penumbra only ever reads
+// inside SpringBoard via NSInvocations; Cyanide only ever reads
 // -[panel tag] (one remote call) and, when non-zero, the two hidden bid
 // labels (5 remote calls each, only on Apply).
 static uint64_t stagestrip_install_picker_overlay(uint64_t app,
@@ -4335,7 +4335,7 @@ static uint64_t stagestrip_install_picker_overlay(uint64_t app,
     }
 
     // --- Slot cards (Top + Bottom). Each card is tappable: tapping it sets
-    //     the "next slot" pointer in Penumbra so the user can control which
+    //     the "next slot" pointer in Cyanide so the user can control which
     //     half they're filling without per-row T/B buttons.
     double slotY = 52.0;
     double slotH = 56.0;
@@ -4366,7 +4366,7 @@ static uint64_t stagestrip_install_picker_overlay(uint64_t app,
             r_msg2_main(cardLayer, "setMasksToBounds:", 1, 0, 0, 0);
         }
 
-        // Tap gesture on the card → set the "next slot" pointer in Penumbra.
+        // Tap gesture on the card → set the "next slot" pointer in Cyanide.
         uint64_t selectInv = stagestrip_make_int_invocation(panel, "setTag:", cardCmds[slot]);
         uint64_t invokeSel = r_sel("invoke");
         uint64_t UITap = r_class("UITapGestureRecognizer");
@@ -4380,7 +4380,7 @@ static uint64_t stagestrip_install_picker_overlay(uint64_t app,
             stagestrip_retain_action_target(card, selectInv);
         }
 
-        // Icon UIImageView (tile taps -setImage: into this via Penumbra).
+        // Icon UIImageView (tile taps -setImage: into this via Cyanide).
         uint64_t UIImageView = r_class("UIImageView");
         uint64_t iconViewAlloc = r_is_objc_ptr(UIImageView)
             ? r_msg2_main(UIImageView, "alloc", 0, 0, 0, 0) : 0;
@@ -4643,7 +4643,7 @@ static uint64_t stagestrip_install_picker_overlay(uint64_t app,
     //  fire only on out-of-panel taps. UIKit fires it on *every* tap inside
     //  the window, in addition to the button's own actions — so every button
     //  press ended up with the panel's -tag being overwritten with
-    //  kStripPickerCmdClose before Penumbra could poll. Users dismiss via the
+    //  kStripPickerCmdClose before Cyanide could poll. Users dismiss via the
     //  explicit "x" button.)
 
     // Stash overlay window on UIApplication so respring or re-applies reuse it.
@@ -5210,8 +5210,8 @@ static bool stagestrip_rebuild_selected_bids(const char *topBid, const char *bot
 }
 
 // Multitasking-only probe (sidebar UI disabled). Tries first to pull a
-// non-Penumbra handle from the App-Switcher recents (which survive even
-// when Penumbra is foregrounded), and falls back to layoutStateApplicationSceneHandles
+// non-Cyanide handle from the App-Switcher recents (which survive even
+// when Cyanide is foregrounded), and falls back to layoutStateApplicationSceneHandles
 // only if recents come back empty. Materialises the picked handle's view
 // via -newSceneViewController and parents it into a floating UIWindow at
 // the bottom-right corner.
@@ -5616,16 +5616,16 @@ static int stagestrip_poll_picker_command(void)
             return cmd;
 
         case kStripPickerCmdRespring: {
-            // Gear icon on the picker → open the Penumbra settings app. (We
+            // Gear icon on the picker → open the Cyanide settings app. (We
             // used to call FBSystemService -exitAndRelaunch:YES here to
             // respring SpringBoard, but that path is unreliable on iOS 26:
             // it either crashes the caller or tears down the RemoteCall
-            // connection mid-call. Penumbra's settings UI has its own
+            // connection mid-call. Cyanide's settings UI has its own
             // respring button that uses the WebKit payload — the user can
             // hit that one after we foreground the app.)
             printf("[STAGE] picker: cog tapped — launching Cyanide app\n");
             stagestrip_hide_picker_overlay_animated();
-            stagestrip_launch_foreground("com.sociart.penumbra");
+            stagestrip_launch_foreground("com.zeroxjf.ios-cyanide1");
             return cmd;
         }
 

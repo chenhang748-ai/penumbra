@@ -15,11 +15,11 @@
 typedef enum {
     SupervisionStateUnknown = -1,   // no filesystem access / read failed
     SupervisionStateOff = 0,
-    SupervisionStateCyanide = 1,    // supervised, set by Penumbra
-    SupervisionStateOther = 2,      // supervised by an organization (not Penumbra)
+    SupervisionStateCyanide = 1,    // supervised, set by Cyanide
+    SupervisionStateOther = 2,      // supervised by an organization (not Cyanide)
 } SupervisionState;
 
-#define SUPERVISION_ORGANIZATION_NAME "Penumbra"
+#define SUPERVISION_ORGANIZATION_NAME "Cyanide"
 
 SupervisionState supervision_read_state(void);
 

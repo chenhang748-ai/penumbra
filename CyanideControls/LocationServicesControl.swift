@@ -39,7 +39,7 @@ struct LocationServicesControl: ControlWidget {
             .tint(.blue)
         }
         .displayName("Location Services")
-        .description("Turns Location Services on or off through Penumbra.")
+        .description("Turns Location Services on or off through Cyanide.")
     }
 
     struct Provider: ControlValueProvider {

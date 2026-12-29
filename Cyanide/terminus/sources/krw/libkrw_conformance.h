@@ -1,4 +1,4 @@
-#import "terminus_krw.h"
+#import "krw.h"
 
 NS_ASSUME_NONNULL_BEGIN
 

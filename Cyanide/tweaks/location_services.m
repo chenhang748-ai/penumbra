@@ -146,7 +146,7 @@ LSOrigin locationservices_origin_in_session(const char *selfBundleID, char *appO
     char currentApp[256];
     locsvc_layout_app(current, currentApp, sizeof(currentApp));
     if (!selfBundleID || strcmp(currentApp, selfBundleID) != 0) {
-        printf("[LOCSVC] origin: the current layout is not Penumbra\n");
+        printf("[LOCSVC] origin: the current layout is not Cyanide\n");
         return LSOriginUnknown;
     }
     if (!r_is_objc_ptr(previous)) {

@@ -4,20 +4,15 @@
 //
 //  Created by seo on 4/4/26.
 //
+//  Parts of this file adapt Terminus code, which remains under GPL-3.0.
+//  Copyright (C) 2026 Terminus contributors. Adapted since 2026-12-26.
+//  See Cyanide/terminus/NOTICE-Terminus.txt.
+//
 
 #import <stdbool.h>
 #import <stdint.h>
 
 #import "RemoteCall.h"
-
-// iOS 27 checked primitives (Thread.m): double-read verify for reads, read-back
-// verify for writes; u32 write is an 8-byte aligned RMW (adjacent 4 bytes kept).
-bool thread_read64_checked(uint64_t addr, uint64_t *out);
-bool thread_write64_checked(uint64_t addr, uint64_t value);
-bool thread_read_u32_checked(uint64_t addr, uint32_t *out);
-bool thread_write_u32_checked(uint64_t addr, uint32_t value);
-// Clear TH_IN_MACH_EXCEPTION (thread+0xc8 bit15) before replying a state.
-bool thread_clear_in_mach_exception(uint64_t thread);
 
 bool inject_guard_exception(uint64_t thread, uint64_t code);
 // Un-arms a thread we armed. Returns true when the thread is verifiably NOT
@@ -30,3 +25,8 @@ bool thread_resume_wrapper(mach_port_t machThread);
 // Installs the signing keys and reads both back (F-10). false = a write did
 // not land (or could not be verified): do not resume the thread to sign.
 bool thread_set_pac_keys(uint64_t threadAddr, uint64_t keyA, uint64_t keyB);
+
+// iOS 27 (Terminus) only. Sets ARM_MACHINE_THREAD_DISABLE_USER_JOP on the
+// target thread so exception-reply/thread_set_state conversion applies raw
+// pc/lr without a per-task JOP signature. No-op (true) on older builds.
+bool thread_disable_user_jop(uint64_t threadAddr);

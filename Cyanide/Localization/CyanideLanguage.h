@@ -5,8 +5,7 @@
 //  Runtime language pack. The app predates NSLocalizedString and carries its
 //  UI copy as English literals, so this layer translates at the UIKit edge
 //  (labels, buttons, alerts, navigation/tab titles) from one central pack.
-//  English is the identity language; Simplified Chinese and Russian are the
-//  bundled packs (Localization-<code>.plist next to the app sources).
+//  English is the identity language; Simplified Chinese is the first pack.
 //
 
 #import <Foundation/Foundation.h>
@@ -15,7 +14,6 @@ NS_ASSUME_NONNULL_BEGIN
 
 FOUNDATION_EXPORT NSString * const CyanideLanguageEnglish;
 FOUNDATION_EXPORT NSString * const CyanideLanguageSimplifiedChinese;
-FOUNDATION_EXPORT NSString * const CyanideLanguageRussian;
 FOUNDATION_EXPORT NSString * const CyanideLanguagePreferenceKey;
 
 /// Translates an English UI string for the active language. Returns the input

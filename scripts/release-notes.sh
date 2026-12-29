@@ -6,11 +6,15 @@ release_notes_file_for_version() {
     local version="$1"
     local override="${2:-}"
     local candidate="RELEASE_NOTES_${version}.md"
+    # Drafts live at the repository root; shipped notes move to docs/releases/.
+    local archived="docs/releases/${candidate}"
 
     if [ -n "$override" ]; then
         printf '%s\n' "$override"
     elif [ -f "$candidate" ]; then
         printf '%s\n' "$candidate"
+    elif [ -f "$archived" ]; then
+        printf '%s\n' "$archived"
     else
         printf '%s\n' "RELEASE_NOTES.md"
     fi

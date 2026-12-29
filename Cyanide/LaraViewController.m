@@ -8,6 +8,8 @@
 //
 
 #import "LaraViewController.h"
+#import "utils/file_access.h"
+#import "kexploit/terminus_sbx.h"
 #import "SettingsViewController.h"
 #import "tweaks/lara_tools.h"
 #import "tweaks/app_decrypt.h"
@@ -161,6 +163,75 @@ static const NSInteger kLaraHUDModeCount = sizeof(kLaraHUDModes) / sizeof(kLaraH
     self.status = @"Looking for apps…";
     [self.tableView reloadData];
     __weak typeof(self) weakSelf = self;
+    if (self.tool == LaraToolAppLimit && file_access_applies()) {
+        // App bundles live under /var/containers/Bundle/Application, outside
+        // hotd0g's mobile-folder roots. Terminus root tokens lift the sandbox
+        // for the listing (and for mark removal in settings_root_remove_xattr).
+        settings_kernel_file_tool_async("AppLimit", NO, ^BOOL(NSString **message) {
+            NSString *sbxErr = nil;
+            if (!terminus_sbx_escape(&sbxErr)) {
+                log_user("[LARA] App Limit root sandbox tokens failed: %s\n", (sbxErr ?: @"unknown").UTF8String);
+                if (message) *message = sbxErr ?: @"Root sandbox access failed.";
+                return NO;
+            }
+            NSString *listErr = nil;
+            NSArray *apps = lara_sideloaded_apps(&listErr);
+            if (!apps) {
+                log_user("[LARA] App Limit listing failed: %s\n", (listErr ?: @"unknown").UTF8String);
+                if (message) *message = listErr ?: @"The app list could not be read.";
+                return NO;
+            }
+            dispatch_async(dispatch_get_main_queue(), ^{
+                typeof(self) me = weakSelf;
+                if (!me) return;
+                me.jitApps = apps;
+                [me.tableView reloadData];
+            });
+            return YES;
+        }, ^(BOOL ok, NSString *message) {
+            typeof(self) me = weakSelf;
+            if (!me) return;
+            me.busy = NO;
+            if ([message isEqualToString:kSettingsFullExploitRequiredMessage]) {
+                me.status = kSettingsNoKernelAccessHint;
+                [me.tableView reloadData];
+                settings_tool_needs_exploit(me, me.tableView, @"3-App Limit", ^{ [weakSelf listJITApps]; });
+                return;
+            }
+            me.status = ok ? (me.jitApps.count ? nil : @"No sideloaded apps found.")
+                           : (message ?: @"The app list could not be read.");
+            [me.tableView reloadData];
+        });
+        return;
+    }
+    if (self.tool == LaraToolCards && file_access_applies()) {
+        // Wallet cards only need their own folder. The shared hotd0g unlock
+        // requires both Library and Containers/Data/Application, so a partial
+        // grant used to fail here even when Cards itself was reachable.
+        dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+            NSString *error = nil;
+            BOOL opened = file_access_ensure_path(@"/private/var/mobile/Library/Passes/Cards");
+            if (!opened) {
+                NSString *sbxErr = nil;
+                opened = terminus_sbx_escape(&sbxErr);
+                if (!opened)
+                    error = [NSString stringWithFormat:@"Could not open Wallet cards: %@",
+                             sbxErr ?: @"file access was denied."];
+            }
+            NSString *listErr = nil;
+            NSArray *cards = opened ? lara_wallet_cards(&listErr) : nil;
+            dispatch_async(dispatch_get_main_queue(), ^{
+                typeof(self) me = weakSelf;
+                if (!me) return;
+                me.busy = NO;
+                me.jitApps = cards ?: @[];
+                me.status = cards ? (cards.count ? nil : @"No cards found in Wallet.")
+                                  : (listErr ?: error ?: @"Could not read Wallet cards.");
+                [me.tableView reloadData];
+            });
+        });
+        return;
+    }
     settings_unlock_filesystem_async(NO, ^(BOOL ok, NSString *message) {
         typeof(self) me = weakSelf;
         if (!me) return;
@@ -174,8 +245,11 @@ static const NSInteger kLaraHUDModeCount = sizeof(kLaraHUDModes) / sizeof(kLaraH
         }
         BOOL limit = me.tool == LaraToolAppLimit, cards = me.tool == LaraToolCards, decrypt = me.tool == LaraToolDecrypt;
         dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
-            NSArray *apps = decrypt ? app_decrypt_store_apps() : cards ? lara_wallet_cards()
-                          : limit ? lara_sideloaded_apps() : lara_jit_candidate_apps();
+            __block NSString *listErr = nil;
+            NSArray *apps = decrypt ? app_decrypt_store_apps()
+                          : cards ? lara_wallet_cards(&listErr)
+                          : limit ? lara_sideloaded_apps(&listErr)
+                          : lara_jit_candidate_apps();
             dispatch_async(dispatch_get_main_queue(), ^{
                 typeof(self) me2 = weakSelf;
                 if (!me2) return;
@@ -183,11 +257,14 @@ static const NSInteger kLaraHUDModeCount = sizeof(kLaraHUDModes) / sizeof(kLaraH
                 me2.jitApps = apps;
                 // Keep a result message set while the list reloaded.
                 BOOL placeholder = [me2.status isEqualToString:@"Looking for apps…"];
-                me2.status = apps.count ? (placeholder ? nil : me2.status)
-                    : decrypt ? @"No App Store apps found."
-                    : cards ? @"No cards found in Wallet."
-                    : limit ? @"No sideloaded apps found."
-                    : @"No app here can get JIT. It only works for apps installed with a development profile (get-task-allow), e.g. sideloaded with a developer certificate.";
+                if (!apps)
+                    me2.status = listErr ?: @"The list could not be read.";
+                else
+                    me2.status = apps.count ? (placeholder ? nil : me2.status)
+                        : decrypt ? @"No App Store apps found."
+                        : cards ? @"No cards found in Wallet."
+                        : limit ? @"No sideloaded apps found."
+                        : @"No app here can get JIT. It only works for apps installed with a development profile (get-task-allow), e.g. sideloaded with a developer certificate.";
                 [me2.tableView reloadData];
             });
         });
@@ -719,7 +796,7 @@ static const NSInteger kLaraHUDModeCount = sizeof(kLaraHUDModes) / sizeof(kLaraH
 - (void)confirmDecrypt:(NSDictionary *)app
 {
     UIAlertController *ac = [UIAlertController alertControllerWithTitle:[NSString stringWithFormat:@"Decrypt %@?", app[@"name"]]
-        message:@"Makes a decrypted IPA of this app for your own use (e.g. tweak injection and sideloading). It can take a while for large apps; keep Penumbra open.\n\nOptional: set a custom bundle ID to install it alongside the original. You must re-sign the IPA for that ID."
+        message:@"Makes a decrypted IPA of this app for your own use (e.g. tweak injection and sideloading). It can take a while for large apps; keep Cyanide open.\n\nOptional: set a custom bundle ID to install it alongside the original. You must re-sign the IPA for that ID."
         preferredStyle:UIAlertControllerStyleAlert];
     __block UITextField *bundleField = nil;
     [ac addTextFieldWithConfigurationHandler:^(UITextField *tf) {
@@ -955,25 +1032,35 @@ static const NSInteger kLaraHUDModeCount = sizeof(kLaraHUDModes) / sizeof(kLaraH
     self.status = @"Removing the marks…";
     [self.tableView reloadData];
     __weak typeof(self) weakSelf = self;
-    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
-        NSUInteger done = 0;
-        NSString *lastError = nil;
-        for (NSString *path in paths) {
-            NSString *err = nil;
-            if (settings_root_remove_xattr(path, kLaraFreeProfileXattr, &err)) done++;
-            else lastError = err;
-        }
-        dispatch_async(dispatch_get_main_queue(), ^{
-            typeof(self) me = weakSelf;
-            if (!me) return;
-            me.busy = NO;
-            [me listJITApps];
-            me.status = done == paths.count
-                ? [NSString stringWithFormat:@"Removed the mark from %lu app%@.", (unsigned long)done, done == 1 ? @"" : @"s"]
-                : [NSString stringWithFormat:@"Removed %lu of %lu: %@", (unsigned long)done, (unsigned long)paths.count,
-                                             lastError ?: @"see the log"];
+    void (^runRemoval)(void) = ^{
+        dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+            NSUInteger done = 0;
+            NSString *lastError = nil;
+            for (NSString *path in paths) {
+                NSString *err = nil;
+                if (settings_root_remove_xattr(path, kLaraFreeProfileXattr, &err)) done++;
+                else lastError = err;
+            }
+            dispatch_async(dispatch_get_main_queue(), ^{
+                typeof(self) me = weakSelf;
+                if (!me) return;
+                me.busy = NO;
+                [me listJITApps];
+                me.status = done == paths.count
+                    ? [NSString stringWithFormat:@"Removed the mark from %lu app%@.", (unsigned long)done, done == 1 ? @"" : @"s"]
+                    : [NSString stringWithFormat:@"Removed %lu of %lu: %@", (unsigned long)done, (unsigned long)paths.count,
+                                                 lastError ?: @"see the log"];
+            });
         });
-    });
+    };
+    if (file_access_applies()) {
+        settings_ensure_explicit_krw_async(self, @"3-App Limit", ^(BOOL ready) {
+            if (ready) runRemoval();
+            else { self.busy = NO; [self.tableView reloadData]; }
+        });
+    } else {
+        runRemoval();
+    }
 }
 
 - (void)prefSwitched:(UISwitch *)sw

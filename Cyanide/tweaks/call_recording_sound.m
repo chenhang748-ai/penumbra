@@ -221,6 +221,13 @@ static bool cr_vnode_chown(const char *path, uid_t uid, gid_t gid, const char *l
     return true;
 }
 
+static BOOL cr_path_mode_is(const char *path, mode_t mode)
+{
+    struct stat st = {0};
+    return stat(path, &st) == 0 && S_ISDIR(st.st_mode) &&
+           (st.st_mode & 07777) == (mode & 07777);
+}
+
 static bool cr_write_data_to_target(NSData *data, NSString *targetPath)
 {
     if (data.length == 0) return false;
@@ -248,11 +255,23 @@ static bool cr_write_data_to_target(NSData *data, NSString *targetPath)
     uid_t finalUid = existed ? fileStat.st_uid : dirStat.st_uid;
     gid_t finalGid = existed ? fileStat.st_gid : dirStat.st_gid;
 
-    mode_t writableDirMode = dirStat.st_mode | S_IWUSR | S_IXUSR;
+    // When the directory is owned by root (or another user), u+w/u+x does
+    // nothing for this process: open the directory for other users instead,
+    // and restore its exact mode afterwards (as OTA's writer does).
+    mode_t writableDirMode = (dirStat.st_uid != getuid())
+        ? (dirStat.st_mode | S_IWOTH | S_IXOTH)
+        : (dirStat.st_mode | S_IWUSR | S_IXUSR);
     bool dirModeChanged = ((writableDirMode & 07777) != (dirStat.st_mode & 07777));
-    if (dirModeChanged &&
-        !cr_vnode_chmod(kCRTargetDir.UTF8String, writableDirMode, "CallServices dir writable")) {
-        return false;
+    if (dirModeChanged) {
+        // vnode_apfs_chmod can apply a mode yet report failure. The stat below
+        // decides; if the widening did not land, put the old mode back too.
+        (void)cr_vnode_chmod(kCRTargetDir.UTF8String, writableDirMode, "CallServices dir writable");
+        if (!cr_path_mode_is(kCRTargetDir.UTF8String, writableDirMode)) {
+            (void)cr_vnode_chmod(kCRTargetDir.UTF8String, dirStat.st_mode, "CallServices dir restore after failed widen");
+            if (!cr_path_mode_is(kCRTargetDir.UTF8String, dirStat.st_mode))
+                log_user("[CALLREC] WARNING: target directory mode could not be restored after a failed widen.\n");
+            return false;
+        }
     }
 
     NSString *tmpName = [NSString stringWithFormat:@".%@.cyanide.tmp",
@@ -305,7 +324,11 @@ static bool cr_write_data_to_target(NSData *data, NSString *targetPath)
     if (fd >= 0) close(fd);
     if (!ok) unlink(tmpPath.UTF8String);
     if (dirModeChanged) {
-        cr_vnode_chmod(kCRTargetDir.UTF8String, dirStat.st_mode, "CallServices dir restore");
+        (void)cr_vnode_chmod(kCRTargetDir.UTF8String, dirStat.st_mode, "CallServices dir restore");
+        if (!cr_path_mode_is(kCRTargetDir.UTF8String, dirStat.st_mode)) {
+            log_user("[CALLREC] WARNING: target directory mode could not be restored; it may stay writable.\n");
+            ok = false;
+        }
     }
     return ok;
 }

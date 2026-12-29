@@ -3,7 +3,7 @@
 //  Cyanide
 //
 //  See silent_automations.h. Runs in SpringBoard. Only BBServer's public,
-//  queue-hopping setter and +savedSectionInfo are sent to the server; its
+//  queue-hopping setter and (before iOS 27) +savedSectionInfo are sent to the server; its
 //  underscore methods assert the server queue and would crash SpringBoard.
 //
 
@@ -22,10 +22,9 @@
 #define SA_VERIFY_INTERVAL_US 250000
 
 // Shortcuts' saved section info, or 0. Autoreleased in SpringBoard.
-static uint64_t sa_saved_info(uint64_t serverCls, uint64_t sectionID)
+static uint64_t sa_saved_info(uint64_t server, uint64_t sectionID)
 {
-    if (!r_responds(serverCls, "savedSectionInfo")) return 0;
-    uint64_t saved = r_msg2(serverCls, "savedSectionInfo", 0, 0, 0, 0);
+    uint64_t saved = lockedpreviews_saved_section_info(server);
     if (!r_is_objc_ptr(saved) || !r_responds(saved, "objectForKey:")) return 0;
     uint64_t info = r_msg2(saved, "objectForKey:", sectionID, 0, 0, 0);
     return r_is_objc_ptr(info) ? info : 0;
@@ -56,7 +55,7 @@ SilentAutomationsResult silentautomations_set_in_session(bool hide)
     }
     if (!r_responds(server, "setSectionInfo:forSectionID:") ||
         !r_responds(infoCls, "defaultSectionInfoForType:")) {
-        log_user("[SILENTAUTO] This iOS lacks the notification-settings methods Penumbra uses. Nothing was changed.\n");
+        log_user("[SILENTAUTO] This iOS lacks the notification-settings methods Cyanide uses. Nothing was changed.\n");
         return SilentAutomationsUnsupported;
     }
 
@@ -68,7 +67,7 @@ SilentAutomationsResult silentautomations_set_in_session(bool hide)
 
     // Start from what is saved, if anything, so other Shortcuts settings
     // stay as they are; else from the defaults for an app section.
-    uint64_t saved = sa_saved_info(serverCls, sectionID);
+    uint64_t saved = sa_saved_info(server, sectionID);
     long before = sa_auth_status(saved);
     uint64_t info = 0;
     if (saved) {
@@ -97,7 +96,7 @@ SilentAutomationsResult silentautomations_set_in_session(bool hide)
         long after = -1;
         for (int i = 0; i < SA_VERIFY_TRIES && after != want; i++) {
             usleep(SA_VERIFY_INTERVAL_US);
-            after = sa_auth_status(sa_saved_info(serverCls, sectionID));
+            after = sa_auth_status(sa_saved_info(server, sectionID));
         }
         printf("[SILENTAUTO] %s: saved authorizationStatus now %ld (wanted %ld)\n", what, after, want);
         result = after == want ? SilentAutomationsDone : SilentAutomationsUnconfirmed;
@@ -117,7 +116,9 @@ long silentautomations_status_in_session(void)
     if (!r_is_objc_ptr(serverCls)) return -1;
     uint64_t sectionID = r_nsstr_retained(SA_SECTION_ID);
     if (!r_is_objc_ptr(sectionID)) return -1;
-    long status = sa_auth_status(sa_saved_info(serverCls, sectionID));
+    // iOS 27: no class-level accessor, so the server itself is needed.
+    uint64_t server = r_responds(serverCls, "savedSectionInfo") ? 0 : lockedpreviews_find_bbserver();
+    long status = sa_auth_status(sa_saved_info(server, sectionID));
     r_msg2(sectionID, "release", 0, 0, 0, 0);
     printf("[SILENTAUTO] status: saved authorizationStatus %ld\n", status);
     return status;

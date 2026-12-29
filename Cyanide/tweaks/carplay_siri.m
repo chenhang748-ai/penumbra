@@ -66,7 +66,7 @@ static CarPlaySiriResult cps_apply_in_session(void)
     printf("[CARPLAY] siriEnabled=0x%llx assistantIsEnabled=0x%llx yes=0x%llx note=0x%llx\n",
            monitorGetter, assistantEnabled, trueImp, notificationName);
     if (!monitorGetter || !assistantEnabled || !trueImp || !notificationName) {
-        log_user("[CARPLAY] This iOS version has no CarPlay Siri check Penumbra knows. Nothing changed.\n");
+        log_user("[CARPLAY] This iOS version has no CarPlay Siri check Cyanide knows. Nothing changed.\n");
         return CarPlaySiriUnsupported;
     }
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build Cyanide for iphoneos and package the resulting .app into a versioned IPA
-# under build/, e.g. build/Cyanide-1.0.14.ipa, with a build/Cyanide.ipa
+# under build/, e.g. build/Penumbra-2.0.3.ipa, with a build/Penumbra.ipa
 # symlink pointing at the latest build. With SDK=iphonesimulator, build the
 # simulator .app and skip IPA packaging.
 #

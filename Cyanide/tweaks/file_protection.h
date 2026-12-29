@@ -25,6 +25,18 @@
 // exist (a new file would take the folder's class), or -1 if unknown.
 static inline int cy_protection_class_of(const char *path)
 {
+    // The fcntl class is the value open_dprotected_np() and copyfile() use.
+    // ATTR_CMN_DATA_PROTECT_FLAGS can return a different flag encoding on
+    // newer iOS (observed: 4 from getattrlist, class 3 from fcntl), so it is
+    // only the fallback for paths that cannot be opened (directories, missing
+    // files whose folder class a new file would inherit).
+    int fd = open(path, O_RDONLY);
+    if (fd >= 0) {
+        int cls = fcntl(fd, F_GETPROTECTIONCLASS);
+        close(fd);
+        if (cls >= 0) return cls;
+    }
+
     struct attrlist attrs = {0};
     attrs.bitmapcount = ATTR_BIT_MAP_COUNT;
     attrs.commonattr = ATTR_CMN_DATA_PROTECT_FLAGS;

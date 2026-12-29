@@ -188,7 +188,7 @@ static const MGModel kMGModels[] = {
 {
     if (!mg_has_original_backup()) return;
     UIAlertController *ac = [UIAlertController alertControllerWithTitle:@"Restore Original?"
-        message:@"Puts back the MobileGestalt cache as it was before Penumbra first changed it. Every tweak on this page is undone."
+        message:@"Puts back the MobileGestalt cache as it was before Cyanide first changed it. Every tweak on this page is undone."
         preferredStyle:UIAlertControllerStyleAlert];
     [ac addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
     __weak typeof(self) weakSelf = self;

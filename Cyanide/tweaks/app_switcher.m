@@ -26,17 +26,20 @@ ASRemovalResult appswitcher_schedule_remove_in_session(const char *bundleID, dou
 {
     if (!bundleID || !bundleID[0]) return ASRemovalNotScheduled;
     // +sharedInstance blocked on heavy init on iOS 26 (see killallapps.m).
-    if (NSProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 26) {
-        printf("[SWITCHER] card removal not supported on iOS 26+\n");
+    // iOS 27 has +sharedInstanceIfExists, which only returns the live one.
+    NSInteger major = NSProcessInfo.processInfo.operatingSystemVersion.majorVersion;
+    if (major == 26) {
+        printf("[SWITCHER] card removal not supported on iOS 26\n");
         return ASRemovalNotScheduled;
     }
+    const char *accessor = major >= 27 ? "sharedInstanceIfExists" : "sharedInstance";
 
     uint64_t owner = 0;
     const char *deleteSel = NULL;
     for (size_t c = 0; c < sizeof(kSwitcherClasses) / sizeof(kSwitcherClasses[0]) && !deleteSel; c++) {
         uint64_t cls = r_class(kSwitcherClasses[c]);
-        if (!r_is_objc_ptr(cls) || !r_responds(cls, "sharedInstance")) continue;
-        uint64_t inst = r_msg2_main(cls, "sharedInstance", 0, 0, 0, 0);
+        if (!r_is_objc_ptr(cls) || !r_responds(cls, accessor)) continue;
+        uint64_t inst = r_msg2_main(cls, accessor, 0, 0, 0, 0);
         if (!r_is_objc_ptr(inst)) continue;
         for (size_t s = 0; s < sizeof(kDeleteSelectors) / sizeof(kDeleteSelectors[0]); s++) {
             if (r_responds(inst, kDeleteSelectors[s])) {

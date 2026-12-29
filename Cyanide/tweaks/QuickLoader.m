@@ -93,7 +93,7 @@ static NSString *quickloader_compiled_script_for_raw_script(NSString *rawScript,
     if (![rawScript isKindOfClass:NSString.class] || rawScript.length == 0) return nil;
     if (![values isKindOfClass:NSMutableDictionary.class]) values = [NSMutableDictionary dictionary];
 
-    NSMutableString *finalScript = [NSMutableString stringWithString:@"//Variables injected by Penumbra\n"];
+    NSMutableString *finalScript = [NSMutableString stringWithString:@"//Variables injected by Cyanide\n"];
     NSArray *lines = [rawScript componentsSeparatedByString:@"\n"];
     for (NSString *line in lines) {
         if (![line containsString:@"@param:"]) continue;

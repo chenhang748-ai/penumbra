@@ -42,6 +42,8 @@ typedef NS_ENUM(NSInteger, SettingsSection) {
     SectionCarPlay,
     SectionSwitcherAutoClose,
     SectionAutomationBanners,
+    SectionCallRecordingSound,
+    SectionHideHomeBar,
     SectionCount,
 };
 
@@ -66,7 +68,13 @@ extern NSString * const kSettingsFileBrowserShowInaccessible;
 // default; enabled from the browser's options menu.
 extern NSString * const kSettingsFileBrowserRootAccess;
 
-// Read-only root access for the File Browser, run inside launchd (pid 1).
+// YES when Root Access (read-only) can work: through launchd before iOS 27,
+// or locally with Terminus root sandbox tokens on supported Terminus targets.
+BOOL settings_root_browser_available(void);
+
+// Read-only root access for the File Browser, run inside launchd (pid 1) on
+// pre-27 systems, or locally after terminus_sbx_escape() on iOS 27 Terminus
+// targets (sandbox MAC lifted; Unix DAC still applies as user mobile).
 // Both return nil and set *errorOut (if given) on failure. Call off-main;
 // each may take a moment (it may warm a launchd session first).
 // *incompleteOut: the listing was cut short (entry cap or a readdir error);
@@ -80,6 +88,7 @@ extern NSString * const kSettingsA18Interleave;
 extern NSString * const kSettingsA18MemoryShaping;
 extern NSString * const kSettingsA18BoundedSearch;
 extern NSString * const kSettingsRemoteSettleMode;
+extern NSString * const kSettingsAutoRunKexploit;
 extern NSString * const kSettingsRunPatchSandboxExt;
 extern NSString * const kSettingsKeepAlive;
 
@@ -195,6 +204,9 @@ extern NSString * const kSettingsActionsDidCompleteMessageKey;
 // Completion message of the main chain run when the exploit stage fails to
 // acquire KRW. The progress UI matches on this to offer its Run Again button.
 extern NSString * const kSettingsRunKRWFailedMessage;
+// Completion message when only a device restart helps. The progress UI matches
+// on this to offer its Restart button in place of Run Again.
+extern NSString * const kSettingsRunNeedsRestartMessage;
 
 // Re-runs the chain in the same mode (full Apply vs pending-only) as the last
 // invocation. Used by the progress UI's Run Again button after a KRW failure.
@@ -225,9 +237,17 @@ void settings_register_defaults(void);
 BOOL settings_device_supported(void);
 // Why this device / iOS version isn't supported (for the unsupported screen).
 NSString *settings_unsupported_message(void);
-// The Process Viewer and File Browser screens, for pushing from elsewhere
-// (Home's quick tools).
+// YES when support for this device may arrive in a later release (iOS 27).
+BOOL settings_unsupported_may_change(void);
+// The userspace Process Viewer and File Browser screens, for pushing from
+// elsewhere (Home's quick tools).
 UIViewController *settings_make_process_viewer(void);
+// The kernel-backed Process Viewer (arms KRW). Only for privileged actions
+// such as Force Quit.
+UIViewController *settings_make_kernel_process_viewer(void);
+// NO where the kernel-backed viewer can't be used (iOS 27, unverified MTE
+// devices). The userspace Process Viewer is safe there.
+BOOL settings_kernel_process_viewer_available(void);
 UIViewController *settings_make_file_browser(void);
 // A18 / A18 Pro / M4 family: the only devices with an A18 exploit path choice.
 BOOL settings_device_is_a18_family(void);
@@ -240,10 +260,6 @@ NSString *settings_themer_selected_theme_display_name(void);
 BOOL settings_snowboardlite_has_selected_theme(void);
 NSString *settings_snowboardlite_selected_theme_display_name(void);
 
-// Synchronously runs kexploit and writes/clears the NanoRegistry pairing-
-// compatibility override using the four numbers currently in NSUserDefaults
-// (kSettingsNanoMaxPairing, etc.). Returns YES on success.
-BOOL settings_apply_nano_registry_now(BOOL apply);
 BOOL settings_apply_call_recording_sound_disabled(BOOL disabled);
 BOOL settings_apply_hide_home_bar_hidden(BOOL hidden);
 BOOL settings_hide_home_bar_hidden(void);
@@ -262,13 +278,22 @@ BOOL settings_apply_passcode_theme_now(BOOL apply);
 // or nil when the build carries none. The Home screen's What's New card.
 NSDictionary *settings_latest_changelog_entry(void);
 
+// The source reported when the values come from iOS's battery log.
+extern NSString * const kSettingsBatterySourceLog;
 void settings_run_actions(void);
 void settings_run_pending_actions(void);
+// SwiftUI toggle path: the defaults write is already done by the caller; this
+// runs the same follow-up as the Settings tab switches.
+void settings_swift_toggle_changed(NSString *key, BOOL on);
 // A pending-only run limited to these enabling keys: other enabled tweaks
 // are left alone even when they aren't marked applied in this session.
 void settings_run_pending_actions_for_keys(NSSet<NSString *> *keys);
 // YES while a chain/run (not an ordinary action) owns the actions lock.
 BOOL settings_run_in_flight(void);
+// YES while any action, run, or cleanup owns (or is waiting to own) the
+// actions lock. Tool screens use this to wait for a busy action to finish
+// before retrying a read, without trying to claim the lock themselves.
+BOOL settings_action_in_flight(void);
 // Before Cyanide switches itself to another app: waits for a live tweak's
 // RemoteCall to finish and stops new ones (the background gate), so none is
 // cut off half-way. Blocking; call off the main thread. Becoming active again
@@ -323,9 +348,20 @@ void settings_springboard_tool_async(const char *tag, BOOL (^work)(void),
                                      void (^completion)(BOOL ok, NSString *message));
 void settings_tool_needs_exploit(UIViewController *tool, UITableView *tableView, NSString *toolName,
                                  void (^retry)(void));
-// File work outside the sandbox for a tool screen (no SpringBoard): kernel
-// access as for Supervision, then `work` off the main thread; it may set
-// *message. Same allowFullExploit rules; completion(ok, message) on main.
+// Explicit kernel-access gate for tools and one-shot tweaks (used on iOS 27).
+// Recovers live/parked access off the main thread WITHOUT a fresh chain; if
+// that fails, presents a "Run Terminus?" confirmation on `presenter` and only
+// runs the exploit inside the visible log window after the user taps Run.
+// completion(YES/NO) always arrives on the main queue.
+void settings_ensure_explicit_krw_async(UIViewController *presenter,
+                                        NSString *toolName,
+                                        void (^completion)(BOOL ready));
+// File work outside the sandbox for a tool screen (no SpringBoard): cached
+// root tokens/hotd0g first, then a live/parked kernel session, then `work` off
+// the main thread; it may set *message. Never starts a fresh chain on iOS 27.
+// Same allowFullExploit rules for older builds; completion(ok, message) on main.
+void settings_mobile_file_tool_async(const char *tag, BOOL (^work)(NSString **message),
+                                     void (^completion)(BOOL ok, NSString *message));
 void settings_kernel_file_tool_async(const char *tag, BOOL allowFullExploit,
                                      BOOL (^work)(NSString **message),
                                      void (^completion)(BOOL ok, NSString *message));

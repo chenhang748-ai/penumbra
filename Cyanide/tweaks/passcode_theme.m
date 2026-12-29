@@ -22,6 +22,7 @@
 #import "../kexploit/persistence.h"
 #import "../kexploit/vnode.h"
 #import "../utils/sandbox.h"
+#import "../utils/file_access.h"
 
 #import <errno.h>
 #import <fcntl.h>
@@ -90,6 +91,18 @@ static BOOL                         g_pt_backup_counts_ok = NO;
 static double pt_cache_now(void)
 {
     return (double)clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW) / 1000000000.0;
+}
+
+// Ownership and modes. On iOS 27 the keypad art belongs to mobile, as Cyanide
+// does, and the kernel inode writes aren't ported there: plain calls do.
+static int pt_chmod(const char *path, mode_t mode)
+{
+    return file_access_applies() ? chmod(path, mode & 07777) : vnode_apfs_chmod(path, mode);
+}
+
+static int pt_chown(const char *path, uid_t uid, gid_t gid)
+{
+    return file_access_applies() ? chown(path, uid, gid) : vnode_apfs_chown(path, uid, gid);
 }
 
 // Caller must hold g_pt_cache_lock.
@@ -358,7 +371,7 @@ static bool pt_retry_pending_dir_modes(void)
                 [pending removeObjectForKey:dir];
                 continue;
             }
-            (void)vnode_apfs_chmod(dir.UTF8String, desired);
+            (void)pt_chmod(dir.UTF8String, desired);
             memset(&st, 0, sizeof(st));
             if (stat(dir.UTF8String, &st) == 0 && S_ISDIR(st.st_mode) &&
                 (st.st_mode & 07777) == (saved & 07777)) {
@@ -409,7 +422,7 @@ static bool pt_write_data_to_target(NSData *data,
         if ((dirStat.st_mode & S_IFMT) == 0) {
             log_user("[PASSCODE] Repairing typeless keypad folder %s (mode=%o).\n",
                      dir.UTF8String, (unsigned)dirStat.st_mode);
-            (void)vnode_apfs_chmod(dir.UTF8String,
+            (void)pt_chmod(dir.UTF8String,
                                    S_IFDIR | (dirStat.st_mode & 07777));
             memset(&dirStat, 0, sizeof(dirStat));
             if (stat(dir.UTF8String, &dirStat) == 0 && S_ISDIR(dirStat.st_mode)) {
@@ -445,7 +458,7 @@ static bool pt_write_data_to_target(NSData *data,
             // sets the mode and then verifies it, so it can apply the change and
             // still report failure — which would leave the folder widened with
             // nothing recorded to restore.
-            if (vnode_apfs_chmod(dir.UTF8String, writableDirMode) != 0) {
+            if (pt_chmod(dir.UTF8String, writableDirMode) != 0) {
                 log_user("[PASSCODE] Could not unlock the keypad folder for writing: %s.\n",
                          dir.UTF8String);
                 return false;
@@ -491,8 +504,8 @@ static bool pt_write_data_to_target(NSData *data,
         fd = -1;
 
         if (!identityMatches) {
-            if (vnode_apfs_chown(tmpPath.UTF8String, finalUid, finalGid) != 0) break;
-            if (vnode_apfs_chmod(tmpPath.UTF8String, S_IFREG | finalMode) != 0) break;
+            if (pt_chown(tmpPath.UTF8String, finalUid, finalGid) != 0) break;
+            if (pt_chmod(tmpPath.UTF8String, S_IFREG | finalMode) != 0) break;
         }
 
         if (rename(tmpPath.UTF8String, targetPath.UTF8String) != 0) {
@@ -545,7 +558,7 @@ static bool pt_restore_directory_modes(NSMutableDictionary<NSString *, NSNumber 
             [restoredDirs addObject:dir];
             continue;
         }
-        (void)vnode_apfs_chmod(dir.UTF8String, desired);
+        (void)pt_chmod(dir.UTF8String, desired);
         memset(&st, 0, sizeof(st));
         if (stat(dir.UTF8String, &st) == 0 && S_ISDIR(st.st_mode) &&
             (st.st_mode & 07777) == (saved & 07777)) {
@@ -590,6 +603,15 @@ static void pt_set_originals_discarded(BOOL discarded)
 // /private/var read/write unlock the other file-editing tweaks use is enough.
 static bool pt_prepare_sandbox(void)
 {
+    if (file_access_applies()) {
+        NSString *message = nil;
+        if (file_access_ensure(&message) &&
+            file_access_ensure_path(@"/private/var/mobile/Library/Caches")) return true;
+        log_user("[PASSCODE] Failed: %s\n",
+                 (message ?: @"iOS refused access to the keypad folder.").UTF8String);
+        return false;
+    }
+
     if (check_sandbox_var_rw() == 0) {
         printf("[PASSCODE] app sandbox already allows /private/var read/write\n");
         return true;
@@ -690,7 +712,7 @@ static void pt_repair_typeless_telephony_dirs(void)
         if ((st.st_mode & S_IFMT) != 0) continue;
         log_user("[PASSCODE] Repairing typeless keypad folder %s (mode=%o).\n",
                  path.UTF8String, (unsigned)st.st_mode);
-        (void)vnode_apfs_chmod(path.UTF8String, S_IFDIR | (st.st_mode & 07777));
+        (void)pt_chmod(path.UTF8String, S_IFDIR | (st.st_mode & 07777));
     }
 }
 
@@ -1525,7 +1547,7 @@ bool settings_passcode_apply_digits(NSDictionary<NSString *, NSData *> *digits)
         return false;
     }
 
-    if (!kexploit_krw_ready()) {
+    if (!file_access_applies() && !kexploit_krw_ready()) {
         pt_set_summary(@"Kernel primitives are not active.");
         log_user("[PASSCODE] Failed: kernel primitives are not active. Run the chain first.\n");
         return false;
@@ -1684,7 +1706,7 @@ bool settings_passcode_restore_originals(NSString *basePath)
     // Same as apply: work from the real keypad state, not from cache.
     settings_passcode_invalidate_caches();
 
-    if (!kexploit_krw_ready()) {
+    if (!file_access_applies() && !kexploit_krw_ready()) {
         pt_set_summary(@"Kernel primitives are not active.");
         log_user("[PASSCODE] Failed: kernel primitives are not active. Run the chain first.\n");
         return false;
@@ -1903,7 +1925,7 @@ NSDictionary *settings_passcode_ensure_selected_theme(NSError **error)
     if (dir.length == 0) {
         if (error) {
             *error = [NSError errorWithDomain:@"PasscodeTheme" code:6 userInfo:@{
-                NSLocalizedDescriptionKey: @"Penumbra's style folder is unavailable."
+                NSLocalizedDescriptionKey: @"Cyanide's style folder is unavailable."
             }];
         }
         return nil;

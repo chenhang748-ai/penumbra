@@ -85,6 +85,40 @@ struct vm_map_entry {
     unsigned short user_wired_count;
 };
 
+// iOS 27 / XNU 13432 vm_map_entry layout as observed on iPhone12,3 24B156:
+//   +0x00 links.opaque  +0x08 links.next  +0x10 start  +0x18 end
+//   +0x20 opaque        +0x28 object word (kind:2/value:62)
+//   +0x30 vme_alias:12/vme_offset:52
+//   +0x38 compacted flag word (behavior at bit 1, protection at bit 4)
+// The kind is 0 for a normal vm_object, 3 for a submap; the pointer value is
+// the word with its low two kind bits masked off. The entry is 64 bytes.
+struct vm_map_links27 {
+    uint64_t opaque;
+    uint64_t next;
+    vm_map_offset_t start;
+    vm_map_offset_t end;
+};
+
+struct vm_map_entry27 {
+    struct vm_map_links27 links;
+    uint64_t opaque20;
+    uint64_t vme_object_word;
+    unsigned long long vme_alias : 12;
+    unsigned long long vme_offset : 52;
+    unsigned long long is_shared : 1;
+    unsigned long long behavior : 2;
+    unsigned long long needs_copy : 1;
+    unsigned long long protection : 3;
+    unsigned long long used_for_tpro : 1;
+    unsigned long long max_protection : 4;
+    unsigned long long inheritance : 2;
+    unsigned long long use_pmap : 1;
+    unsigned long long no_cache : 1;
+    unsigned long long vme_permanent : 1;
+    unsigned long long reserved : 47;
+};
+_Static_assert(sizeof(struct vm_map_entry27) == 0x40, "iOS 27 vm_map_entry layout");
+
 struct VMShmem vm_map_remote_page(uint64_t vmMap, uint64_t address);
 
 // Walking another task's map (vm_map_iterate_entries) once and mapping its

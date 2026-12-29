@@ -135,7 +135,7 @@ static void live_log_open_if_needed(void) {
     if (live_log_file) {
         time_t t = time(NULL); struct tm tm; localtime_r(&t, &tm);
         fprintf(live_log_file,
-                "\n# --- Penumbra live log opened %04d-%02d-%02d %02d:%02d:%02d "
+                "\n# --- Cyanide live log opened %04d-%02d-%02d %02d:%02d:%02d "
                 "(built %s, round54) ---\n",
                 tm.tm_year + 1900, tm.tm_mon + 1, tm.tm_mday,
                 tm.tm_hour, tm.tm_min, tm.tm_sec, cyanide_build_stamp());
@@ -442,13 +442,13 @@ void log_session_begin(void) {
         time_t t = time(NULL);
         struct tm tm; localtime_r(&t, &tm);
         fprintf(log_file,
-                "# Penumbra chain session %04d-%02d-%02d %02d:%02d:%02d\n",
+                "# Cyanide chain session %04d-%02d-%02d %02d:%02d:%02d\n",
                 tm.tm_year + 1900, tm.tm_mon + 1, tm.tm_mday,
                 tm.tm_hour, tm.tm_min, tm.tm_sec);
 
         // Device and build banner. Logs arrive from other people with no idea
         // what they were running on; every question about one of them so far
-        // has started with "which device, which iOS, which Penumbra".
+        // has started with "which device, which iOS, which Cyanide".
         {
             char machine[64] = {0};
             size_t sz = sizeof(machine);
@@ -505,7 +505,7 @@ void log_session_begin(void) {
             fprintf(log_file,
                     "# device %s  iOS %s (%s)  cpu %s\n"
                     "# booted %s\n"
-                    "# Penumbra %s (%s)\n",
+                    "# Cyanide %s (%s)\n",
                     machine, osVersion.UTF8String, osbuild, cpuDesc,
                     bootDesc,
                     appVersion.UTF8String, appBuild.UTF8String);

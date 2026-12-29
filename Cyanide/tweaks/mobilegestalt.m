@@ -144,10 +144,10 @@ static const MGTweak kMGTweaks[] = {
     { "Internal Storage Info", "Internal storage details in Settings.",
       "externaldrive", "Internal", MGTweakKindKeys,
       { "LBJfwOEzExRxzlAnSuI7eg", NULL }, 0, MGTweakFlagNone, NULL },
-    { "Internal Features", "Apple-internal options in Settings. Turning OTA updates back on in Penumbra clears these flags again.",
+    { "Internal Features", "Apple-internal options in Settings. Turning OTA updates back on in Cyanide clears these flags again.",
       "gearshape", "Internal", MGTweakKindInternal,
       { NULL }, 0, MGTweakFlagNone, NULL },
-    { "Metal HUD in All Apps", "Allows the Metal performance overlay in every app. Turning OTA updates back on in Penumbra clears it.",
+    { "Metal HUD in All Apps", "Allows the Metal performance overlay in every app. Turning OTA updates back on in Cyanide clears it.",
       "cpu", "Internal", MGTweakKindKeys,
       { "EqrsVvjcYDdxHBiQmGhAWw", NULL }, 0, MGTweakFlagNone, NULL },
 
@@ -438,7 +438,7 @@ BOOL mg_tweak_set(NSMutableDictionary *mg, const MGTweak *t, BOOL on, NSString *
         case MGTweakKindInternal:
             for (int i = 0; kMGInternalKeys[i]; i++) {
                 if (!mg_cachedata_set(mg, kMGInternalKeys[i], on ? 1 : 0)) {
-                    if (error) *error = @"This iOS version keeps the internal flags somewhere Penumbra can't find.";
+                    if (error) *error = @"This iOS version keeps the internal flags somewhere Cyanide can't find.";
                     return NO;
                 }
             }
@@ -449,7 +449,7 @@ BOOL mg_tweak_set(NSMutableDictionary *mg, const MGTweak *t, BOOL on, NSString *
                 return NO;
             }
             if (!mg_cachedata_set(mg, kMGIPadUIClassKey, on ? 3 : 1)) {
-                if (error) *error = @"This iOS version keeps the device class somewhere Penumbra can't find.";
+                if (error) *error = @"This iOS version keeps the device class somewhere Cyanide can't find.";
                 return NO;
             }
             for (int i = 0; kMGIPadUIKeys[i]; i++) {

@@ -65,7 +65,7 @@ enum CyanideLocationRequest {
         let selector = NSSelectorFromString("cy_runLocationURL:completion:")
         guard let handler = NSClassFromString("SceneDelegate") as? NSObject.Type,
               handler.responds(to: selector) else {
-            throw CyanideLocationRequestFailure(message: "Penumbra couldn't take the request.")
+            throw CyanideLocationRequestFailure(message: "Cyanide couldn't take the request.")
         }
         // One-shot: the first of completion, timeout or cancellation wins;
         // the others are ignored. Cancellation only detaches the caller —
@@ -96,7 +96,7 @@ enum CyanideLocationRequest {
 @available(iOS 18.0, *)
 struct SetLocationServicesIntent: SetValueIntent {
     static let title: LocalizedStringResource = "Set Location Services"
-    static let description = IntentDescription("Opens Penumbra to turn Location Services on or off.")
+    static let description = IntentDescription("Opens Cyanide to turn Location Services on or off.")
     static let openAppWhenRun: Bool = true
 
     @Parameter(title: "Location Services On")

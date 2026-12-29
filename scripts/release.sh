@@ -438,8 +438,8 @@ CHANGELOG_PENDING_SKIP_LOG="$CHANGELOG_SKIP_LOG" \
     || echo "==> changelog generation failed (continuing without it)"
 
 # 1b. Build the IPA against the newly resolved MARKETING_VERSION and
-#     CURRENT_PROJECT_VERSION. build.sh writes build/Cyanide-${VERSION}.ipa and
-#     refreshes a build/Cyanide.ipa symlink. We build *before* committing so the
+#     CURRENT_PROJECT_VERSION. build.sh writes build/Penumbra-${VERSION}.ipa and
+#     refreshes a build/Penumbra.ipa symlink. We build *before* committing so the
 #     actual IPA size can be baked into source.json in the same commit.
 # Build through the root ./build.sh, exactly like every tested build: Release,
 # ARCHS=arm64e, deployment target 16.0. Calling scripts/build.sh directly fell
@@ -477,7 +477,7 @@ if [ "$BUILD_VERSION" != "$NEW_BUILD_VERSION" ]; then
 fi
 echo "==> built bundle version: marketing=$VERSION build=$BUILD_VERSION bundle=$BUNDLE_IDENTIFIER"
 
-IPA="$PWD/build/Cyanide-${VERSION}.ipa"
+IPA="$PWD/build/Penumbra-${VERSION}.ipa"
 if [ ! -f "$IPA" ]; then
     echo "error: $IPA not found after build" >&2
     exit 1
@@ -495,7 +495,7 @@ if [ -f "$SOURCE_JSON" ]; then
     REPO_SLUG_FOR_JSON=$(echo "$ORIGIN_URL_FOR_JSON" \
         | sed -E 's#^(https?://[^/]+/|git@[^:]+:)##' \
         | sed -E 's#\.git$##')
-    DOWNLOAD_URL="https://github.com/${REPO_SLUG_FOR_JSON}/releases/download/${EFFECTIVE_TAG}/Cyanide-${VERSION}.ipa"
+    DOWNLOAD_URL="https://github.com/${REPO_SLUG_FOR_JSON}/releases/download/${EFFECTIVE_TAG}/Penumbra-${VERSION}.ipa"
     echo "==> refreshing $SOURCE_JSON: version=$VERSION size=$IPA_BYTES"
     python3 - <<PY
 import json
@@ -592,7 +592,7 @@ ORIGIN_URL=$(git remote get-url origin)
 REPO_SLUG=$(echo "$ORIGIN_URL" \
     | sed -E 's#^(https?://[^/]+/|git@[^:]+:)##' \
     | sed -E 's#\.git$##')
-RELEASE_TITLE="Cyanide ${VERSION}"   # "Cyanide 1.7.3", like earlier releases (tag stays v1.7.3)
+RELEASE_TITLE="Penumbra ${VERSION}"   # "Penumbra 2.0.3" (tag stays v2.0.3)
 
 LOCAL_TAG_SHA=""
 if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then

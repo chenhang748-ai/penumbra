@@ -13,6 +13,7 @@
 #import "kexploit/kutils.h"
 #import "kexploit/vnode.h"
 #import "kexploit/offsets.h"
+#import "kexploit/terminus_duo_selftest.h"
 #import "kpf/patchfinder.h"
 #import "utils/hexdump.h"
 #import "utils/process.h"
@@ -20,13 +21,13 @@
 #import "utils/sandbox.h"
 #import "TaskRop/RemoteCall.h"
 #import "TaskRop/PAC.h"
+#import "installer/PackageQueue.h"
 #import "research/amfi_research.h"
 #import "research/vnode_research.h"
 #import "research/sandbox_research.h"
 
 
 #import <sys/mount.h>
-
 #import <sys/stat.h>
 #import <copyfile.h>
 #import <dlfcn.h>
@@ -65,6 +66,13 @@ static uint64_t remote_msg(uint64_t obj, uint64_t sel,
 
 void five_icon_dock(void)
 {
+    if (TerminusDuoRemoteCallSupported()) {
+        NSString *error = nil;
+        BOOL ok = TerminusDuoFiveIconDemo(&error);
+        printf("[5ICON] Duo demo %s%s%s\n", ok ? "PASS" : "FAIL",
+               ok ? "" : ": ", ok ? "" : (error.UTF8String ?: "unknown"));
+        return;
+    }
     init_remote_call("SpringBoard", false);
     printf("[5ICON] Starting...\n");
 
@@ -176,7 +184,7 @@ int escape_sbx_demo2_in_session(void) {
 
     char token[0x4000];
     memset(token, 0, 0x4000);
-    if (!remote_read(tokenRemote, token, 0x4000)) {
+    if (!remote_read_string(tokenRemote, token, sizeof(token))) {
         do_remote_call_stable(100, "free", tokenRemote, 0, 0, 0, 0, 0, 0, 0);
         return -1;
     }
@@ -223,6 +231,18 @@ int escape_sbx_demo3(void) {
 
 - (void)viewDidLoad {
     [super viewDidLoad];
+
+    if ([[NSUserDefaults standardUserDefaults] boolForKey:kSettingsAutoRunKexploit]) {
+        settings_run_actions();
+    }
+    if ([[NSUserDefaults standardUserDefaults] boolForKey:@"TerminusAutoConfirmQueue"]) {
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1 * NSEC_PER_SEC)),
+                       dispatch_get_main_queue(), ^{
+            BOOL started = [[PackageQueue sharedQueue] commit];
+            printf("[INSTALLER] TerminusAutoConfirmQueue commit started=%d\n",
+                   started);
+        });
+    }
 
     return;
     // Do any additional setup after loading the view.

@@ -1,72 +1,99 @@
-<div align="center">
-  <img src="Cyanide/Assets.xcassets/AppIcon.appiconset/icon-ios-1024x1024.png" width="128" alt="Penumbra App 图标">
-  <h1>Penumbra</h1>
-  <p><a href="README.md">English</a> | 简体中文</p>
-</div>
+<p align="center">
+  <img src="Cyanide/Assets.xcassets/AppIcon.appiconset/icon-ios-1024x1024.png" alt="Penumbra 图标：带发光弧线的深色圆盘" width="128">
+</p>
 
-Penumbra 是一个面向 **iOS 27.0 – 27.2.1** 的**半越狱**工具，由 [Cyandie](https://github.com/kolbicz/Cyanide) 改造而来：把
-[Terminus](https://github.com/Revealer-team/Terminus)（基于 ANE 的内核读写）和
-Cyanide 的用户空间 tweak 注入结合起来。
+<h1 align="center">Penumbra</h1>
 
-布局和功能入口沿用 Cyandie：还是原来那五个 tab（Home、Packages、Sources、Log、Settings），工具集也一致。Penumbra 改的是名字、App 图标（浅色 / 深色）和用户可见文案。
+<p align="center">面向 iOS 27.0 至 27.2.1 的半越狱工具。</p>
 
-- **手动激活**：在 Home tab 点 **Run Exploit**——匹配精确的机型/build profile → 解 KASLR → 拉起 ANE 内核原语 → 校验内核读写。
-- **激活之后**：内核读写、用户空间注入（SpringBoard / App tweak）以及内置工具集可用。
-- **半越狱**：不绕 SPTM/PPL、无 bootstrap、不持久化；重启即失效，需要重新点一次。
+<p align="center"><a href="README.md">English</a> | 简体中文</p>
 
-## 命名
+Penumbra 把 [Terminus](https://github.com/Revealer-team/Terminus) 的内核读写原语与
+[Cyanide](https://github.com/kolbicz/Cyanide-terminus) 的插件层结合起来，在原生
+SwiftUI 应用中提供 SpringBoard 插件、文件工具和系统工具。
 
-App 里所有用户可见文案都是 Penumbra。内部标识保留原名，避免已有数据和链接失效：`cyanide://` 与 `penumbra://` URL scheme、`Cyanide*` 开头的 UserDefaults key，以及类和文件名（`Cyanide.app`、`CyanideControls.appex`、`Cyanide.xcodeproj`）。显示名是 Penumbra。
+> [!WARNING]
+> 运行时可能导致设备崩溃或重启，部分工具修改的系统文件在重启后仍然有效。
+> 请先备份，并且只在自己的设备上使用。
 
-## 支持的机型
+## 功能范围
 
-支持范围绑定到精确的机型和系统 build。本版本内置 **18 条 profile**，均带内核读写能力；其中 17 条经真机验证，iPhone 15 Pro Max 的 27.2.1 条目由与之逐字节相同的 iPhone16,1 kernelcache 推导而来，尚未在该机型上真机验证：
+| iOS 27 上可用 | 不提供 |
+| --- | --- |
+| 当前启动期间的内核读写 | 绕过 SPTM/PPL |
+| 一次性 SpringBoard 插件，例如 App Switcher Grid | 运行未签名代码 |
+| Process Viewer、System Info、File Browser | bootstrap 或包管理器 |
+| 屏蔽 OTA 更新 | 写入系统分区 |
 
-| 机型 | build | 系统 |
+注销（respring）或重启后会话结束，需要重新激活。
+
+以下功能在 iOS 27 上可见但已禁用，应用内会显示原因：
+
+- **实时插件：** StatBar、NSBar、NiceBar Lite、Axon Lite、Gravity Lite、Themer、
+  SnowBoard Lite、LiveWP、Dynamic Stage Lite、FastLockX Lite、QuickLoader、RepoTweaks
+- **需要其他系统进程的功能：** Force Quit、Location Simulator、Powercuff、
+  CarPlay without Siri、JIT Enabler、App Decrypt
+- **尚未适配：** iPad Dock、SpringBoard Tools
+
+## 兼容性
+
+机型和 iOS build 都必须与内置 profile 完全匹配。可在“设置 → 通用 → 关于本机”中点按
+iOS 版本查看 build。
+
+| 设备 | iOS | 状态 |
 | --- | --- | --- |
-| iPhone 11（`iPhone12,1`） | `24B156` / `24B119` | 27.2.1 / 27.2 |
-| iPhone 11 Pro（`iPhone12,3`） | `24B156` | 27.2.1 |
-| iPhone SE 2（`iPhone12,8`） | `24A446` / `24B156` | 27.0.1 / 27.2.1 |
-| iPad mini A17 Pro（`iPad16,1`） | `24B156` | 27.2.1 |
-| iPhone 14 Pro Max（`iPhone15,3`） | `24B156` / `24B5089g` | 27.2.1 / 27.2 beta 2 |
-| iPhone 15 Pro（`iPhone16,1`） | `24B156` | 27.2.1 |
-| iPhone 15 Pro Max（`iPhone16,2`） | `24A446` / `24B156` | 27.0.1 / 27.2.1（推导而来，尚未真机验证） |
-| iPhone 16e（`iPhone17,5`） | `24A446` | 27.0.1 |
-| iPhone 17 Pro（`iPhone18,1`） | `24A446` | 27.0.1 |
-| iPhone 17 Pro Max（`iPhone18,2`） | `24B156` | 27.2.1 |
-| iPhone 18 Pro（`iPhone19,2`） | `24A446` | 27.0.1 |
-| iPhone Duo（`iPhone19,4`） | `24A94425` / `24A94232` / `24B91034` | 27.1 / 27.1 / 27.2.1 |
+| iPhone 16（`iPhone17,3`） | 27.0.1（`24A446`） | 已用 Penumbra 测试 |
+| 其他 iPhone 13 至 18 机型、iPhone Duo | 27.0 至 27.2.1，因机型而异 | 以上游为准，见 [Beta 4 机型列表](docs/releases/RELEASE_NOTES_BETA_4.md#supported-iphones-on-ios-27) |
+| iPhone 11 系列、iPhone SE（第 2 代） | 27.2、27.2.1 | 插件暂不可用，部分文件工具可能可用 |
+| iPhone 12 系列 | 所有版本 | 内核访问失败，已关闭 |
+| iPad | 所有版本 | 不支持 |
+| 所有设备 | 27.3 及以上 | 不支持，Apple 已修复漏洞 |
 
-未知的机型/build 组合会在 ANE 初始化前直接失败（fail closed）。
-iOS 27.3 及以上不支持（ANE 解析器漏洞已在那里修复）。
+## 安装
+
+1. 从[最新版本](https://github.com/TararaDotJoshua/penumbra/releases/latest)下载 IPA。
+2. IPA 未签名。请用 AltStore 或 Sideloadly 安装，或使用自己的证书签名。
+3. 打开 Penumbra 并激活。
+
+也可以在 AltStore 中添加此源：
+
+```text
+https://raw.githubusercontent.com/TararaDotJoshua/penumbra/main/source.json
+```
 
 ## 构建
 
-GitHub Actions 工作流 **Build Penumbra IPA** 跑在 `xcode-27` runner（Xcode 27.1）上，产出未签名 IPA 并作为 `Penumbra-IPA` artifact 上传。本地构建：
+需要 Mac 和带 iOS 27 SDK 的 Xcode。
 
 ```sh
-SDK=iphoneos ARCHS=arm64e ./build.sh
+git clone https://github.com/TararaDotJoshua/penumbra.git
+cd penumbra
+./build.sh
 ```
 
-产物：`build/Penumbra-<version>.ipa`（arm64e，未签名，需自行签名），`build/Penumbra.ipa` 是指向最新产物的软链。版本固定为 `0.0.1`（`Cyanide.xcodeproj` 里的 `MARKETING_VERSION`）。
+未签名的 arm64e IPA 会写入 `build/Penumbra-<version>.ipa`。也可以在 Xcode 中打开
+`Cyanide.xcodeproj`，使用 **Cyanide** scheme 构建。
 
-Bundle ID：`com.sociart.penumbra`（扩展：`com.sociart.penumbra.controls`）。
+运行测试：`./scripts/run-tests.sh`，不需要设备。
 
-## 目录
+## 参与贡献
 
-- `Cyanide/` — App 与工具集
-  - `Cyanide/Base.lproj/Main.storyboard` — 五 tab 根视图（`MainTabBarController`）
-  - `Cyanide/installer/` — Home tab、包与源管理
-  - `Cyanide/Assets.xcassets/AppIcon.appiconset` — App 图标（浅色 / 深色）
-- `CyanideControls/` — 控制中心控件与快捷指令 intent
-- `Cyanide/terminus/` — 内嵌的 Terminus：源码、模板、device profiles
-- `Cyanide/kexploit/` — 内核利用胶水层与 Terminus 桥接
+欢迎提交问题和设备测试结果。请参阅 [CONTRIBUTING.md](CONTRIBUTING.md)；
+私密报告请参阅 [SECURITY.md](SECURITY.md)。
 
-## 致谢与许可
+## 致谢
 
-Penumbra 基于 **[Cyandie](https://github.com/kolbicz/Cyanide)**（内嵌 Terminus 与 Cyanide 的 iOS 27 半越狱项目）改造而来，其上游为：
+- [Terminus](https://github.com/Revealer-team/Terminus)（Revealer 团队）：内核读写
+- [Cyanide-terminus](https://github.com/kolbicz/Cyanide-terminus)（Kolbicz）：插件层与 iOS 27 支持
+- [Cyanide](https://github.com/zeroxjf/cyanide)（zeroxjf）：原始应用
+- [SemiJB27](https://github.com/mingzi88066/SemiJB27)（mingzi88066）：Penumbra 的起点
+- [Mariaax/penumbra](https://github.com/Mariaax/penumbra)：上游 Penumbra 仓库，包含 soci-art 等人的工作
 
-- [Terminus](https://github.com/Revealer-team/Terminus) — GPL-3.0（含 Dopamine 例外）
-- Cyanide — AGPL-3.0
+各插件和工具的作者见[上游 README](docs/upstream/README.md) 和
+[Beta 4 说明](docs/releases/RELEASE_NOTES_BETA_4.md#credits)。
 
-Penumbra 沿用相同的许可。
+## 许可证
+
+Penumbra 采用 [AGPL-3.0](LICENSE)。源自 Terminus 的部分采用
+[GPL-3.0](Cyanide/terminus/LICENSE-Terminus-GPL-3.0.txt)，详见
+[Terminus 声明](Cyanide/terminus/NOTICE-Terminus.txt)。其他第三方组件保留各自的许可证。

@@ -14,7 +14,7 @@ body:
     attributes:
       label: What happened?
       description: What did you try, and what went wrong?
-      placeholder: "I enabled StatBar, tapped Apply Tweaks, and SpringBoard resprung but the overlay never appeared."
+      placeholder: "I activated, turned on App Switcher Grid, and SpringBoard resprung but the switcher did not change."
     validations:
       required: true
 
@@ -22,15 +22,16 @@ body:
     id: device
     attributes:
       label: Device
-      placeholder: "iPhone 15 Pro, iPad Pro M4, etc."
+      placeholder: "iPhone 16 (iPhone17,3)"
     validations:
       required: true
 
   - type: input
     id: ios-version
     attributes:
-      label: iOS version
-      placeholder: "18.7.1, 26.0.1, etc."
+      label: iOS version and build
+      description: Settings → General → About, then tap iOS Version to see the build.
+      placeholder: "27.0.1 (24A446)"
     validations:
       required: true
 
@@ -38,5 +39,5 @@ body:
     id: extra
     attributes:
       label: Anything else?
-      description: Optional. Add Cyanide version, logs, screenshots, install method, or whether it worked before.
-      placeholder: "Cyanide v1.2.8, installed with AltStore. Log/screenshot here..."
+      description: Optional. Add Penumbra version, logs (remove anything private first), screenshots, install method, or whether it worked before.
+      placeholder: "Penumbra 2.0.3, installed with AltStore. Log/screenshot here..."

@@ -3,6 +3,7 @@
 //  Cyanide
 //
 
+#import "utils/file_access.h"
 #import "FBAppContainers.h"
 #import "SettingsViewController.h"
 
@@ -300,6 +301,8 @@ static FBAppContainer *fb_make_container(NSString *dir, FBContainerKind kind, BO
         }
     } else {
         c.displayName = identifier;   // app groups, system groups, unknown apps
+        // iOS 27 can't read app bundles; the system still hands out the icon.
+        if (kind == FBContainerKindData && file_access_applies()) c.icon = fb_app_icon(@"", identifier);
     }
     return c;
 }
@@ -477,7 +480,15 @@ NSArray<FBAppContainer *> *fb_app_data_containers(void)
     for (NSString *uuid in [NSFileManager.defaultManager contentsOfDirectoryAtPath:kDataParent error:nil]) {
         FBAppContainer *c = fb_container_for_path([kDataParent stringByAppendingPathComponent:uuid], NO);
         // Only containers of an app we can name (not leftovers or unknowns).
-        if (c.kind == FBContainerKindData && c.executableName) [out addObject:c];
+        if (c.kind != FBContainerKindData) continue;
+        if (c.executableName) {
+            [out addObject:c];
+        } else if (file_access_applies()) {
+            // iOS 27: app bundles can't be read, so no app has a known
+            // executable. List by identifier; nothing is deleted from this list.
+            c.systemApp = [c.identifier hasPrefix:@"com.apple."];
+            [out addObject:c];
+        }
     }
     return out;
 }

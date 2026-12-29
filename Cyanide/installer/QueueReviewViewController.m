@@ -27,7 +27,6 @@ typedef NS_ENUM(NSInteger, QueueReviewSection) {
 
 static BOOL QueuePackageIsHideHomeBar(Package *pkg)
 {
-    if (pkg.kind == PackageInstallKindHideHomeBar) return YES;
     return pkg.kind == PackageInstallKindRepoTweak &&
            [pkg.repoTweakID isEqualToString:@"lightsaber.hide-homebar"];
 }
@@ -334,17 +333,11 @@ static BOOL QueuePackageIsHideHomeBar(Package *pkg)
     NSString *label;
     switch ((QueueReviewSection)section) {
         case QueueReviewSectionInstall:
-            if (allSameKind && commonKind == PackageInstallKindNanoRegistry) label = @"Apply";
-            else if (allSameKind && commonKind == PackageInstallKindCallRecordingSound) label = @"Silence";
-            else if (allSameKind && commonKind == PackageInstallKindHideHomeBar) label = @"Hide";
-            else if (allSameKind && commonKind == PackageInstallKindRepoTweak) label = @"Install";
+            if (allSameKind && commonKind == PackageInstallKindRepoTweak) label = @"Install";
             else label = @"Activate";
             break;
         case QueueReviewSectionUninstall:
-            if (allSameKind && commonKind == PackageInstallKindNanoRegistry) label = @"Remove";
-            else if (allSameKind && commonKind == PackageInstallKindCallRecordingSound) label = @"Restore";
-            else if (allSameKind && commonKind == PackageInstallKindHideHomeBar) label = @"Restore";
-            else if (allSameKind && commonKind == PackageInstallKindRepoTweak) label = @"Remove";
+            if (allSameKind && commonKind == PackageInstallKindRepoTweak) label = @"Remove";
             else label = @"Deactivate";
             break;
         case QueueReviewSectionReApply: label = @"Already Active"; break;
@@ -414,18 +407,6 @@ static BOOL QueuePackageIsHideHomeBar(Package *pkg)
     switch (s) {
         case QueueReviewSectionInstall:
             switch (pkg.kind) {
-                case PackageInstallKindNanoRegistry:
-                    cell.detailTextLabel.text = @"Pending override apply";
-                    cell.detailTextLabel.textColor = self.view.tintColor;
-                    break;
-                case PackageInstallKindCallRecordingSound:
-                    cell.detailTextLabel.text = @"Pending sound silence";
-                    cell.detailTextLabel.textColor = UIColor.systemOrangeColor;
-                    break;
-                case PackageInstallKindHideHomeBar:
-                    cell.detailTextLabel.text = @"Runs alone; respring required";
-                    cell.detailTextLabel.textColor = UIColor.systemOrangeColor;
-                    break;
                 case PackageInstallKindRepoTweak:
                     cell.detailTextLabel.text = @"Install pending";
                     cell.detailTextLabel.textColor = UIColor.systemGreenColor;
@@ -438,18 +419,6 @@ static BOOL QueuePackageIsHideHomeBar(Package *pkg)
             break;
         case QueueReviewSectionUninstall:
             switch (pkg.kind) {
-                case PackageInstallKindNanoRegistry:
-                    cell.detailTextLabel.text = @"Pending override remove";
-                    cell.detailTextLabel.textColor = UIColor.systemRedColor;
-                    break;
-                case PackageInstallKindCallRecordingSound:
-                    cell.detailTextLabel.text = @"Pending sound restore";
-                    cell.detailTextLabel.textColor = UIColor.systemGreenColor;
-                    break;
-                case PackageInstallKindHideHomeBar:
-                    cell.detailTextLabel.text = @"Pending respring restore";
-                    cell.detailTextLabel.textColor = UIColor.systemGreenColor;
-                    break;
                 case PackageInstallKindRepoTweak:
                     cell.detailTextLabel.text = @"Removal pending";
                     cell.detailTextLabel.textColor = UIColor.systemRedColor;

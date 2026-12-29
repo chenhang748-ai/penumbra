@@ -1,100 +1,134 @@
-<div align="center">
-  <img src="Cyanide/Assets.xcassets/AppIcon.appiconset/icon-ios-1024x1024.png" width="128" alt="Penumbra app icon">
-  <h1>Penumbra</h1>
-  <p>English | <a href="README.zh-CN.md">简体中文</a></p>
-</div>
+<p align="center">
+  <img src="Cyanide/Assets.xcassets/AppIcon.appiconset/icon-ios-1024x1024.png" alt="Penumbra icon: a dark disc with a glowing crescent" width="128">
+</p>
 
-Penumbra is a **semi-jailbreak** for iOS 27.0 – 27.2.1, derived from
-[Cyandie](https://github.com/kolbicz/Cyanide). It combines
-[Terminus](https://github.com/Revealer-team/Terminus) (ANE-based kernel
-read/write) with Cyanide's userland tweak injection.
+<h1 align="center">Penumbra</h1>
 
-The layout and entry points are Cyandie's: the same five tabs (Home, Packages,
-Sources, Log, Settings) and the same tool set. Penumbra changes the name, the
-app icon (light and dark), and the user-visible wording.
+<p align="center">A semi-jailbreak for iOS 27.0 to 27.2.1.</p>
 
-- **Manual activation**: open the Home tab and tap **Run Exploit**. It matches
-  the exact device/build profile, resolves KASLR, brings up the ANE kernel
-  primitive and verifies kernel R/W.
-- **After activation**: kernel read/write, userland injection (SpringBoard /
-  app tweaks) and the bundled tool set become available.
-- **Semi-jailbreak**: no SPTM/PPL bypass, no bootstrap, no persistence. A
-  reboot ends the session; tap again to re-activate.
+<p align="center">
+  <a href="https://github.com/TararaDotJoshua/penumbra/releases/latest"><img src="https://img.shields.io/github/v/release/TararaDotJoshua/penumbra" alt="Latest release"></a>
+  <a href="https://github.com/TararaDotJoshua/penumbra/actions/workflows/build-ipa.yml"><img src="https://github.com/TararaDotJoshua/penumbra/actions/workflows/build-ipa.yml/badge.svg?branch=main" alt="Build status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="License: AGPL-3.0"></a>
+</p>
 
-## Naming
+<p align="center">English | <a href="README.zh-CN.md">简体中文</a></p>
 
-Everything visible in the app says Penumbra. Internal identifiers keep their
-original names so existing data and links keep working: the `cyanide://` and
-`penumbra://` URL schemes, the `Cyanide*` UserDefaults keys, and the class and
-file names (`Cyanide.app`, `CyanideControls.appex`, `Cyanide.xcodeproj`). The
-display name is Penumbra.
+Penumbra pairs the [Terminus](https://github.com/Revealer-team/Terminus) kernel
+read/write primitive with the
+[Cyanide](https://github.com/kolbicz/Cyanide-terminus) tweak layer. You get
+SpringBoard tweaks, file tools and system tools in a native SwiftUI app.
 
-## Supported devices
+> [!WARNING]
+> A run can crash or restart your device, and some tools change system files
+> that stay changed after a restart. Back up first, and use it only on a device
+> you own.
 
-Support is tied to an exact device and OS build. This build ships **18
-profiles**, all with kernel read/write capability, and all eighteen are
-validated on-device for it:
+## What it does and doesn't do
 
-| Device | Build | iOS |
+| Works on iOS 27 | Not available |
+| --- | --- |
+| Kernel read/write for the current boot | SPTM/PPL bypass |
+| One-shot SpringBoard tweaks, such as App Switcher Grid | Running unsigned code |
+| Process Viewer, System Info and File Browser | Bootstrap or package manager |
+| OTA update blocking | Writing to the system volume |
+
+A respring or restart ends the session, and you activate again.
+
+Some features are visible but turned off on iOS 27, and the app shows why:
+
+- **Live tweaks:** StatBar, NSBar, NiceBar Lite, Axon Lite, Gravity Lite,
+  Themer, SnowBoard Lite, LiveWP, Dynamic Stage Lite, FastLockX Lite,
+  QuickLoader and RepoTweaks
+- **Features that need another system process:** Force Quit, Location
+  Simulator, Powercuff, CarPlay without Siri, JIT Enabler and App Decrypt
+- **Not adapted yet:** iPad Dock and SpringBoard Tools
+
+## Compatibility
+
+Both the model and the exact iOS build must match a built-in profile. To find
+your build, go to Settings → General → About and tap iOS Version.
+
+| Device | iOS | Status |
 | --- | --- | --- |
-| iPhone 11 (`iPhone12,1`) | `24B156` / `24B119` | 27.2.1 / 27.2 |
-| iPhone 11 Pro (`iPhone12,3`) | `24B156` | 27.2.1 |
-| iPhone SE 2 (`iPhone12,8`) | `24A446` / `24B156` | 27.0.1 / 27.2.1 |
-| iPad mini A17 Pro (`iPad16,1`) | `24B156` | 27.2.1 |
-| iPhone 14 Pro Max (`iPhone15,3`) | `24B156` / `24B5089g` | 27.2.1 / 27.2 beta 2 |
-| iPhone 15 Pro (`iPhone16,1`) | `24B156` | 27.2.1 |
-| iPhone 15 Pro Max (`iPhone16,2`) | `24A446` / `24B156` | 27.0.1 / 27.2.1 |
-| iPhone 16e (`iPhone17,5`) | `24A446` | 27.0.1 |
-| iPhone 17 Pro (`iPhone18,1`) | `24A446` | 27.0.1 |
-| iPhone 17 Pro Max (`iPhone18,2`) | `24B156` | 27.2.1 |
-| iPhone 18 Pro (`iPhone19,2`) | `24A446` | 27.0.1 |
-| iPhone Duo (`iPhone19,4`) | `24A94425` / `24A94232` / `24B91034` | 27.1 / 27.1 / 27.2.1 |
+| iPhone 16 (`iPhone17,3`) | 27.0.1 (`24A446`) | Tested with Penumbra |
+| Other iPhone 13 to 18 models, iPhone Duo | 27.0 to 27.2.1, depending on the model | Follows upstream; see the [Beta 4 device list](docs/releases/RELEASE_NOTES_BETA_4.md#supported-iphones-on-ios-27) |
+| iPhone 11 family, iPhone SE (2nd generation) | 27.2, 27.2.1 | Tweaks don't work yet; some file tools may |
+| iPhone 12 family | Any | Turned off, because kernel access fails |
+| iPad | Any | Not supported |
+| Any device | 27.3 and later | Not supported; Apple fixed the bug |
 
-Unknown device/build pairs fail closed before the ANE initialisation.
-iOS 27.3 and later are not supported (the ANE parser bug is fixed there).
+## Install
 
-On 27.2.1 the upstream Terminus profiles carry no process-lookup addresses, so
-the app cannot find its own `proc` and the sandbox escape that Daemon Manager,
-File Browser and the other `/private/var` tools depend on does not run
-(`proc_self unresolved` in the log). The iPhone16,2 / `24B156` profile here
-adds `allproc`, `pid_hash_descriptor` and `kernproc` from the signed offsets
-DB (`remotecall.evidence.proc_lookup` in the profile); not yet run on a device.
+1. Download the IPA from the
+   [latest release](https://github.com/TararaDotJoshua/penumbra/releases/latest).
+2. The IPA is unsigned. Install it with AltStore or Sideloadly, or sign it with
+   your own certificate.
+3. Open Penumbra and tap **Activate**.
+
+You can also add this source to AltStore:
+
+```text
+https://raw.githubusercontent.com/TararaDotJoshua/penumbra/main/source.json
+```
 
 ## Build
 
-GitHub Actions workflow **Build Penumbra IPA** runs on the `xcode-27` runner
-(Xcode 27.1) and uploads an unsigned IPA as the `Penumbra-IPA` artifact. Local
-build:
+You need a Mac and Xcode with the iOS 27 SDK.
 
 ```sh
-SDK=iphoneos ARCHS=arm64e ./build.sh
+git clone https://github.com/TararaDotJoshua/penumbra.git
+cd penumbra
+./build.sh
 ```
 
-Output: `build/Penumbra-<version>.ipa` (arm64e, unsigned — sign it yourself),
-with `build/Penumbra.ipa` symlinked to the latest build. The version is fixed
-at `0.0.1` (`MARKETING_VERSION` in `Cyanide.xcodeproj`).
+This writes an unsigned arm64e IPA to `build/Penumbra-<version>.ipa`. To build
+in Xcode instead, open `Cyanide.xcodeproj` and use the **Cyanide** scheme.
 
-Bundle identifier: `com.sociart.penumbra` (extension:
-`com.sociart.penumbra.controls`).
+Run the tests with `./scripts/run-tests.sh`. They don't need a device.
 
-## Layout
+## Project layout
 
-- `Cyanide/` — the app and tool set
-  - `Cyanide/Base.lproj/Main.storyboard` — the five-tab root (`MainTabBarController`)
-  - `Cyanide/installer/` — Home tab, package and source management
-  - `Cyanide/Assets.xcassets/AppIcon.appiconset` — app icon, light and dark
-- `CyanideControls/` — Control Center controls and Shortcuts intents
-- `Cyanide/terminus/` — embedded Terminus: sources, templates, device profiles
-- `Cyanide/kexploit/` — kernel exploit glue and the Terminus bridge
+| Path | Contents |
+| --- | --- |
+| `Cyanide/` | App, tweaks and tools |
+| `Cyanide/Penumbra/` | Penumbra's SwiftUI interface |
+| `Cyanide/terminus/` | Embedded Terminus kernel read/write and device profiles |
+| `Cyanide/kexploit/` | Kernel access glue and the Terminus backend |
+| `CyanideControls/` | Control Center extension |
+| `scripts/`, `tests/` | Build and release scripts, and host-side tests |
+| `docs/` | Past release notes and the upstream README |
 
-## Credits and licence
+The Xcode project and folders keep the Cyanide name so upstream changes are
+easier to merge.
 
-Penumbra is built on **[Cyandie](https://github.com/kolbicz/Cyanide)**
-(the iOS 27 semi-jailbreak project that embeds Terminus and Cyanide), which in
-turn builds on:
+## Contributing
 
-- [Terminus](https://github.com/Revealer-team/Terminus) — GPL-3.0 (with the
-  Dopamine exception)
-- Cyanide — AGPL-3.0
+Bug reports and device test results are welcome. See
+[CONTRIBUTING.md](CONTRIBUTING.md), and [SECURITY.md](SECURITY.md) for private
+reports.
 
-Penumbra follows the same licences.
+## Credits
+
+Penumbra builds on other people's work:
+
+- [Terminus](https://github.com/Revealer-team/Terminus) by the Revealer team:
+  kernel read/write
+- [Cyanide-terminus](https://github.com/kolbicz/Cyanide-terminus) by Kolbicz:
+  tweak layer and iOS 27 support
+- [Cyanide](https://github.com/zeroxjf/cyanide) by zeroxjf: the original app
+- [SemiJB27](https://github.com/mingzi88066/SemiJB27) by mingzi88066: the
+  project Penumbra started from
+- [Mariaax/penumbra](https://github.com/Mariaax/penumbra): the upstream
+  Penumbra repository, with work by soci-art and others
+
+The [upstream README](docs/upstream/README.md) and the
+[Beta 4 notes](docs/releases/RELEASE_NOTES_BETA_4.md#credits) credit the authors
+of individual tweaks and tools.
+
+## License
+
+Penumbra is licensed under [AGPL-3.0](LICENSE). The parts derived from Terminus
+are under [GPL-3.0](Cyanide/terminus/LICENSE-Terminus-GPL-3.0.txt), as described
+in the [Terminus notice](Cyanide/terminus/NOTICE-Terminus.txt). Other
+third-party components keep their own licenses.

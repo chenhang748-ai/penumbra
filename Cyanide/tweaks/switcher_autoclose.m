@@ -116,8 +116,15 @@ static uint64_t ac_switcher(const char **deleteSelOut)
 {
     for (size_t c = 0; c < sizeof(kACSwitcherClasses) / sizeof(kACSwitcherClasses[0]); c++) {
         uint64_t cls = r_class(kACSwitcherClasses[c]);
-        if (!r_is_objc_ptr(cls) || !r_responds(cls, "sharedInstance")) continue;
-        uint64_t inst = r_msg2_main(cls, "sharedInstance", 0, 0, 0, 0);
+        if (!r_is_objc_ptr(cls)) continue;
+        // iOS 27 has +sharedInstanceIfExists, which never starts the switcher's
+        // heavy init; there, don't fall back to the creating accessor.
+        uint64_t inst = 0;
+        if (r_responds(cls, "sharedInstanceIfExists"))
+            inst = r_msg2_main(cls, "sharedInstanceIfExists", 0, 0, 0, 0);
+        if (!r_is_objc_ptr(inst) && NSProcessInfo.processInfo.operatingSystemVersion.majorVersion < 27 &&
+            r_responds(cls, "sharedInstance"))
+            inst = r_msg2_main(cls, "sharedInstance", 0, 0, 0, 0);
         if (!r_is_objc_ptr(inst)) continue;
         for (size_t s = 0; s < sizeof(kACDeleteSelectors) / sizeof(kACDeleteSelectors[0]); s++) {
             if (r_responds(inst, kACDeleteSelectors[s])) {

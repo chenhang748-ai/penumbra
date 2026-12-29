@@ -93,6 +93,8 @@ bool lara_upside_down_enable_in_session(void)
     uint64_t home        = lara_instance_method("SBHomeScreenViewController", "supportedInterfaceOrientations");
     uint64_t lock        = lara_instance_method("SBCoverSheetPrimarySlidingViewController", "supportedInterfaceOrientations");
     uint64_t mode        = lara_instance_method("SBTraitsSceneParticipantDelegate", "_orientationMode");
+    // iOS 27 renamed it; still an integer mode, read by _supportedOrientations.
+    if (!mode) mode      = lara_instance_method("SBTraitsSceneParticipantDelegate", "_orientationModeForDisplayConfiguration:");
     uint64_t supported   = lara_instance_method("SBTraitsSceneParticipantDelegate", "_supportedOrientations");
     uint64_t return1     = lara_instance_method("SBCoverSheetPrimarySlidingViewController", "_canShowWhileLocked");
     uint64_t return6     = lara_instance_method("SBShelfExpansionSwitcherModifier", "transactionCompletionOptions");
@@ -369,14 +371,29 @@ NSArray<NSDictionary *> *lara_jit_candidate_apps(void)
 
 const char *const kLaraFreeProfileXattr = "com.apple.installd.validatedByFreeProfile";
 
-NSArray<NSDictionary *> *lara_sideloaded_apps(void)
+NSArray<NSDictionary *> *lara_sideloaded_apps(NSString **errorOut)
 {
+    if (errorOut) *errorOut = nil;
     NSString *root = @"/var/containers/Bundle/Application";
     NSFileManager *fm = NSFileManager.defaultManager;
     NSMutableArray *apps = [NSMutableArray array];
-    for (NSString *uuid in [fm contentsOfDirectoryAtPath:root error:nil]) {
+    NSError *error = nil;
+    NSArray<NSString *> *uuids = [fm contentsOfDirectoryAtPath:root error:&error];
+    if (!uuids) {
+        if (errorOut) *errorOut = [NSString stringWithFormat:@"Could not read app containers: %@",
+                                   error.localizedDescription ?: @"access denied"];
+        return nil;
+    }
+    for (NSString *uuid in uuids) {
         NSString *container = [root stringByAppendingPathComponent:uuid];
-        for (NSString *item in [fm contentsOfDirectoryAtPath:container error:nil]) {
+        NSError *containerError = nil;
+        NSArray<NSString *> *items = [fm contentsOfDirectoryAtPath:container error:&containerError];
+        if (!items) {
+            if (errorOut) *errorOut = [NSString stringWithFormat:@"Could not read %@: %@",
+                                       container, containerError.localizedDescription ?: @"access denied"];
+            return nil;
+        }
+        for (NSString *item in items) {
             if (![item.pathExtension isEqualToString:@"app"]) continue;
             NSString *appPath = [container stringByAppendingPathComponent:item];
             if (![fm fileExistsAtPath:[appPath stringByAppendingPathComponent:@"embedded.mobileprovision"]]) continue;
@@ -430,12 +447,20 @@ static NSString *lara_card_name(NSString *dir)
     return dir.lastPathComponent.stringByDeletingPathExtension;
 }
 
-NSArray<NSDictionary *> *lara_wallet_cards(void)
+NSArray<NSDictionary *> *lara_wallet_cards(NSString **errorOut)
 {
+    if (errorOut) *errorOut = nil;
     NSString *root = @"/var/mobile/Library/Passes/Cards";
     NSFileManager *fm = NSFileManager.defaultManager;
     NSMutableArray *cards = [NSMutableArray array];
-    for (NSString *entry in [fm contentsOfDirectoryAtPath:root error:nil]) {
+    NSError *error = nil;
+    NSArray<NSString *> *entries = [fm contentsOfDirectoryAtPath:root error:&error];
+    if (!entries) {
+        if (errorOut) *errorOut = [NSString stringWithFormat:@"Could not read Wallet cards: %@",
+                                   error.localizedDescription ?: @"access denied"];
+        return nil;
+    }
+    for (NSString *entry in entries) {
         NSString *dir = [root stringByAppendingPathComponent:entry];
         NSMutableArray<NSString *> *dirs = [NSMutableArray arrayWithObject:dir];
         // Some iOS versions nest the card bundles one level deeper.
@@ -503,4 +528,3 @@ BOOL lara_wallet_card_restore(NSDictionary *card, NSString **errorOut)
     printf("[LARA] card art restored: %s\n", image.UTF8String);
     return YES;
 }
-

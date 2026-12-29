@@ -572,6 +572,12 @@ bool floatingdock_apply_in_session(void)
         log_user("[FLOATING-DOCK] The iPad Dock is still active in SpringBoard.\n");
         return true;
     }
+    // iOS 27's factory checks for iPad hardware itself, so opening the class
+    // gates below would patch SpringBoard and still get no Dock.
+    if (NSProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 27) {
+        log_user("[FLOATING-DOCK] iPad Dock isn't adapted to iOS 27 yet. Nothing changed.\n");
+        return false;
+    }
 
     uint64_t controllerCls = r_class("SBFloatingDockController");
     uint64_t coverSheetCls = r_class("SBCoverSheetPrimarySlidingViewController");
@@ -720,7 +726,7 @@ bool floatingdock_apply_in_session(void)
     }
 
     if (!floatingdock_persist_controller(floatingController)) {
-        log_user("[FLOATING-DOCK] Warning: the new controller could not be retained and saved; do not reapply after restarting Penumbra without respringing.\n");
+        log_user("[FLOATING-DOCK] Warning: the new controller could not be retained and saved; do not reapply after restarting Cyanide without respringing.\n");
     }
 
     bool libraryDefaultsReady = floatingdock_enable_library_defaults_for_controller(floatingController);

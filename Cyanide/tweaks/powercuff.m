@@ -79,7 +79,7 @@ bool powercuff_apply(const char *level)
         // re-apply sets the same mode, so retrying it is harmless).
         ok = r_last_call_ok();
         // Observation window while still attached: compared with the state
-        // after teardown, it tells "never took effect" from "lost when Penumbra
+        // after teardown, it tells "never took effect" from "lost when Cyanide
         // detached" (e.g. thermalmonitord restarting). Not a settle: 1.3.6
         // settled before each message, as r_msg2 still does.
         usleep(1000000);

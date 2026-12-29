@@ -27,7 +27,7 @@ enum LocationServicesAction: String, AppEnum {
 
 struct LocationServicesShortcutIntent: AppIntent {
     static let title: LocalizedStringResource = "Location Services"
-    static let description = IntentDescription("Opens Penumbra to turn Location Services on, off, or toggle it.")
+    static let description = IntentDescription("Opens Cyanide to turn Location Services on, off, or toggle it.")
     static let openAppWhenRun: Bool = true
 
     @Parameter(title: "Action", default: .toggle)

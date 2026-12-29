@@ -29,5 +29,8 @@ void lockedpreviews_forget_remote_state(void);
 bool lockedpreviews_relock_pending(void);
 // SpringBoard's BBServer instance (0 if not found). Needs an open session.
 uint64_t lockedpreviews_find_bbserver(void);
+// The server's section infos by section ID (0 if unavailable). `server` is
+// only needed on iOS 27, which has no +[BBServer savedSectionInfo].
+uint64_t lockedpreviews_saved_section_info(uint64_t server);
 
 #endif /* locked_previews_h */
