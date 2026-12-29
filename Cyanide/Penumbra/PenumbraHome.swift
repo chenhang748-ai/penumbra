@@ -222,6 +222,29 @@ final class PenumbraModel: ObservableObject {
             }
         }
     }
+
+    func probeBorrowedRootSpawn(name: String) {
+        guard active else {
+            append(PenumbraL10n.t("Activate kernel access before the borrowed-root probe.",
+                                  "请先激活内核访问，再用借根探针。"))
+            return
+        }
+        guard !busy else { return }
+        let target = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !target.isEmpty else { return }
+        busy = true
+        append("BR spawn → \(target)")
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            let message = BRProbeDaemonSpawn(target, "/bin/sh",
+                                             ["-c", "id > /private/var/tmp/br_uid_test.txt 2>&1"])
+            DispatchQueue.main.async {
+                guard let self = self else { return }
+                self.busy = false
+                self.append(message)
+                self.refresh()
+            }
+        }
+    }
 }
 
 // MARK: - Home
@@ -285,6 +308,9 @@ struct PenumbraHomeView: View {
                 TextField("目标进程名", text: $borrowedRootTarget)
                 Button("getuid") {
                     model.probeBorrowedRoot(name: borrowedRootTarget)
+                }
+                Button("spawn id → /private/var/tmp/br_uid_test.txt") {
+                    model.probeBorrowedRootSpawn(name: borrowedRootTarget)
                 }
                 Button("取消", role: .cancel) {}
             } message: {
